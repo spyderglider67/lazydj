@@ -1,0 +1,17 @@
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
+const inv = (c, ...a) => ipcRenderer.invoke(c, ...a);
+contextBridge.exposeInMainWorld('api', {
+  pickFiles: () => inv('pick-files'),
+  pickFolder: () => inv('pick-folder'),
+  fileInfo: (p) => inv('file-info', p),
+  readFile: (p) => inv('read-file', p),
+  fileExists: (p) => inv('file-exists', p),
+  libLoad: () => inv('lib-load'),
+  libSave: (d) => inv('lib-save', d),
+  pathFor: (f) => { try { return webUtils.getPathForFile(f); } catch { return null; } },
+  startGuests: () => inv('guest-start'),
+  stopGuests: () => inv('guest-stop'),
+  setLibrary: (l) => ipcRenderer.send('set-library', l),
+  setNow: (i) => ipcRenderer.send('set-now', i),
+  onGuestRequest: (cb) => ipcRenderer.on('guest-request', (_e, d) => cb(d))
+});

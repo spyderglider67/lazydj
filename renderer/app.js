@@ -1,0 +1,578 @@
+/* ===== Abi-DJ: Oberfläche, Bibliothek, Automix, Wünsche ===== */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = s => { s = Math.max(0, s || 0); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+const hhmm = t => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+function toast(m) { const e = $('#toast'); e.textContent = m; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 3200); }
+const API = window.api || {};
+
+let lib = [], nid = 0, queue = [], wishes = [], history = [], auto = false, autoT0 = 0, nextPlan = null, masterAn = null, masterV = .8;
+const libMap = new Map(), pathMap = new Map(), wishOf = new Map();
+let sortBy = { k: 'artist', dir: 1 };
+const byId = id => libMap.get(id);
+const label = t => t ? (t.artist ? `${t.artist} – ${t.title}` : t.title) : '–';
+
+/* ---------- Decks & Kanalzüge aufbauen ---------- */
+function deckHTML(n) {
+  return `<div class="dmain">
+  <div class="dhead"><div class="dnum">${n}</div><div class="dtitle"><b id="t${n}">Kein Track</b><span id="a${n}">Song aus der Bibliothek laden</span></div>
+    <div class="dbpm"><b id="bpm${n}">—</b><span id="pv${n}">±0.0 %</span></div></div>
+  <div class="dinfo"><span class="badge key" id="k${n}">—</span><span class="badge" id="e${n}">E –</span><span class="badge" id="c${n}" title="Beat-Zuverlässigkeit">♩ –</span><span class="dtime" id="tm${n}">-0:00</span></div>
+  <canvas class="over" id="o${n}"></canvas>
+  <div class="trans"><button class="rbtn cue" data-cue="${n}">CUE</button><button class="rbtn play" data-play="${n}">▶</button><button class="sbtn" data-sync="${n}">SYNC</button>
+    <div class="jump"><button data-jmp="${n}:-16">◀ 4T</button><button data-jmp="${n}:-4">◀ 1T</button><button data-jmp="${n}:4">1T ▶</button><button data-jmp="${n}:16">4T ▶</button></div></div>
+  <div class="loops"><span class="lbl">LOOP</span><button data-lin="${n}" title="Loop-Start setzen">IN</button><button data-lout="${n}" title="Loop-Ende setzen – Loop startet">OUT</button>
+    <button data-lrel="${n}" id="lrel${n}" title="Loop verlassen / letzten Loop wieder aktivieren">RELOOP</button>
+    <span class="lgrp"><button data-lhalf="${n}" title="Loop halbieren">½</button><button data-lauto="${n}" id="lauto${n}" class="lauto" title="Auto-Loop ein/aus">4</button><button data-ldbl="${n}" title="Loop verdoppeln">×2</button></span>
+    <button data-lmv="${n}:-1" title="Loop um eine Länge zurück">◀</button><button data-lmv="${n}:1" title="Loop um eine Länge vor">▶</button><button data-fx="${n}" id="fx${n}" class="fxb" title="Beat-synchrones Echo (am Pult: FX ON, Regler für Anteil/Zeit/Feedback)">ECHO</button></div>
+  <div class="pads">${[0,1,2,3,4,5,6,7].map(i => `<button class="pad" data-hc="${n}:${i}" id="hc${n}${i}" title="Klick: setzen bzw. anspringen · Shift-Klick oder Rechtsklick: löschen">${i + 1}</button>`).join('')}</div>
+  <div class="dstat" id="st${n}"></div></div>
+  <div class="pitch"><button class="kbtn on" data-key="${n}" id="key${n}" title="Master Tempo / Keylock: Tempo ändern ohne Tonhöhe">🔒 KEY</button><label>PITCH</label><input type="range" class="vfader pf" id="p${n}" min="-800" max="800" value="0"><span id="pp${n}">0.0</span></div>`;
+}
+function stripHTML(n) {
+  const k = (key, l, cls = '') => `<div class="kn ${cls}"><div class="knob" data-k="${key}" data-d="${n}"></div><label>${l}</label></div>`;
+  return `<div class="kcol">${k('gain', 'GAIN', 'flt')}${k('hi', 'HIGH')}${k('mid', 'MID')}${k('lo', 'LOW')}${k('flt', 'FILTER', 'flt')}</div>
+  <div class="fcol"><div class="fwrap"><div class="vu"><i id="vu${n}"></i></div><input type="range" class="vfader" id="f${n}" min="0" max="1000" value="1000"></div>
+  <button class="pfl" data-pfl="${n}" id="pfl${n}" title="Vorhören auf Kopfhörer (CUE/PFL)">🎧 CUE</button></div>`;
+}
+for (const n of ['A', 'B']) { $('#deck' + n).innerHTML = deckHTML(n); $(`.strip[data-d=${n}]`).innerHTML = stripHTML(n); }
+
+/* ---------- Drehregler ---------- */
+function setupKnob(el, get, set, def = .5) {
+  const upd = () => el.style.setProperty('--v', get()); upd(); el._upd = upd;
+  el.addEventListener('pointerdown', e => {
+    el.setPointerCapture(e.pointerId); let y = e.clientY;
+    const mv = ev => { set(clamp(get() + (y - ev.clientY) / 160, 0, 1)); y = ev.clientY; upd(); };
+    const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); };
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
+  });
+  el.addEventListener('dblclick', () => { set(def); upd(); });
+  el.addEventListener('wheel', e => { e.preventDefault(); set(clamp(get() - e.deltaY / 1200, 0, 1)); upd(); }, { passive: false });
+}
+$$('.strip .knob').forEach(el => {
+  const d = D[el.dataset.d], k = el.dataset.k;
+  setupKnob(el, () => d.k[k], v => { manualTouch(); d.k[k] = v; d.applyKnobs(); });
+});
+setupKnob($('.mknob .knob'), () => masterV, v => { masterV = v; if (master) master.gain.setTargetAtTime((v / .8) ** 2, ctx.currentTime, .02); }, .8);
+
+/* ---------- Manuelles Eingreifen ---------- */
+function setAuto(v, msg) {
+  auto = v; $('#autoBtn').classList.toggle('on', v); if (msg) toast(msg);
+  if (v) { initAudio(); for (const d of [D.A, D.B]) if (d.loop) d.setLoop(null); if (!autoT0) autoT0 = Date.now(); xf = .5; $('#xf').value = 500; applyXf(); refill(); }
+  else nextPlan = null;
+  renderQueue();
+}
+function manualTouch() { if (mix) { cancelMix(); setAuto(false, 'Manuell übernommen – Übergang abgebrochen, Automix aus'); } }
+function manualTransport(d) { manualTouch(); if (auto && (d.playing || curDeck())) setAuto(false, 'Manuelle Steuerung – Automix aus'); }
+
+$('#autoBtn').onclick = () => setAuto(!auto, !auto ? 'Automix an – die App übernimmt' : 'Automix aus');
+$('#xf').addEventListener('input', e => { manualTouch(); xf = e.target.value / 1000; applyXf(); });
+for (const n of ['A', 'B']) {
+  $('#f' + n).addEventListener('input', e => { manualTouch(); D[n].fader = e.target.value / 1000; D[n].applyKnobs(); });
+  $('#p' + n).addEventListener('input', e => { const d = D[n]; manualTransport(d); d.setRate(1 + e.target.value / 10000); d.baseRate = d.rate; d.rateTarget = null; });
+  $('#o' + n).addEventListener('click', e => { const d = D[n]; if (!d.buf) return; manualTransport(d); const r = e.currentTarget.getBoundingClientRect(); d.seek((e.clientX - r.left) / r.width * d.dur()); });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const ds = b.dataset;
+  if (ds.play) { const d = D[ds.play]; if (!d.buf) return; initAudio(); manualTransport(d); if (d.playing) d.pause(); else { d.resetAuto(); d.play(); onTrackStarted(d.item); } }
+  if (ds.cue) { const d = D[ds.cue]; if (!d.buf) return; manualTransport(d); const c = d.cue ?? d.item.firstBeat;
+    if (d.playing) { d.pause(); d.seek(c); } else if (Math.abs(d.pos() - c) > .05) { d.cue = d.timeAtBeat(Math.round(d.beatAt(d.pos()))); toast('Cue gesetzt'); } }
+  if (ds.sync) { const d = D[ds.sync], o = D[other(ds.sync)]; if (!syncDeck(d, o)) toast('Sync nicht möglich (Tempo zu verschieden oder Deck leer)'); else releaseTempo(ds.sync); }
+  if (ds.pfl) { togglePfl(ds.pfl); }
+  if (ds.fx) { const d = D[ds.fx]; d.fx.on = !d.fx.on; d.applyFx(); }
+  if (ds.learn) { startLearn(ds.learn); }
+  if (ds.unlearn) { delete MIDI.custom[ds.unlearn]; saveCustom(); buildMap(); renderMidiTable(); }
+  if (ds.key) { const d = D[ds.key]; if (!WL) { toast('Keylock nicht verfügbar (Audio-Worklet konnte nicht geladen werden)'); return; } d.setKeylock(!d.keylock); }
+  if (ds.lin || ds.lout || ds.lrel || ds.lhalf || ds.ldbl || ds.lauto || ds.lmv) {
+    const n = ds.lin || ds.lout || ds.lrel || ds.lhalf || ds.ldbl || ds.lauto || (ds.lmv || '').split(':')[0], d = D[n];
+    if (!d.buf || !d.item.bpm) return;
+    if (!ds.lhalf && !ds.ldbl || d.loop) manualTransport(d);
+    if (ds.lin) d.doLoopIn(); else if (ds.lout) d.doLoopOut(); else if (ds.lrel) d.exitOrReloop();
+    else if (ds.lhalf) d.resizeLoop(.5); else if (ds.ldbl) d.resizeLoop(2); else if (ds.lauto) d.autoLoop(d.autoSize);
+    else if (ds.lmv) d.moveLoop(+ds.lmv.split(':')[1]);
+  }
+  if (ds.hc) { const [n, i] = ds.hc.split(':'), d = D[n]; if (!d.buf) return; const c = d.cues();
+    if (e.shiftKey) { d.delHotCue(+i); scheduleSave(); }
+    else if (c[+i] == null) { d.setHotCue(+i); scheduleSave(); toast(`Hot Cue ${+i + 1} gesetzt`); }
+    else { manualTransport(d); d.jumpHotCue(+i); } }
+  if (b.id === 'qBtn') { quantize = !quantize; b.classList.toggle('on', quantize); toast('Quantize ' + (quantize ? 'an – Loops und Cues rasten auf den Beat' : 'aus')); }
+  if (ds.jmp) { const [n, bt] = ds.jmp.split(':'), d = D[n]; if (!d.buf) return; manualTransport(d); d.seek(d.pos() + (+bt) * d.beatLen()); }
+  if (ds.ld) { const [n, id] = ds.ld.split(':'); loadDeck(n, byId(+id)); }
+  if (ds.qa) { const it = byId(+ds.qa); if (it && !queue.includes(it)) { queue.push(it); renderQueue(); toast('In Automix-Warteschlange: ' + it.title); } }
+  if (ds.qx) { const i = +ds.qx, it = queue[i]; queue.splice(i, 1); const w = wishOf.get(it && it.id); if (w) { w.state = 'verworfen'; w.note = 'vom DJ gestrichen'; wishOf.delete(it.id); renderWishes(); } refill(); renderQueue(); }
+  if (ds.qu) { const i = +ds.qu; if (i > 0) { [queue[i - 1], queue[i]] = [queue[i], queue[i - 1]]; renderQueue(); } }
+  if (ds.wok) { const w = wishes[+ds.wok]; planWish(w, true); renderWishes(); renderQueue(); }
+  if (ds.wnx) { const w = wishes[+ds.wnx], it = byId(w.id); queue = queue.filter(q => q !== it); queue.unshift(it); wishOf.set(it.id, w); w.state = 'geplant'; w.note = 'als Nächstes (DJ)'; renderWishes(); renderQueue(); }
+  if (ds.wno) { const w = wishes[+ds.wno], it = byId(w.id); w.state = 'verworfen'; w.note = 'vom DJ verworfen'; if (it) { queue = queue.filter(q => q !== it); wishOf.delete(it.id); } renderWishes(); renderQueue(); }
+});
+document.addEventListener('contextmenu', e => { const b = e.target.closest('[data-hc]'); if (!b) return; e.preventDefault(); const [n, i] = b.dataset.hc.split(':'); D[n].delHotCue(+i); scheduleSave(); });
+$('#mixNow').onclick = () => {
+  initAudio(); const cur = curDeck(); if (!cur || mix) return; const idle = D[other(cur.n)];
+  if (!idle.buf) { toast('Erst einen Song auf das andere Deck laden'); return; }
+  if (auto && queue[0] === idle.item) queue.shift();
+  const p = planTransition(cur, idle, true); commitMix(p); releaseTempo(idle.n); onTrackStarted(idle.item); renderQueue();
+};
+async function loadDeck(n, it) {
+  const d = D[n]; if (!it) return; if (d.playing) { toast(`Deck ${n} spielt gerade – erst stoppen`); return; }
+  if (auto) setAuto(false, 'Deck manuell geladen – Automix aus');
+  try { await d.load(it); d.cue = null; renderDeck(n); renderLibSoon(); } catch (e) { toast('Datei nicht lesbar: ' + it.title); renderLibSoon(); }
+}
+function renderDeck(n) {
+  const d = D[n], t = d.item;
+  $('#t' + n).textContent = t ? t.title : 'Kein Track'; $('#a' + n).textContent = t ? (t.artist || '') + (t.year ? ` · ${t.year}` : '') : 'Song aus der Bibliothek laden';
+  $('#k' + n).textContent = t && t.key ? t.key : '—'; $('#e' + n).textContent = t && t.en ? 'E ' + t.en : 'E –';
+  $('#c' + n).textContent = t && t.conf ? (t.conf >= 3 ? '♩ sicher' : '♩ unsicher') : '♩ –';
+}
+
+/* ---------- Bibliothek: Laden, Speichern, Import ---------- */
+const SAVE_KEYS = ['id', 'path', 'size', 'mtime', 'title', 'artist', 'year', 'genre', 'status', 'bpm', 'firstBeat', 'down', 'phr', 'nBars', 'introBars', 'outroBar', 'conf', 'key', 'en', 'dur', 'plays', 'last', 'cues'];
+let saveT = 0;
+function scheduleSave() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => { if (!API.libSave) return; API.libSave(lib.map(it => { const o = {}; for (const k of SAVE_KEYS) if (it[k] !== undefined) o[k] = it[k]; if (o.status === 'analysiere') o.status = 'neu'; return o; })).catch(() => {}); }, 1500);
+}
+function addItem(o) { lib.push(o); libMap.set(o.id, o); pathMap.set(o.path, o); nid = Math.max(nid, o.id); }
+function addInfos(infos) {
+  let n = 0;
+  for (const f of infos) {
+    if (!f || !f.path) continue; const ex = pathMap.get(f.path);
+    if (ex) { if (ex.size !== f.size || ex.mtime !== f.mtime) { Object.assign(ex, f, { status: 'neu' }); n++; } continue; }
+    addItem({ ...f, id: nid + 1, status: 'neu', plays: 0 }); n++;
+  }
+  toast(n ? `${n} Songs hinzugefügt – Analyse läuft im Hintergrund` : 'Keine neuen Songs gefunden');
+  scheduleSave(); renderLibSoon(); kickAnalysis();
+}
+$('#addFiles').onclick = async () => { if (!API.pickFiles) return; const f = await API.pickFiles(); addInfos(f);
+  if (f.drm) importReport({ drm: f.drm, byExt: { m4p: f.drm }, folders: 0, other: 0, unreadableCount: 0 }, f.length); };
+$('#addFolder').onclick = async () => {
+  if (!API.pickFolder) return; toast('Ordner wird eingelesen …');
+  const r = await API.pickFolder(); const files = Array.isArray(r) ? r : r.files; addInfos(files);
+  if (r.report) importReport(r.report, files.length);
+};
+function importReport(rep, n) {
+  const ext = Object.entries(rep.byExt || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v}× .${k}`).join(', ');
+  let msg = `Import-Bericht\n\n${n} Audiodateien übernommen` + (rep.folders ? ` aus ${rep.folders} Ordnern (inkl. Unterordnern).` : '.') + (ext ? `\nGefunden: ${ext}` : '');
+  if (rep.drm) msg += `\n\n⚠ ${rep.drm} Dateien im Format .m4p übersprungen: Das sind kopiergeschützte Apple-Music-Dateien (DRM). Sie lassen sich nur in der Musik-App abspielen – keine DJ-Software kann sie analysieren oder mixen.\n\nNutzbar sind DRM-freie Dateien: im iTunes Store gekaufte Songs (.m4a), MP3s (z. B. Amazon, Beatport, Bandcamp) oder eigene CDs.`;
+  if (rep.unreadableCount) msg += `\n\n⚠ ${rep.unreadableCount} Ordner nicht lesbar (fehlende Berechtigung), z. B.:\n${(rep.unreadable || []).join('\n')}\n\nAbhilfe: Systemeinstellungen → Datenschutz & Sicherheit → Dateien und Ordner (bzw. Festplattenvollzugriff) → „Terminal“ erlauben.`;
+  if (rep.other && !rep.drm && !n) msg += `\n\nKeine unterstützten Audiodateien gefunden (MP3, M4A, AAC, WAV, FLAC, OGG, AIFF).`;
+  alert(msg);
+}
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', async e => {
+  e.preventDefault(); if (!API.pathFor || !API.fileInfo) return;
+  const infos = []; for (const f of e.dataTransfer.files) { const p = API.pathFor(f); if (p) infos.push(await API.fileInfo(p)); }
+  addInfos(infos);
+});
+
+/* ---------- Hintergrund-Analyse (2 Web Worker) ---------- */
+const AN_PAR = 2, workers = [], wJobs = new Map(); let wSeq = 0, useWorker = true, anBusy = 0, anT0 = 0, anDone0 = 0, anReady = false;
+function getWorker(i) {
+  if (workers[i] === undefined) {
+    try { const w = new Worker('analyzer.js'); w.onmessage = e => { const j = wJobs.get(e.data.id); if (j) { wJobs.delete(e.data.id); clearTimeout(j.to); e.data.ok ? j.res(e.data.res) : j.rej(e.data.err); } };
+      w.onerror = ev => { ev.preventDefault && ev.preventDefault(); useWorker = false; for (const [id, j] of wJobs) { wJobs.delete(id); clearTimeout(j.to); j.fallback(); } }; workers[i] = w; }
+    catch (e) { workers[i] = null; }
+  }
+  return workers[i];
+}
+function runAnalysis(mono, sr, slot) {
+  const w = useWorker ? getWorker(slot) : null;
+  if (!w) return new Promise(r => setTimeout(() => r(analyze(mono, sr)), 0));
+  return new Promise((res, rej) => {
+    const id = ++wSeq, fallback = () => { try { res(analyze(mono, sr)); } catch (e) { rej(e); } };
+    const to = setTimeout(() => { if (wJobs.has(id)) { wJobs.delete(id); useWorker = false; fallback(); } }, 90000);
+    wJobs.set(id, { res, rej, to, fallback }); w.postMessage({ id, data: mono, sr });
+  });
+}
+async function testWorker() {
+  const x = new Float32Array(12000 * 3); for (let i = 0; i < x.length; i++) x[i] = Math.sin(i / 7) * ((i % 6000) < 300 ? 1 : .1);
+  try { await Promise.race([runAnalysis(x, 12000, 0), new Promise((_, rej) => setTimeout(() => rej('timeout'), 5000))]); }
+  catch (e) { useWorker = false; console.warn('Worker nicht verfügbar – Analyse im Hauptprozess', e); }
+}
+function monoDown(buf, f) {
+  const c0 = buf.getChannelData(0), c1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : c0, n = Math.floor(c0.length / f), x = new Float32Array(n);
+  for (let i = 0, k = 0; i < n; i++) { let s = 0; for (let j = 0; j < f; j++, k++) s += c0[k] + c1[k]; x[i] = s / (2 * f); }
+  return x;
+}
+async function analyzeItem(it, slot) {
+  try {
+    const buf = await ctx.decodeAudioData(await API.readFile(it.path));
+    const f = Math.max(1, Math.round(buf.sampleRate / 11025));
+    Object.assign(it, await runAnalysis(monoDown(buf, f), buf.sampleRate / f, slot), { status: 'ok' });
+  } catch (e) { it.status = 'fehler'; it.err = String(e && e.message || e); console.warn('Analyse fehlgeschlagen', it.path, e); }
+}
+function kickAnalysis() {
+  initAudio(); if (!anReady) return;
+  while (anBusy < AN_PAR) {
+    if (mix) { setTimeout(kickAnalysis, 3000); break; }                         // während eines Übergangs keine Last
+    const it = lib.find(x => x.status === 'neu'); if (!it) break;
+    if (!anT0) { anT0 = Date.now(); anDone0 = lib.filter(x => x.status === 'ok').length; }
+    it.status = 'analysiere'; const slot = (anBusy++) % AN_PAR;
+    analyzeItem(it, slot).finally(() => { anBusy--; updAnal(); scheduleSave(); renderLibSoon(); kickAnalysis(); });
+  }
+  updAnal();
+}
+function updAnal() {
+  const tot = lib.length, ok = lib.filter(x => x.status === 'ok').length, todo = lib.filter(x => x.status === 'neu' || x.status === 'analysiere').length;
+  $('#analBar').style.width = tot ? (100 * (tot - todo) / tot) + '%' : '0';
+  let txt = tot ? `${ok} / ${tot} analysiert` : 'Bibliothek leer';
+  if (todo && anT0) { const done = ok - anDone0, el = (Date.now() - anT0) / 1000; if (done > 2) txt += ` · noch ca. ${Math.ceil(todo * el / done / 60)} Min`; }
+  if (!todo) anT0 = 0;
+  $('#analTxt').textContent = txt;
+}
+
+/* ---------- Tabellen ---------- */
+let libT = 0;
+function renderLibSoon() { if (libT) return; libT = setTimeout(() => { libT = 0; renderLib(); pushLibGuests(); }, 600); }
+function statusChip(t) {
+  if (t.status === 'ok') { if (history.some(h => h.id === t.id)) return '<span class="chip mu">gespielt</span>'; return t.conf < 3 ? '<span class="chip wa" title="Kein klarer Beat – Übergang per Echo-Out">Beat unsicher</span>' : '<span class="chip ok">✓</span>'; }
+  return { neu: '<span class="chip mu">wartet</span>', analysiere: '<span class="chip wa">analysiere…</span>', fehler: `<span class="chip er" title="${esc(t.err || '')}">Fehler</span>`, fehlt: '<span class="chip er">Datei fehlt</span>' }[t.status] || '';
+}
+const th = (k, l) => `<th data-sort="${k}">${l}${sortBy.k === k ? (sortBy.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`;
+function renderLib() {
+  const w = $('#q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const L = lib.filter(t => !w.length || w.every(x => `${t.title} ${t.artist || ''} ${t.bpm ? Math.round(t.bpm) : ''} ${t.key || ''} ${t.genre || ''} ${t.year || ''}`.toLowerCase().includes(x)));
+  const k = sortBy.k, dir = sortBy.dir;
+  L.sort((a, b) => { const x = a[k] ?? '', y = b[k] ?? ''; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'de')) * dir; });
+  libView = L.slice(0, 4000).map(t => t.id);
+  const rows = L.slice(0, 4000).map(t => `<tr data-id="${t.id}" class="${D.A.item === t ? 'playA' : D.B.item === t ? 'playB' : ''}${t.status !== 'ok' ? ' dim' : ''}${t.id === selId ? ' sel' : ''}">
+    <td class="act">${t.status === 'ok' ? `<button data-ld="A:${t.id}">A</button> <button data-ld="B:${t.id}">B</button> <button data-qa="${t.id}">＋</button>` : ''}</td>
+    <td>${esc(t.title)}</td><td>${esc(t.artist || '')}</td><td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td><td>${t.key || ''}</td>
+    <td>${t.en ? `<span class="en"><i style="width:${t.en * 10}%"></i></span>` : ''}</td><td class="num">${t.dur ? fmt(t.dur) : ''}</td><td class="num">${t.year || ''}</td><td>${statusChip(t)}</td></tr>`).join('');
+  $('#libTbl').innerHTML = `<table><thead><tr><th style="width:96px"></th>${th('title', 'Titel')}${th('artist', 'Interpret')}${th('bpm', 'BPM')}${th('key', 'Key')}${th('en', 'Energie')}${th('dur', 'Länge')}${th('year', 'Jahr')}${th('status', 'Status')}</tr></thead><tbody>${rows}</tbody></table>`
+    + (lib.length ? '' : '<div class="hint" style="padding:20px">Noch keine Songs – „＋ Ordner“ wählen oder Dateien hierher ziehen. Die Analyse (BPM, Beatgrid, Tonart, Intro/Outro) läuft automatisch im Hintergrund.</div>');
+  $('#nLib').textContent = lib.length;
+}
+$('#q').addEventListener('input', renderLibSoon);
+$('#libTbl').addEventListener('click', e => { const h = e.target.closest('th[data-sort]'); if (!h) return; const k = h.dataset.sort; sortBy = { k, dir: sortBy.k === k ? -sortBy.dir : 1 }; renderLib(); });
+let selId = null, libView = [];
+function selItem() { return selId != null ? byId(selId) : null; }
+function moveSel(n) {
+  if (!$('#v-lib').classList.contains('act')) $('.side>button[data-v=lib]').click();
+  if (!libView.length) return; let i = libView.indexOf(selId); i = clamp((i < 0 ? -1 : i) + n, 0, libView.length - 1); selId = libView[i];
+  $$('#libTbl tr.sel').forEach(r => r.classList.remove('sel')); const tr = $(`#libTbl tr[data-id="${selId}"]`); if (tr) { tr.classList.add('sel'); tr.scrollIntoView({ block: 'nearest' }); }
+}
+$('#libTbl').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (!tr || e.target.closest('button')) return; selId = +tr.dataset.id; $$('#libTbl tr.sel').forEach(r => r.classList.remove('sel')); tr.classList.add('sel'); });
+$('#libTbl').addEventListener('dblclick', e => { const tr = e.target.closest('tr[data-id]'); if (!tr) return; const it = byId(+tr.dataset.id); if (!it || it.status !== 'ok') return;
+  loadDeck(!D.A.playing && (D.B.playing || !D.A.item) ? 'A' : !D.B.playing ? 'B' : 'A', it); });
+
+function renderQueue() {
+  const cur = curDeck(); let prev = cur && cur.item, h = '';
+  queue.forEach((t, i) => {
+    const tt = prev ? transitionType(prev, t).label : '', w = wishOf.get(t.id);
+    h += `<tr><td class="num">${i + 1}</td><td>${esc(t.title)}</td><td>${esc(t.artist || '')}</td><td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td><td>${t.key || ''}</td>
+      <td><span class="en"><i style="width:${(t.en || 0) * 10}%"></i></span></td><td class="tnote">${esc(tt)}</td><td>${w ? '🎤 ' + esc(w.names.slice(0, 2).join(', ')) : ''}</td>
+      <td class="act"><button data-qu="${i}" title="nach oben">↑</button> <button data-qx="${i}" title="streichen (Veto)">✕</button></td></tr>`;
+    prev = t;
+  });
+  $('#qTbl').innerHTML = `<table><thead><tr><th>#</th><th>Titel</th><th>Interpret</th><th>BPM</th><th>Key</th><th>Energie</th><th>Übergang</th><th>Wunsch</th><th></th></tr></thead><tbody>${h}</tbody></table>`
+    + (queue.length ? '' : `<div class="hint" style="padding:16px">${auto ? 'Keine analysierten Songs verfügbar.' : 'AUTOMIX einschalten – die App plant die Songs selbst. Mit ＋ in der Bibliothek kannst du Songs vormerken.'}</div>`);
+  $('#nQ').textContent = queue.length;
+  const pts = queue.map((t, i) => `${queue.length > 1 ? i / (queue.length - 1) * 590 + 5 : 300},${56 - (t.en || 5) * 5}`).join(' ');
+  const tg = 56 - targetEn() * 5;
+  $('#curve').innerHTML = `<line x1="0" x2="600" y1="${tg}" y2="${tg}" stroke="#3ddc84" stroke-dasharray="4 4" opacity=".5"/>` + (pts ? `<polyline points="${pts}" fill="none" stroke="#ff8a1f" stroke-width="2"/>` : '');
+  pushNow();
+}
+$('#refill').onclick = () => { queue = queue.filter(q => wishOf.has(q.id)); const a = auto; auto = true; refill(); auto = a; renderQueue(); };
+$('#qClear').onclick = () => { queue = []; renderQueue(); };
+$('#mood').onchange = () => { if (auto) { queue = queue.filter(q => wishOf.has(q.id)); refill(); } renderQueue(); };
+
+function renderHist() {
+  $('#hTbl').innerHTML = `<table><thead><tr><th>Zeit</th><th>Titel</th><th>Interpret</th><th>BPM</th><th>Key</th><th>Wunsch</th></tr></thead><tbody>${history.slice().reverse().map(h => { const t = byId(h.id) || {};
+    return `<tr><td class="num">${hhmm(h.t)}</td><td>${esc(t.title)}</td><td>${esc(t.artist || '')}</td><td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td><td>${t.key || ''}</td><td>${h.wish ? '🎤' : ''}</td></tr>`; }).join('')}</tbody></table>`;
+  $('#nH').textContent = history.length;
+}
+$$('.side>button').forEach(b => b.onclick = () => { $$('.side>button').forEach(x => x.classList.toggle('act', x === b)); $$('.view').forEach(v => v.classList.toggle('act', v.id === 'v-' + b.dataset.v)); });
+
+/* ---------- Automix (autonomer DJ) ---------- */
+const MOODS = { evening: h => 4 + 5 * Math.min(1, h / 2.5), party: () => 8, peak: () => 9, chill: () => 4 };
+function targetEn() { return MOODS[$('#mood').value]((Date.now() - (autoT0 || Date.now())) / 3.6e6); }
+function curDeck() { if (mix) return D[mix.to]; const a = D.A.playing, b = D.B.playing; if (a && !b) return D.A; if (b && !a) return D.B; if (a && b) return xf <= .5 ? D.A : D.B; return null; }
+const playedIds = () => new Set(history.map(h => h.id));
+function pickNext(prev, exclude) {
+  const tgt = targetEn(), played = playedIds();
+  const arts = history.slice(-3).map(h => (byId(h.id) || {}).artist).concat(queue.slice(-2).map(q => q.artist)).filter(Boolean);
+  let best = null, bs = 1e9;
+  for (const t of lib) {
+    if (t.status !== 'ok' || played.has(t.id) || exclude.has(t.id)) continue;
+    let s = Math.abs((t.en || 5) - tgt) * 1.2 + transitionCost(prev, t) + Math.random() * .8;
+    if (t.artist && arts.includes(t.artist)) s += 2.5;
+    if (s < bs) { bs = s; best = t; }
+  }
+  return best;
+}
+function refill(min = 6) {
+  if (!auto) return;
+  const ex = new Set([...queue.map(q => q.id), D.A.item && D.A.item.id, D.B.item && D.B.item.id]);
+  let prev = queue.length ? queue[queue.length - 1] : (curDeck() && curDeck().item);
+  while (queue.length < min) { const n = pickNext(prev, ex); if (!n) break; queue.push(n); ex.add(n.id); prev = n; }
+}
+function trimQueue() { while (queue.length > 9) { let i = queue.length - 1; while (i >= 0 && wishOf.has(queue[i].id)) i--; if (i < 1) break; queue.splice(i, 1); } }
+function onTrackStarted(it) {
+  if (!it) return; if (history.length && history[history.length - 1].id === it.id) return;
+  const w = wishOf.get(it.id);
+  history.push({ id: it.id, t: Date.now(), wish: !!w }); it.plays = (it.plays || 0) + 1; it.last = Date.now();
+  if (w) { w.state = 'gespielt'; w.note = 'gespielt um ' + hhmm(Date.now()); wishOf.delete(it.id); }
+  for (const x of wishes) if (x.state === 'zurück') { x.age++; if (auto && $('#autoWish').checked) planWish(x); }
+  refill(); renderQueue(); renderWishes(); renderHist(); renderLibSoon(); scheduleSave();
+}
+function autoTick() {
+  if (!ctx) return; const now = ctx.currentTime;
+  if (mix && now >= mix.tEnd) { finishMix(); renderLibSoon(); kickAnalysis(); }
+  if (!auto) { nextPlan = null; return; }
+  const cur = curDeck();
+  if (!cur) {                                                       // nichts läuft → nächsten Song starten
+    if (!queue.length) refill(); const it = queue[0]; if (!it) return;
+    const d = D.A.item === it && D.A.buf ? D.A : D.B.item === it && D.B.buf ? D.B : null;
+    if (d) { queue.shift(); d.resetAuto(); d.off = it.firstBeat || 0; d.play(); onTrackStarted(it); renderDeck(d.n); }
+    else if (!D.A.loading && !D.B.loading) D.A.load(it).then(() => renderDeck('A')).catch(() => { toast('Nicht lesbar: ' + it.title); queue.shift(); renderQueue(); });
+    return;
+  }
+  if (mix) return;
+  const idle = D[other(cur.n)];
+  if (!queue.length) { refill(); renderQueue(); }
+  if (!queue.length) { nextPlan = null; return; }
+  if (idle.item !== queue[0]) {
+    if (!idle.loading && !idle.playing) { const it = queue[0]; idle.load(it).then(() => { renderDeck(idle.n); renderLibSoon(); }).catch(() => { toast('Nicht lesbar: ' + it.title); queue = queue.filter(q => q !== it); renderQueue(); }); }
+    nextPlan = null; return;
+  }
+  if (!idle.buf) return;
+  nextPlan = planTransition(cur, idle, false);
+  if (nextPlan.t0 - now < 1.5) { queue.shift(); commitMix(nextPlan); releaseTempo(idle.n); const it = idle.item; nextPlan = null; onTrackStarted(it); }
+}
+setInterval(autoTick, 200);
+
+/* ---------- Wünsche: automatisch einplanen mit Veto ---------- */
+function planWish(w, force) {
+  const it = byId(w.id);
+  if (!it || it.status !== 'ok') { w.state = 'zurück'; w.note = 'Song noch nicht analysiert'; return; }
+  if (playedIds().has(it.id) && !force) { w.state = 'gespielt'; w.note = 'lief heute schon'; return; }
+  if (queue.includes(it)) { w.state = 'geplant'; w.note = 'war schon eingeplant'; wishOf.set(it.id, w); return; }
+  const cur = curDeck(), soon = nextPlan && ctx && nextPlan.t0 - ctx.currentTime < 25;
+  let best = Math.min(queue.length, 1), bc = 1e9;
+  for (let i = 0; i <= Math.min(queue.length, 4); i++) {
+    if (i === 0 && (mix || soon)) continue;
+    const a = i === 0 ? (cur && cur.item) : queue[i - 1], b = queue[i];
+    const c = transitionCost(a, it) + (b ? transitionCost(it, b) - transitionCost(a, b) : 0) + i * .5 - Math.min(3, w.votes - 1) * .4 + Math.abs((it.en || 5) - targetEn()) * .35;
+    if (c < bc) { bc = c; best = i; }
+  }
+  const thr = 3.2 + w.age;
+  if (force || bc <= thr || w.age >= 4) {
+    queue.splice(best, 0, it); wishOf.set(it.id, w); w.state = 'geplant';
+    w.note = force ? 'vom DJ eingeplant' : bc <= thr ? `passt – Position ${best + 1}` : 'eingeplant (wartet schon länger)'; trimQueue();
+  } else { w.state = 'zurück'; w.note = bc > 6 ? 'passt gerade nicht (Tempo/Stimmung)' : 'wartet auf passenden Moment'; }
+}
+function onGuestRequest(d) {
+  const it = byId(d.id); if (!it) return;
+  let w = wishes.find(x => x.id === d.id && x.state !== 'gespielt');
+  if (w) { w.votes++; if (!w.names.includes(d.name)) w.names.push(d.name); }
+  else { w = { id: d.id, names: [d.name], votes: 1, t: Date.now(), state: 'neu', age: 0, note: '' }; wishes.push(w); }
+  if (w.state !== 'verworfen' && w.state !== 'geplant') {
+    if (auto && $('#autoWish').checked) planWish(w);
+    else { w.state = 'vorschlag'; const c = curDeck(); w.note = c && c.item ? (transitionCost(c.item, it) < 2 ? 'passt gut zum aktuellen Song' : 'Übergang eher schwierig') : ''; }
+  }
+  toast(`🎤 Wunsch: ${label(it)} (${d.name})`); renderWishes(); renderQueue();
+}
+function renderWishes() {
+  const order = { neu: 0, vorschlag: 0, zurück: 1, geplant: 2, gespielt: 3, verworfen: 4 };
+  const chip = { vorschlag: 'wa', zurück: 'wa', geplant: 'ok', gespielt: 'mu', verworfen: 'er', neu: 'mu' };
+  const L = wishes.map((w, i) => ({ w, i })).sort((a, b) => (order[a.w.state] - order[b.w.state]) || (b.w.votes - a.w.votes));
+  $('#wTbl').innerHTML = `<table><thead><tr><th>Song</th><th>Interpret</th><th>👍</th><th>Von</th><th>Status</th><th>Hinweis</th><th></th></tr></thead><tbody>${L.map(({ w, i }) => { const t = byId(w.id) || {};
+    const acts = w.state === 'gespielt' ? '' : `<button data-wok="${i}" title="einplanen">✓</button> <button data-wnx="${i}" title="als Nächstes">⏭</button> <button data-wno="${i}" title="verwerfen (Veto)">✕</button>`;
+    return `<tr><td>${esc(t.title)}</td><td>${esc(t.artist || '')}</td><td class="num">${w.votes}</td><td>${esc(w.names.slice(0, 3).join(', '))}</td>
+      <td><span class="chip ${chip[w.state]}">${w.state}</span></td><td class="hint">${esc(w.note)}</td><td class="act">${acts}</td></tr>`; }).join('')}</tbody></table>`
+    + (wishes.length ? '' : '<div class="hint" style="padding:16px">Noch keine Wünsche. Wunschsystem starten und den QR-Code zeigen.</div>');
+  $('#nW').textContent = wishes.filter(w => w.state === 'vorschlag' || w.state === 'zurück' || w.state === 'neu').length;
+}
+let guestOn = false;
+function pushLibGuests() { if (API.setLibrary) API.setLibrary(lib.filter(t => t.status === 'ok').map(t => ({ id: t.id, title: t.title, artist: t.artist || '' }))); }
+/* Vorschläge für Gäste: passend zu Tempo/Tonart (Übergang), Stimmung (Energie), Genre und Jahrzehnt */
+let sugCache = { key: '', t: 0, list: [] };
+function suggestions(n = 8) {
+  const c = curDeck(), cur = c && c.item, key = (cur ? cur.id : 0) + ':' + $('#mood').value + ':' + queue.length;
+  if (sugCache.key === key && Date.now() - sugCache.t < 60000) return sugCache.list;
+  const played = playedIds(), inQ = new Set(queue.map(q => q.id)), pend = new Set(wishes.filter(w => w.state !== 'gespielt' && w.state !== 'verworfen').map(w => w.id));
+  const tgt = targetEn(), ref = cur || queue[0];
+  const L = [];
+  for (const t of lib) {
+    if (t.status !== 'ok' || played.has(t.id) || inQ.has(t.id) || pend.has(t.id) || t === cur) continue;
+    let s = transitionCost(ref, t) + Math.abs((t.en || 5) - tgt) * .8 + Math.random() * .4;
+    if (ref && ref.genre && t.genre) s += ref.genre.toLowerCase() === t.genre.toLowerCase() ? -.6 : .6;
+    if (ref && ref.year && t.year) s += Math.min(1.5, Math.abs(ref.year - t.year) / 8);
+    L.push([s, t]);
+  }
+  L.sort((a, b) => a[0] - b[0]);
+  const out = [], arts = new Set();
+  for (const [, t] of L) { if (t.artist && arts.has(t.artist)) continue; arts.add(t.artist); out.push(t); if (out.length >= n) break; }
+  sugCache = { key, t: Date.now(), list: out }; return out;
+}
+function pushNow() {
+  if (!API.setNow) return; const c = curDeck();
+  API.setNow({ now: c && c.item ? label(c.item) : '', next: queue.slice(0, 3).map(t => t.title),
+    sug: suggestions().map(t => ({ id: t.id, title: t.title, artist: t.artist || '', year: t.year })) });
+}
+setInterval(pushNow, 20000);
+if (API.onGuestRequest) API.onGuestRequest(onGuestRequest);
+$('#gStart').onclick = async () => {
+  if (!API.startGuests) return;
+  if (guestOn) { await API.stopGuests(); guestOn = false; $('#gStart').textContent = 'Wunschsystem starten'; $('#gBig').hidden = $('#gImg').hidden = true; $('#gUrl').textContent = ''; $('#gstat').textContent = '📱 Wünsche aus'; $('#gstat').classList.remove('on'); return; }
+  try {
+    const g = await API.startGuests(); guestOn = true; pushLibGuests(); pushNow();
+    $('#gStart').textContent = 'Wunschsystem stoppen'; $('#gBig').hidden = false; $('#gUrl').textContent = 'Gäste im selben WLAN: ' + g.url;
+    $('#gstat').textContent = '📱 ' + g.url; $('#gstat').classList.add('on');
+    if (g.qr) { $('#gImg').src = g.qr; $('#bigImg').src = g.qr; $('#gImg').hidden = false; } $('#bigUrl').textContent = g.url;
+  } catch (e) { toast('Wunsch-Server konnte nicht starten'); }
+};
+$('#gBig').onclick = () => $('#bigqr').hidden = false; $('#bigqr').onclick = () => $('#bigqr').hidden = true;
+
+/* ---------- Zeichnen: Wellenformen, Übersicht, Anzeigen ---------- */
+let zoomSec = 8, dpr = window.devicePixelRatio || 1;
+$('#zin').onclick = () => zoomSec = Math.max(3, zoomSec / 1.4); $('#zout').onclick = () => zoomSec = Math.min(30, zoomSec * 1.4);
+function sizeCanvases() { dpr = window.devicePixelRatio || 1; for (const c of $$('canvas')) { c.width = Math.max(10, c.clientWidth * dpr); c.height = Math.max(10, c.clientHeight * dpr); } }
+window.addEventListener('resize', sizeCanvases);
+function mixRegion(n) {   // geplanter/aktiver Übergang in Track-Sekunden dieses Decks
+  const p = mix || nextPlan; if (!p) return null; const d = D[n]; if (!d.item) return null;
+  if (p.from === n) { const a = d.timeAtBeat(d.item.down + p.startBar * 4); return [a, a + (p.type === 'echo' ? 2 : p.L * 4) * d.beatLen()]; }
+  if (p.to === n) { const a = p.inOff; return [a, a + (p.type === 'echo' ? 0 : p.L * 4 * d.beatLen())]; }
+  return null;
+}
+function waveColor(l, m, h, a) { const s = l + m + h + 1e-6; return `rgba(${Math.round(60 + 195 * l / s * 1.2)},${Math.round(50 + 205 * m / s)},${Math.round(70 + 185 * h / s * 1.4)},${a})`; }
+function drawZoom(n) {
+  const c = $('#z' + n), g = c.getContext('2d'), W = c.width, H = c.height, d = D[n], col = n === 'A' ? '#2f9bff' : '#ff8a1f';
+  g.fillStyle = '#07080a'; g.fillRect(0, 0, W, H);
+  if (!d.wave) { g.fillStyle = '#39404d'; g.font = `${12 * dpr}px sans-serif`; g.fillText(d.loading ? `Deck ${n}: lädt …` : `Deck ${n} leer`, 12 * dpr, H / 2 + 4 * dpr); g.fillStyle = col; g.fillRect(W / 2 - dpr, 0, 2 * dpr, H); return; }
+  const p = d.pos(), span = zoomSec * d.rate, t0 = p - span / 2, R = d.wave.R, mid = H / 2, it = d.item;
+  const reg = mixRegion(n);
+  if (reg) { const x0 = (reg[0] - t0) / span * W, x1 = (reg[1] - t0) / span * W; g.fillStyle = 'rgba(255,201,74,.10)'; g.fillRect(x0, 0, Math.max(2, x1 - x0), H); }
+  const step = Math.max(1, Math.round(dpr));
+  for (let x = 0; x < W; x += step) {
+    const i = Math.floor((t0 + x / W * span) * R); if (i < 0 || i >= d.wave.lo.length) continue;
+    const l = d.wave.lo[i], m = d.wave.mi[i], h = d.wave.hi[i], hh = Math.min(1, (l + m + h) * 1.25) * H * .46;
+    g.fillStyle = waveColor(l, m, h, x < W / 2 ? .55 : 1); g.fillRect(x, mid - hh, step, hh * 2);
+  }
+  if (it.bpm) {   // Beatgrid
+    const b0 = Math.ceil(d.beatAt(t0)), b1 = d.beatAt(t0 + span);
+    for (let b = b0; b <= b1; b++) {
+      const x = (d.timeAtBeat(b) - t0) / span * W, rel = b - it.down, bar = rel / 4;
+      if (rel % 4 === 0 && ((bar - it.phr) % 8 + 8) % 8 === 0) { g.fillStyle = col; g.fillRect(x - dpr, 0, 2 * dpr, H); }
+      else if (rel % 4 === 0) { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x, 0, dpr, H); }
+      else { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x, 0, dpr, 7 * dpr); g.fillRect(x, H - 7 * dpr, dpr, 7 * dpr); }
+    }
+    const mark = (bar, c2, txt) => { const x = (d.timeAtBeat(it.down + bar * 4) - t0) / span * W; if (x < 0 || x > W) return; g.fillStyle = c2; g.fillRect(x - dpr, 0, 2 * dpr, H); g.font = `bold ${10 * dpr}px sans-serif`; g.fillText(txt, x + 3 * dpr, 11 * dpr); };
+    if (it.introBars) mark(it.introBars, '#3ddc84', 'INTRO-ENDE'); if (it.outroBar < it.nBars) mark(it.outroBar, '#ff5a5a', 'OUTRO');
+  }
+  const X = t => (t - t0) / span * W;
+  if (d.loop || d.loopIn != null) { const a = d.loop ? d.loop[0] : d.loopIn, b = d.loop ? d.loop[1] : a;
+    g.fillStyle = d.loop ? 'rgba(61,220,132,.16)' : 'rgba(61,220,132,0)'; g.fillRect(X(a), 0, Math.max(0, X(b) - X(a)), H);
+    g.fillStyle = '#3ddc84'; g.fillRect(X(a) - dpr, 0, 2 * dpr, H); if (d.loop) g.fillRect(X(b) - dpr, 0, 2 * dpr, H); }
+  d.cues().forEach((t, i) => { if (t == null) return; const x = X(t); if (x < -20 || x > W + 20) return; g.fillStyle = CUECOL[i]; g.fillRect(x - dpr, 0, 2 * dpr, H);
+    g.fillRect(x, H - 15 * dpr, 13 * dpr, 15 * dpr); g.fillStyle = '#000'; g.font = `bold ${10 * dpr}px sans-serif`; g.fillText(i + 1, x + 3 * dpr, H - 4 * dpr); });
+  g.fillStyle = '#fff'; g.fillRect(W / 2 - dpr, 0, 2 * dpr, H);
+  g.fillStyle = col; g.font = `bold ${11 * dpr}px sans-serif`; g.fillText(n + (d.keylock && WL ? ' 🔒' : ''), 6 * dpr, 13 * dpr);
+}
+function drawOver(n) {
+  const c = $('#o' + n), g = c.getContext('2d'), W = c.width, H = c.height, d = D[n];
+  g.fillStyle = '#07080a'; g.fillRect(0, 0, W, H); if (!d.over) return;
+  const O = d.over.length / 3, p = d.pos() / d.dur(), reg = mixRegion(n);
+  if (reg) { g.fillStyle = 'rgba(255,201,74,.18)'; g.fillRect(reg[0] / d.dur() * W, 0, Math.max(2, (reg[1] - reg[0]) / d.dur() * W), H); }
+  for (let x = 0; x < W; x++) { const o = Math.floor(x / W * O) * 3, l = d.over[o], m = d.over[o + 1], h = d.over[o + 2], hh = Math.min(1, (l + m + h) * 1.1) * H * .48;
+    g.fillStyle = waveColor(l, m, h, x / W < p ? .35 : .95); g.fillRect(x, H / 2 - hh, 1, hh * 2); }
+  const it = d.item; if (it.bpm) { const bx = bar => d.timeAtBeat(it.down + bar * 4) / d.dur() * W;
+    if (it.introBars) { g.fillStyle = '#3ddc84'; g.fillRect(bx(it.introBars), 0, dpr, H); } if (it.outroBar < it.nBars) { g.fillStyle = '#ff5a5a'; g.fillRect(bx(it.outroBar), 0, dpr, H); } }
+  if (d.loop) { g.fillStyle = 'rgba(61,220,132,.5)'; g.fillRect(d.loop[0] / d.dur() * W, 0, Math.max(2 * dpr, (d.loop[1] - d.loop[0]) / d.dur() * W), H); }
+  d.cues().forEach((t, i) => { if (t == null) return; g.fillStyle = CUECOL[i]; g.fillRect(t / d.dur() * W - dpr, 0, 2 * dpr, H * .45); });
+  g.fillStyle = '#fff'; g.fillRect(p * W - dpr, 0, 2 * dpr, H);
+}
+const CUECOL = ['#ff3b30', '#ff9500', '#ffd60a', '#34c759', '#00c7be', '#0a84ff', '#bf5af2', '#ff375f'];
+const fmtBeats = b => b >= 1 ? String(Math.round(b * 100) / 100) : '1/' + Math.round(1 / b);
+const vuLvl = { A: 0, B: 0, M: 0 }, tbuf = new Float32Array(512);
+function peak(an) { if (!an) return 0; an.getFloatTimeDomainData(tbuf); let m = 0; for (let i = 0; i < tbuf.length; i++) m = Math.max(m, Math.abs(tbuf[i])); return m; }
+function setVu(k, el, v) { vuLvl[k] = Math.max(v, vuLvl[k] * .9); el.style.height = Math.min(100, vuLvl[k] * 110) + '%'; }
+let frame = 0;
+function loop() {
+  engineTick(); frame++;
+  for (const n of ['A', 'B']) {
+    const d = D[n]; drawZoom(n); if (frame % 3 === 0) drawOver(n);
+    $(`[data-play=${n}]`).classList.toggle('on', d.playing); $(`[data-play=${n}]`).textContent = d.playing ? '❚❚' : '▶';
+    if (d.item && d.item.bpm) { $('#bpm' + n).textContent = d.bpm().toFixed(1); const pc = (d.rate - 1) * 100; $('#pv' + n).textContent = (pc >= 0 ? '+' : '') + pc.toFixed(2) + ' %'; $('#pp' + n).textContent = pc.toFixed(1);
+      if (document.activeElement !== $('#p' + n)) $('#p' + n).value = Math.round(pc * 100); }
+    $('#pfl' + n).classList.toggle('on', d.pfl); $('#fx' + n).classList.toggle('on', d.fx.on);
+    const lb = d.loop ? d.loopBeats() : d.autoSize; $('#lauto' + n).textContent = fmtBeats(lb); $('#lauto' + n).classList.toggle('on', !!d.loop);
+    $('#lrel' + n).textContent = d.loop ? 'EXIT' : 'RELOOP'; $('#key' + n).classList.toggle('on', d.keylock && WL);
+    if (frame % 6 === 0) { const c = d.cues(); for (let i = 0; i < 8; i++) { const el = $('#hc' + n + i), set = c[i] != null; el.classList.toggle('set', set); el.style.setProperty('--cc', CUECOL[i]); } }
+    const rem = d.remaining(); $('#tm' + n).textContent = d.buf ? (d.loop ? '⟳ LOOP' : '-' + fmt(rem)) : '-0:00'; $('#tm' + n).classList.toggle('warn', d.playing && rem < 30);
+    const o = D[other(n)]; $(`[data-sync=${n}]`).classList.toggle('on', !!(d.item && o.item && d.playing && o.playing && Math.abs(d.bpm() - o.bpm()) < .05));
+    if (ctx) setVu(n, $('#vu' + n), d.playing ? peak(d.an) : 0);
+  }
+  if (ctx && masterAn) setVu('M', $('#vuM'), peak(masterAn));
+  if (frame % 10 === 0) updStatus();
+  requestAnimationFrame(loop);
+}
+function updStatus() {
+  const now = ctx ? ctx.currentTime : 0, info = $('#mixInfo');
+  for (const n of ['A', 'B']) $('#st' + n).textContent = '';
+  if (mix) {
+    info.innerHTML = `<b>ÜBERGANG LÄUFT</b>${esc(mix.label)}<br>noch ${fmt(mix.tEnd - now)}`;
+    $('#st' + mix.from).textContent = '⤵ blendet aus · ' + mix.label; $('#st' + mix.to).textContent = '⤴ blendet ein';
+  } else if (auto && nextPlan) {
+    const tin = nextPlan.t0 - now, nx = D[nextPlan.to].item;
+    info.innerHTML = `<b>AUTOMIX</b>Nächster: ${esc(nx ? nx.title : '')}<br>in ${fmt(tin)} · ${esc(nextPlan.label)}`;
+    $('#st' + nextPlan.from).textContent = `Übergang in ${fmt(tin)} bei Takt ${nextPlan.startBar + 1}${D[nextPlan.from].item.outroBar < D[nextPlan.from].item.nBars ? ' (Outro)' : ''}`;
+    $('#st' + nextPlan.to).textContent = `Als Nächstes · Tempo ${((nextPlan.r - 1) * 100).toFixed(1)} % · startet auf dem Downbeat`;
+    $('#autoHint').textContent = `Nächster Übergang in ${fmt(tin)} · ${nextPlan.label} · Ziel-Energie ${targetEn().toFixed(1)}`;
+  } else { info.innerHTML = auto ? '<b>AUTOMIX</b>bereitet vor …' : 'Automix aus<br><span class="hint">Manuell mixen oder AUTOMIX drücken</span>'; $('#autoHint').textContent = auto ? '' : 'Automix ist aus.'; }
+  $('#clock').textContent = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+}
+
+/* ---------- ⚙ Setup: Audio-Ausgang & Controller ---------- */
+function audioCfg() { try { return JSON.parse(localStorage.getItem('abidj-audio') || '{}'); } catch (e) { return {}; } }
+function saveAudioCfg() { try { localStorage.setItem('abidj-audio', JSON.stringify({ dev: $('#outDev').value, four: outMode.four, phonesCh: outMode.phonesCh })); } catch (e) {} }
+function updOutInfo() {
+  if (!ctx) return; const mc = ctx.destination.maxChannelCount, four = outMode.four && mc >= 4;
+  $('#outInfo').innerHTML = `Gerät hat ${mc} Ausgangskanäle · ${four ? `<b style="color:var(--ok)">4-Kanal aktiv</b>: Master auf ${outMode.phonesCh === 2 ? '1/2' : '3/4'}, Kopfhörer auf ${outMode.phonesCh === 2 ? '3/4' : '1/2'}` : 'Stereo: alles auf 1/2 (kein Vorhören)'}`;
+}
+async function listOutputs(auto) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audiooutput'), cfg = audioCfg(), sel = $('#outDev');
+  sel.innerHTML = ds.map(d => `<option value="${esc(d.deviceId)}">${esc(d.label || ('Audiogerät ' + d.deviceId.slice(0, 6)))}</option>`).join('');
+  let pick = cfg.dev && ds.some(d => d.deviceId === cfg.dev) ? cfg.dev : null;
+  const ergo = ds.find(d => /ergo|ddj|pioneer/i.test(d.label));
+  if (!pick && auto && ergo) { pick = ergo.deviceId; outMode.four = true; toast('Pioneer-Soundkarte erkannt – Master 1/2, Kopfhörer 3/4'); }
+  if (pick) { sel.value = pick; try { await setOutputDevice(pick); } catch (e) { console.warn(e); } }
+  $('#four').checked = outMode.four; $('#phCh').value = outMode.phonesCh; routeOutput(); updOutInfo(); saveAudioCfg();
+}
+function setupAudioUi() {
+  const c = audioCfg(); outMode.four = !!c.four; outMode.phonesCh = c.phonesCh ?? 2;
+  $('#outDev').onchange = async () => { try { await setOutputDevice($('#outDev').value); } catch (e) { toast('Ausgabegerät nicht verfügbar'); } updOutInfo(); saveAudioCfg(); };
+  $('#four').onchange = () => { outMode.four = $('#four').checked; const ok = routeOutput(); if (outMode.four && !ok) toast('Dieses Gerät hat weniger als 4 Kanäle'); updOutInfo(); saveAudioCfg(); };
+  $('#phCh').onchange = () => { outMode.phonesCh = +$('#phCh').value; routeOutput(); updOutInfo(); saveAudioCfg(); };
+  $('#outRefresh').onclick = () => listOutputs(false);
+  $('#cueTest').onclick = () => { initAudio(); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.2, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .6); o.connect(g); g.connect(cueBus); o.start(); o.stop(ctx.currentTime + .6); };
+  $('#midiPreset').onchange = () => { MIDI.preset = $('#midiPreset').value || null; saveCustom(); buildMap(); renderMidiTable(); };
+  $('#midiReset').onclick = () => { if (confirm('Alle eigenen MIDI-Zuordnungen löschen?')) { MIDI.custom = {}; saveCustom(); buildMap(); renderMidiTable(); } };
+  MIDI.onLog = m => { const e = $('#midiLog'); if (e) e.textContent = 'Letzte Nachricht: ' + m; };
+  if (navigator.mediaDevices) navigator.mediaDevices.addEventListener('devicechange', () => listOutputs(true));
+  listOutputs(true);
+}
+function renderMidiStatus(err) {
+  const el = $('#midiStat'); if (!el) return;
+  el.textContent = err || (MIDI.inputs.length ? 'Verbunden: ' + MIDI.inputs.map(i => i.name).join(', ') : 'Kein Controller gefunden – Pult per USB anschließen und einschalten');
+  $('#ctlStat').textContent = MIDI.inputs.length ? '🎛 ' + MIDI.inputs[0].name : '🎛 kein Pult'; $('#ctlStat').classList.toggle('on', !!MIDI.inputs.length);
+  $('#midiPreset').value = MIDI.preset || ''; renderMidiTable();
+}
+function renderMidiTable() {
+  const el = $('#midiTbl'); if (!el) return;
+  el.innerHTML = `<table><thead><tr><th>Funktion</th><th>Zuordnung</th><th></th></tr></thead><tbody>${Object.values(MF).map(F => `<tr class="${MIDI.learn === F.id ? 'playA' : ''}"><td>${esc(F.label)}</td><td class="hint">${esc(bindingLabel(F.id))}</td>
+    <td class="act"><button data-learn="${F.id}">${MIDI.learn === F.id ? '… Pult bewegen' : 'Lernen'}</button>${MIDI.custom[F.id] ? ` <button data-unlearn="${F.id}" title="eigene Zuordnung entfernen">↺</button>` : ''}</td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ---------- Start ---------- */
+(async function start() {
+  initAudio(); masterAn = ctx.createAnalyser(); masterAn.fftSize = 512; master.connect(masterAn);
+  master.gain.value = 1; sizeCanvases();
+  if (API.libLoad) { try { for (const o of await API.libLoad()) addItem(o); } catch (e) {} }
+  renderLib(); renderQueue(); renderWishes(); renderHist(); updAnal(); updStatus(); pushLibGuests();
+  requestAnimationFrame(loop);
+  await new Promise(r => setTimeout(r, 0));          // midi.js ist dann sicher geladen
+  try { if (typeof midiInit === 'function') midiInit(); setupAudioUi(); } catch (e) { console.warn('Controller/Audio-Setup', e); }
+  await testWorker(); anReady = true; for (const x of lib) if (x.status === 'analysiere') x.status = 'neu'; kickAnalysis();
+})();

@@ -1,0 +1,7 @@
+# Abhängigkeiten & Build
+node_modules/
+dist/
+# Sicherungskopien aus der Entwicklung
+_backup*/
+# macOS
+.DS_Store
