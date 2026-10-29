@@ -429,6 +429,24 @@ let zoomSec = 8, dpr = window.devicePixelRatio || 1;
 $('#zin').onclick = () => zoomSec = Math.max(3, zoomSec / 1.4); $('#zout').onclick = () => zoomSec = Math.min(30, zoomSec * 1.4);
 function sizeCanvases() { dpr = window.devicePixelRatio || 1; for (const c of $$('canvas')) { c.width = Math.max(10, c.clientWidth * dpr); c.height = Math.max(10, c.clientHeight * dpr); } }
 window.addEventListener('resize', sizeCanvases);
+/* Wellenform mit der Maus ziehen: im Stand positionieren, beim Abspielen scratchen; Mausrad = Pitch-Bend */
+for (const n of ['A', 'B']) {
+  const c = $('#z' + n); let drag = null;
+  c.addEventListener('pointerdown', e => {
+    const d = D[n]; if (!d.buf) return; c.setPointerCapture(e.pointerId); manualTransport(d);
+    drag = { x: e.clientX }; if (d.playing && d.node) d.jogTouch(true); c.classList.add('grabbing');
+  });
+  c.addEventListener('pointermove', e => {
+    if (!drag) return; const d = D[n], dx = e.clientX - drag.x; drag.x = e.clientX;
+    const dt = -dx / c.clientWidth * zoomSec * Math.max(.05, Math.abs(d.baseRate));      // nach rechts ziehen = zurück
+    if (d.scr) d.scr.acc += dt * 2430 / 1.8; else d.seek(d.pos() + dt);
+  });
+  const up = () => { if (!drag) return; drag = null; c.classList.remove('grabbing'); if (D[n].scr) D[n].jogTouch(false); };
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  c.addEventListener('wheel', e => { const d = D[n]; if (!d.buf) return; e.preventDefault(); manualTransport(d);
+    if (d.playing) d.jogBend(-e.deltaY * .6); else d.seek(d.pos() + e.deltaY / 1000 * zoomSec * .1); }, { passive: false });
+  c.title = 'Ziehen: im Stand positionieren, beim Abspielen scratchen · Mausrad: Pitch-Bend (Tempo kurz anschieben/bremsen)';
+}
 function mixRegion(n) {   // geplanter/aktiver Übergang in Track-Sekunden dieses Decks
   const p = mix || nextPlan; if (!p) return null; const d = D[n]; if (!d.item) return null;
   if (p.from === n) { const a = d.timeAtBeat(d.item.down + p.startBar * 4); return [a, a + (p.type === 'echo' ? 2 : p.L * 4) * d.beatLen()]; }
@@ -467,7 +485,7 @@ function drawZoom(n) {
   d.cues().forEach((t, i) => { if (t == null) return; const x = X(t); if (x < -20 || x > W + 20) return; g.fillStyle = CUECOL[i]; g.fillRect(x - dpr, 0, 2 * dpr, H);
     g.fillRect(x, H - 15 * dpr, 13 * dpr, 15 * dpr); g.fillStyle = '#000'; g.font = `bold ${10 * dpr}px sans-serif`; g.fillText(i + 1, x + 3 * dpr, H - 4 * dpr); });
   g.fillStyle = '#fff'; g.fillRect(W / 2 - dpr, 0, 2 * dpr, H);
-  g.fillStyle = col; g.font = `bold ${11 * dpr}px sans-serif`; g.fillText(n + (d.keylock && WL ? ' 🔒' : ''), 6 * dpr, 13 * dpr);
+  g.fillStyle = col; g.font = `bold ${11 * dpr}px sans-serif`; g.fillText(n + (d.keylock && WL ? '  🔒 Keylock' : ''), 6 * dpr, 13 * dpr);
 }
 function drawOver(n) {
   const c = $('#o' + n), g = c.getContext('2d'), W = c.width, H = c.height, d = D[n];
