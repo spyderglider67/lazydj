@@ -1,5 +1,5 @@
 /* ===== Abi-DJ: DJ-Controller per MIDI (fertige Belegung Pioneer DDJ-ERGO + MIDI-Learn) ===== */
-const MIDI = { hist: [], lsbPend: {}, logT: 0, access: null, inputs: [], outputs: [], preset: null, custom: {}, learn: null, last: '', msb: {}, leds: {}, ledTimer: 0, onLog: null };
+const MIDI = { hist: [], lsbPend: {}, jog7: {}, logT: 0, access: null, inputs: [], outputs: [], preset: null, custom: {}, learn: null, last: '', msb: {}, leds: {}, ledTimer: 0, onLog: null };
 
 /* ---------- Funktionen, die ein Controller auslösen kann ---------- */
 // typ: btn (Taste), abs (Regler 0..1), rel (Endlos-Encoder ±n), jog (Jogwheel ±Zählwerte)
@@ -130,6 +130,7 @@ function loadCustom() { try { const o = JSON.parse(localStorage.getItem('abidj-m
 
 /* ---------- Nachrichten verarbeiten ---------- */
 function relVal(v) { return v === 0 ? 0 : v < 64 ? v : v - 128; }                  // 1..63 = +, 65..127 = −
+function rel64(v) { return v >= 34 && v <= 94 ? v - 64 : relVal(v); }              // Jog-Einzelnachricht: 64 = Stillstand, 65 = +1, 63 = −1
 function midiMessage(data) {
   const st = data[0] & 0xF0, ch = data[0] & 0x0F, d1 = data[1], d2 = data[2] ?? 0;
   const t = st === 0x90 || st === 0x80 ? 'n' : st === 0xB0 ? 'c' : null;
@@ -142,8 +143,12 @@ function midiMessage(data) {
   if (lsbOf) {                                                                      // feiner Teil (LSB) eines 14-bit-Wertes
     const b = MAP.get(lsbOf); if (!b) return; const F = MF[b.f], m = MIDI.msb[lsbOf];
     if (F.type === 'jog') {                                                         // Reihenfolge MSB/LSB egal
-      if (m && !m.used && now - m.t < 20) { m.used = true; run(b.f, (m.v << 7) | d2, true); }
-      else MIDI.lsbPend[lsbOf] = { v: d2, t: now };
+      if (m && !m.used && now - m.t < 20) { m.used = true; MIDI.jog7[lsbOf] = false; run(b.f, (m.v << 7) | d2, true); return; }
+      if (MIDI.jog7[lsbOf]) { run(b.f, d2, false); return; }                    // Pult sendet Einzelnachrichten (64 ± n): sofort auswerten
+      const old = MIDI.lsbPend[lsbOf];
+      if (old) { delete MIDI.lsbPend[lsbOf]; MIDI.jog7[lsbOf] = true; run(b.f, old.v, false); run(b.f, d2, false); return; }
+      const pend = MIDI.lsbPend[lsbOf] = { v: d2, t: now };                     // auf groben Wert warten, sonst Einzelnachricht
+      setTimeout(() => { if (MIDI.lsbPend[lsbOf] === pend) { delete MIDI.lsbPend[lsbOf]; MIDI.jog7[lsbOf] = true; run(b.f, pend.v, false); } }, 20);
       return;
     }
     if (m) run(b.f, (m.v << 7) | d2, true); return;
@@ -154,6 +159,7 @@ function midiMessage(data) {
   if (b.lsb != null) {
     if (F.type === 'jog') {
       const p = MIDI.lsbPend[k];
+      MIDI.jog7[k] = false;
       if (p && now - p.t < 20) { delete MIDI.lsbPend[k]; MIDI.msb[k] = { v: d2, t: now, used: true }; run(b.f, (d2 << 7) | p.v, true); return; }
       const m = MIDI.msb[k] = { v: d2, t: now, used: false };
       setTimeout(() => { if (!m.used) { m.used = true; run(b.f, m.v, false); } }, 25);   // Gerät sendet doch nur 7 bit
@@ -176,7 +182,7 @@ function run(f, raw, is14) {
     if (F.type === 'btn') F.fn(raw);
     else if (F.type === 'abs') F.fn(is14 ? raw / 16383 : raw / 127);
     else if (F.type === 'rel') { const s = relVal(raw); if (s) F.fn(s); }
-    else if (F.type === 'jog') { const dl = is14 ? (raw >= 8192 ? raw - 16384 : raw) : relVal(raw) * 20; if (dl) F.fn(dl); }
+    else if (F.type === 'jog') { const dl = is14 ? (raw >= 8192 ? raw - 16384 : raw) : rel64(raw) * 3; if (dl) F.fn(dl); }
   } catch (e) { console.warn('MIDI-Funktion', f, e); }
 }
 
