@@ -5,7 +5,8 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --mac"
+    "dist": "electron-builder --mac",
+    "dist:win": "electron-builder --win"
   },
   "devDependencies": {
     "electron": "^33.0.0",
@@ -25,6 +26,9 @@
     "mac": {
       "category": "public.app-category.music",
       "target": "dmg"
+    },
+    "win": {
+      "target": "nsis"
     }
   }
 }
