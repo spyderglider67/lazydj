@@ -567,7 +567,7 @@ function setupAudioUi() {
   $('#cueTest').onclick = () => { initAudio(); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.2, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .6); o.connect(g); g.connect(cueBus); o.start(); o.stop(ctx.currentTime + .6); };
   $('#midiPreset').onchange = () => { MIDI.preset = $('#midiPreset').value || null; saveCustom(); buildMap(); renderMidiTable(); };
   $('#midiReset').onclick = () => { if (confirm('Alle eigenen MIDI-Zuordnungen löschen?')) { MIDI.custom = {}; saveCustom(); buildMap(); renderMidiTable(); } };
-  MIDI.onLog = m => { const e = $('#midiLog'); if (e) e.textContent = 'Letzte Nachricht: ' + m; };
+  MIDI.onLog = m => { const e = $('#midiLog'); if (e) e.textContent = 'MIDI-Monitor (neueste oben):\n' + m; };
   if (navigator.mediaDevices) navigator.mediaDevices.addEventListener('devicechange', () => listOutputs(true));
   listOutputs(true);
 }

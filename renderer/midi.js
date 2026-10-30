@@ -1,5 +1,5 @@
 /* ===== Abi-DJ: DJ-Controller per MIDI (fertige Belegung Pioneer DDJ-ERGO + MIDI-Learn) ===== */
-const MIDI = { access: null, inputs: [], outputs: [], preset: null, custom: {}, learn: null, last: '', msb: {}, leds: {}, ledTimer: 0, onLog: null };
+const MIDI = { hist: [], lsbPend: {}, logT: 0, access: null, inputs: [], outputs: [], preset: null, custom: {}, learn: null, last: '', msb: {}, leds: {}, ledTimer: 0, onLog: null };
 
 /* ---------- Funktionen, die ein Controller auslösen kann ---------- */
 // typ: btn (Taste), abs (Regler 0..1), rel (Endlos-Encoder ±n), jog (Jogwheel ±Zählwerte)
@@ -132,20 +132,43 @@ function loadCustom() { try { const o = JSON.parse(localStorage.getItem('abidj-m
 function relVal(v) { return v === 0 ? 0 : v < 64 ? v : v - 128; }                  // 1..63 = +, 65..127 = −
 function midiMessage(data) {
   const st = data[0] & 0xF0, ch = data[0] & 0x0F, d1 = data[1], d2 = data[2] ?? 0;
-  const t = st === 0x90 || st === 0x80 ? 'n' : st === 0xB0 ? 'c' : null; if (!t) return;
-  const on = st === 0x90 && d2 > 0;
-  MIDI.last = `${t === 'n' ? 'Note' : 'CC'} ${d1} · Kanal ${ch + 1} · Wert ${d2}`; if (MIDI.onLog) MIDI.onLog(MIDI.last);
-  if (MIDI.learn) { if ((t === 'c' && !(MIDI.lsbs && MIDI.lsbs.has(keyOf(t, ch, d1)))) || on) learnBind(t, ch, d1); return; }
-  const k = keyOf(t, ch, d1);
-  if (t === 'c' && MIDI.lsbs && MIDI.lsbs.has(k) && !MAP.has(k)) {               // LSB eines 14-bit-Reglers
-    const mk = MIDI.lsbs.get(k), b = MAP.get(mk), m = MIDI.msb[mk]; if (!b || m == null) return;
-    run(b.f, (m << 7) | d2, true); return;
+  const t = st === 0x90 || st === 0x80 ? 'n' : st === 0xB0 ? 'c' : null;
+  const k = t ? keyOf(t, ch, d1) : '', lsbOf = t === 'c' && MIDI.lsbs && MIDI.lsbs.has(k) && !MAP.has(k) ? MIDI.lsbs.get(k) : null;
+  const bf = MAP.get(lsbOf || k);
+  logMidi(data, bf ? bf.f + (lsbOf ? ' (fein/LSB)' : MAP.get(k).lsb != null ? ' (grob/MSB)' : '') : '–');
+  if (!t) return;
+  const on = st === 0x90 && d2 > 0, now = performance.now();
+  if (MIDI.learn) { if ((t === 'c' && !lsbOf) || on) learnBind(t, ch, d1); return; }
+  if (lsbOf) {                                                                      // feiner Teil (LSB) eines 14-bit-Wertes
+    const b = MAP.get(lsbOf); if (!b) return; const F = MF[b.f], m = MIDI.msb[lsbOf];
+    if (F.type === 'jog') {                                                         // Reihenfolge MSB/LSB egal
+      if (m && !m.used && now - m.t < 20) { m.used = true; run(b.f, (m.v << 7) | d2, true); }
+      else MIDI.lsbPend[lsbOf] = { v: d2, t: now };
+      return;
+    }
+    if (m) run(b.f, (m.v << 7) | d2, true); return;
   }
   const b = MAP.get(k); if (!b) return;
   const F = MF[b.f]; if (!F) return;
   if (F.type === 'btn') { const press = t === 'c' ? d2 > 0 : on; if (press) run(b.f, 1); else if (F.both) run(b.f, 0); return; }
-  if (b.lsb != null) { MIDI.msb[k] = d2; if (F.type === 'abs') run(b.f, d2 << 7, true); return; }   // 14-bit: grob sofort, fein mit LSB
+  if (b.lsb != null) {
+    if (F.type === 'jog') {
+      const p = MIDI.lsbPend[k];
+      if (p && now - p.t < 20) { delete MIDI.lsbPend[k]; MIDI.msb[k] = { v: d2, t: now, used: true }; run(b.f, (d2 << 7) | p.v, true); return; }
+      const m = MIDI.msb[k] = { v: d2, t: now, used: false };
+      setTimeout(() => { if (!m.used) { m.used = true; run(b.f, m.v, false); } }, 25);   // Gerät sendet doch nur 7 bit
+      return;
+    }
+    MIDI.msb[k] = { v: d2, t: now, used: false }; if (F.type === 'abs') run(b.f, d2 << 7, true); return;   // grob sofort, fein mit LSB
+  }
   run(b.f, d2, false);
+}
+function logMidi(data, f) {
+  const hex = [...data].map(x => x.toString(16).toUpperCase().padStart(2, '0')).join(' ');
+  const st = data[0] & 0xF0, kind = st === 0x90 ? 'Note an' : st === 0x80 ? 'Note aus' : st === 0xB0 ? 'CC' : 'Sonst.';
+  MIDI.hist.unshift(`${hex.padEnd(9)} ${kind} ${data[1]} · Kanal ${(data[0] & 15) + 1} · Wert ${data[2] ?? ''} → ${f}`);
+  MIDI.hist.length = Math.min(MIDI.hist.length, 16); MIDI.last = MIDI.hist[0];
+  if (MIDI.onLog && !MIDI.logT) MIDI.logT = setTimeout(() => { MIDI.logT = 0; MIDI.onLog(MIDI.hist.join('\n')); }, 80);
 }
 function run(f, raw, is14) {
   const F = MF[f]; if (!F) return;
