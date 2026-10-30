@@ -1,0 +1,97 @@
+ABI-DJ – INSTALLATION UNTER WINDOWS
+===================================
+
+Was du brauchst
+---------------
+- Windows 10 oder 11 (64 Bit)
+- Internetverbindung (nur beim ersten Start, ca. 150 MB Download)
+- Optional: Pioneer DDJ-ERGO-V/-K mit Windows-Treiber von Pioneer DJ
+
+
+SCHRITT 1 – Node.js installieren (einmalig)
+-------------------------------------------
+1. https://nodejs.org öffnen
+2. Die Version "LTS" herunterladen (Windows Installer, .msi)
+3. Installer ausführen, alle Voreinstellungen übernehmen ("Next" ... "Install")
+4. Rechner nicht neu starten nötig – aber offene Eingabeaufforderungen schließen
+
+
+SCHRITT 2 – Abi-DJ entpacken
+----------------------------
+1. Die ZIP-Datei mit Rechtsklick -> "Alle extrahieren..." entpacken,
+   z. B. nach  C:\Users\<Name>\Desktop
+2. Es entsteht der Ordner  abi-dj-app
+   WICHTIG: Nicht direkt aus der ZIP heraus starten, immer erst entpacken.
+
+
+SCHRITT 3 – Starten
+-------------------
+1. Im Ordner  abi-dj-app  doppelt auf  start.bat  klicken
+2. Falls Windows "Der Computer wurde durch Windows geschützt" meldet:
+   "Weitere Informationen" -> "Trotzdem ausführen"
+3. Beim ersten Start wird Electron heruntergeladen (1–3 Minuten).
+   Danach öffnet sich das Fenster "Abi-DJ".
+4. Ab dann reicht jedes Mal ein Doppelklick auf start.bat.
+
+
+SCHRITT 4 – Einrichten in der App
+---------------------------------
+1. Links "Bibliothek" -> "+ Ordner" -> Musikordner wählen.
+   Die Analyse (BPM, Beatgrid, Tonart, Intro/Outro) läuft im Hintergrund,
+   oben ist der Fortschritt zu sehen. Nur DRM-freie Dateien (MP3, M4A, WAV, FLAC).
+   Apple-Music-Dateien (.m4p) sind kopiergeschützt und werden übersprungen.
+2. Links "⚙ Setup":
+   - Ausgabegerät wählen (z. B. die Pioneer-Soundkarte)
+   - "4-Kanal-Modus" für Master + Kopfhörer getrennt
+   - "Testton Kopfhörer" zum Prüfen
+3. Wunschsystem: "📱 Wünsche" -> "Wunschsystem starten".
+   Die Windows-Firewall fragt nach -> "Private Netzwerke" erlauben.
+   Gäste müssen im selben WLAN sein.
+
+
+DJ-PULT (Pioneer DDJ-ERGO)
+--------------------------
+- Vorher den Windows-Treiber von der Pioneer-DJ-Supportseite installieren
+  (Suche: "DDJ-ERGO driver").
+- Pult per USB anschließen und einschalten, DANN Abi-DJ starten.
+- VirtualDJ, rekordbox oder andere DJ-Programme vorher schließen –
+  unter Windows kann immer nur ein Programm das Pult gleichzeitig nutzen.
+- Unter "⚙ Setup" muss stehen: "Verbunden: PIONEER DDJ-ERGO".
+- Unter "⚙ Setup" zeigt die App, wie viele Ausgangskanäle das Gerät hat.
+  Für Vorhören auf dem Kopfhörer werden 4 Kanäle benötigt.
+- Der MIDI-Monitor unter "⚙ Setup" zeigt, was das Pult sendet –
+  hilfreich, falls eine Taste nicht reagiert. Jede Funktion lässt sich
+  per "Lernen" neu belegen.
+
+
+OPTIONAL – Als richtige Windows-App installieren
+------------------------------------------------
+Im Ordner abi-dj-app in die Adresszeile des Explorers  cmd  eintippen, Enter, dann:
+    npm run dist:win
+Danach liegt im Unterordner  dist  ein Setup-Programm (Abi-DJ Setup ....exe).
+
+
+PROBLEME?
+---------
+"Node.js fehlt"
+    -> Schritt 1 wiederholen, danach start.bat erneut doppelklicken.
+
+"Electron-Download fehlgeschlagen" / "Electron failed to install correctly"
+    -> Meist blockiert ein Firmennetz oder VPN den Download.
+       Privates WLAN oder Handy-Hotspot nutzen, VPN trennen,
+       Ordner  node_modules  löschen und start.bat erneut starten.
+
+Ein roter Balken oben im Fenster
+    -> Das ist eine Fehlermeldung der App. Screenshot machen und an Robert schicken.
+
+Pult wird nicht erkannt
+    -> Anderes USB-Kabel/anderen Anschluss probieren (kein passiver Hub),
+       Pioneer-Treiber prüfen, andere DJ-Programme schließen,
+       Abi-DJ neu starten.
+
+Kein Ton
+    -> "⚙ Setup" -> richtiges Ausgabegerät wählen, MASTER-Regler oben rechts prüfen.
+
+
+Hinweis: Musik bei einer Veranstaltung öffentlich abzuspielen kann GEMA-pflichtig
+sein – bitte mit dem Veranstalter bzw. der Location klären.
