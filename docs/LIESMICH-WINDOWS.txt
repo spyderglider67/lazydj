@@ -1,5 +1,5 @@
-ABI-DJ – INSTALLATION UNTER WINDOWS
-===================================
+ABI-DJ – INSTALLATION UNTER WINDOWS (Version 0.8 Beta)
+=======================================================
 
 Was du brauchst
 ---------------
@@ -44,9 +44,16 @@ SCHRITT 4 – Einrichten in der App
    - Ausgabegerät wählen (z. B. die Pioneer-Soundkarte)
    - "4-Kanal-Modus" für Master + Kopfhörer getrennt
    - "Testton Kopfhörer" zum Prüfen
-3. Wunschsystem: "📱 Wünsche" -> "Wunschsystem starten".
+3. Publikum: links unten "Jahrgang ca." eintragen (Abi 86: 1967).
+   Der Automix bevorzugt dann die Hits dieser Generation.
+4. "🎯 Repertoire" zeigt, welche Party-Klassiker in deiner Sammlung noch fehlen.
+5. Wunschsystem: "📱 Wünsche" -> "Wunschsystem starten".
    Die Windows-Firewall fragt nach -> "Private Netzwerke" erlauben.
    Gäste müssen im selben WLAN sein.
+6. DJ-Fernbedienung (Handy): nach dem Start des Wunschsystems
+   "🎛 DJ-Fernbedienung" -> QR-Code mit DEINEM Handy scannen (nicht den Gästen zeigen!).
+   Damit steuerst du vom Handy: nächster Song, Übergang jetzt, Übergangsstil,
+   Crossfader, Filter, Echo-Out, Wünsche. Seite als Lesezeichen speichern.
 
 
 DJ-PULT (Pioneer DDJ-ERGO)
@@ -62,6 +69,28 @@ DJ-PULT (Pioneer DDJ-ERGO)
 - Der MIDI-Monitor unter "⚙ Setup" zeigt, was das Pult sendet –
   hilfreich, falls eine Taste nicht reagiert. Jede Funktion lässt sich
   per "Lernen" neu belegen.
+
+
+BIBLIOTHEK MIT VIELEN SONGS (z. B. 8000)
+---------------------------------------
+- Musik am besten in einem Ordner sammeln, z. B.  D:\Musik  oder  C:\Users\<Name>\Music
+- "+ Ordner" wählen – Unterordner werden mit eingelesen.
+- Die Analyse läuft im Hintergrund (8000 Songs: ca. 2–4 Stunden), Fortschritt oben.
+  Rechner dabei am Netzteil lassen und Energiesparen/Ruhezustand ausschalten.
+- Ergebnisse werden gespeichert – beim nächsten Start nicht erneut nötig.
+- Der Import-Bericht zeigt, wie viele Dateien übernommen bzw. übersprungen wurden.
+
+
+TEST-CHECKLISTE
+---------------
+[ ] App startet, kein roter Fehlerbalken
+[ ] Musikordner importiert, Analyse läuft
+[ ] Zwei Songs abspielen, Übergang jetzt, Automix 30 Minuten laufen lassen
+[ ] Pult: Play, EQ, Fader, Jogwheels, Loops, Hot Cues, LEDs
+[ ] Kopfhörer-Vorhören (⚙ Setup: 4 Kanäle?) + Testton
+[ ] Wunschsystem mit 2–3 Handys
+[ ] DJ-Fernbedienung auf dem eigenen Handy
+Probleme bitte mit Screenshot notieren (bei Pult-Problemen: ⚙ Setup -> MIDI-Monitor).
 
 
 OPTIONAL – Als richtige Windows-App installieren
