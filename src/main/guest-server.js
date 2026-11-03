@@ -1,6 +1,7 @@
 // Wunsch-Server für Gäste (nur lokales WLAN, nur wenn der DJ ihn startet)
 const http = require('http');
 const os = require('os');
+const { createDjRemote } = require('./dj-remote');
 
 const GUEST_HTML = `<!doctype html><html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Musikwunsch</title>
@@ -54,7 +55,8 @@ function lanIp() {
   return '127.0.0.1';
 }
 
-function createGuestServer(onRequest) {
+function createGuestServer(onRequest, opts = {}) {
+  const dj = createDjRemote(opts.onDjCommand || (() => {}), opts.djToken);
   let server = null, port = 0, lib = [], nowInfo = { now: '', next: [] };
   const hits = new Map();
   const json = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
@@ -84,6 +86,7 @@ function createGuestServer(onRequest) {
       });
       return;
     }
+    if (dj.handle(req, res, u, lib)) return;
     res.writeHead(404); res.end();
   }
   return {
@@ -94,15 +97,17 @@ function createGuestServer(onRequest) {
       nowInfo = { now: String(info.now || ''), next: (info.next || []).slice(0, 3).map(String), sug };
     },
     async start(preferred = 8787) {
-      if (server) return { port, url: `http://${lanIp()}:${port}` };
+      if (server) { const url = `http://${lanIp()}:${port}`; return { port, url, djUrl: `${url}/dj?k=${dj.token()}` }; }
       for (let p = preferred; p < preferred + 10; p++) {
         try { await new Promise((ok, no) => { const s = http.createServer(handle); s.once('error', no); s.listen(p, '0.0.0.0', () => { server = s; port = p; ok(); }); }); break; }
         catch (e) { if (e.code !== 'EADDRINUSE') throw e; }
       }
       if (!server) throw new Error('Kein freier Port');
-      return { port, url: `http://${lanIp()}:${port}` };
+      const url = `http://${lanIp()}:${port}`; return { port, url, djUrl: `${url}/dj?k=${dj.token()}` };
     },
-    stop() { if (server) { server.close(); server.closeAllConnections?.(); server = null; } hits.clear(); },
+    setDjState(s) { dj.setState(s); },
+    djClients: () => dj.clients(),
+    stop() { dj.close(); if (server) { server.close(); server.closeAllConnections?.(); server = null; } hits.clear(); },
     running: () => !!server
   };
 }

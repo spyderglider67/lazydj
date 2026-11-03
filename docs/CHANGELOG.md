@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8 (Zweig `fernbedienung`) – DJ-Fernbedienung
+- Handy-Fernbedienung über geschützten DJ-Link (Schlüssel, Sperre bei Fehlversuchen), Echtzeit-Status per Server-Sent Events
+- Nächsten Song bestimmen (Suche, Liste, Wünsche), Übergang auslösen, Übergangsstil wählen (inkl. neuem **Cut**)
+- Live: Crossfader, Filter, Bass weg, Echo-Out, Play, Master, Automix
+- Tests: 28 Prüfungen (Zugriffsschutz, Befehle, Stile)
+
 ## 0.7 – Automix-Dramaturgie
 - Automix spielt in Blöcken (Ära/Sprache, max. 4–5 Songs), plant Atempausen (~alle 35 Min.) und Mitsing-Momente (~alle 20 Min.)
 - Publikums-Jahrgang als Einstellung → Kern-Ära wird bevorzugt (Abi 86: 1979–1992)

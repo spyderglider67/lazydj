@@ -6,6 +6,7 @@ const hhmm = t => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', min
 function toast(m) { const e = $('#toast'); e.textContent = m; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 3200); }
 const API = window.api || {};
 
+let nextStyle = 'auto';               // vom DJ (Fernbedienung) gewählter Stil für den nächsten Übergang
 let lib = [], nid = 0, queue = [], wishes = [], history = [], auto = false, autoT0 = 0, nextPlan = null, masterAn = null, masterV = .8;
 const libMap = new Map(), pathMap = new Map(), wishOf = new Map();
 let sortBy = { k: 'artist', dir: 1 };
@@ -99,18 +100,23 @@ document.addEventListener('click', e => {
   if (ds.jmp) { const [n, bt] = ds.jmp.split(':'), d = D[n]; if (!d.buf) return; manualTransport(d); d.seek(d.pos() + (+bt) * d.beatLen()); }
   if (ds.ld) { const [n, id] = ds.ld.split(':'); loadDeck(n, byId(+id)); }
   if (ds.qa) { const it = byId(+ds.qa); if (it && !queue.includes(it)) { queue.push(it); renderQueue(); toast('In Automix-Warteschlange: ' + it.title); } }
-  if (ds.qx) { const i = +ds.qx, it = queue[i]; queue.splice(i, 1); const w = wishOf.get(it && it.id); if (w) { w.state = 'verworfen'; w.note = 'vom DJ gestrichen'; wishOf.delete(it.id); renderWishes(); } refill(); renderQueue(); }
-  if (ds.qu) { const i = +ds.qu; if (i > 0) { [queue[i - 1], queue[i]] = [queue[i], queue[i - 1]]; renderQueue(); } }
-  if (ds.wok) { const w = wishes[+ds.wok]; planWish(w, true); renderWishes(); renderQueue(); }
-  if (ds.wnx) { const w = wishes[+ds.wnx], it = byId(w.id); queue = queue.filter(q => q !== it); queue.unshift(it); wishOf.set(it.id, w); w.state = 'geplant'; w.note = 'als Nächstes (DJ)'; renderWishes(); renderQueue(); }
-  if (ds.wno) { const w = wishes[+ds.wno], it = byId(w.id); w.state = 'verworfen'; w.note = 'vom DJ verworfen'; if (it) { queue = queue.filter(q => q !== it); wishOf.delete(it.id); } renderWishes(); renderQueue(); }
+  if (ds.qx) queueDel(+ds.qx);
+  if (ds.qu) queueUp(+ds.qu);
+  if (ds.wok) wishOk(+ds.wok);
+  if (ds.wnx) wishNext(+ds.wnx);
+  if (ds.wno) wishNo(+ds.wno);
 });
 document.addEventListener('contextmenu', e => { const b = e.target.closest('[data-hc]'); if (!b) return; e.preventDefault(); const [n, i] = b.dataset.hc.split(':'); D[n].delHotCue(+i); scheduleSave(); });
+function queueDel(i) { const it = queue[i]; if (!it) return; queue.splice(i, 1); const w = wishOf.get(it.id); if (w) { w.state = 'verworfen'; w.note = 'vom DJ gestrichen'; wishOf.delete(it.id); renderWishes(); } refill(); renderQueue(); }
+function queueUp(i) { if (i > 0 && i < queue.length) { [queue[i - 1], queue[i]] = [queue[i], queue[i - 1]]; renderQueue(); } }
+function wishOk(i) { const w = wishes[i]; if (!w) return; planWish(w, true); renderWishes(); renderQueue(); }
+function wishNext(i) { const w = wishes[i], it = w && byId(w.id); if (!it) return; queue = queue.filter(q => q !== it); queue.unshift(it); wishOf.set(it.id, w); w.state = 'geplant'; w.note = 'als Nächstes (DJ)'; renderWishes(); renderQueue(); }
+function wishNo(i) { const w = wishes[i]; if (!w) return; const it = byId(w.id); w.state = 'verworfen'; w.note = 'vom DJ verworfen'; if (it) { queue = queue.filter(q => q !== it); wishOf.delete(it.id); } renderWishes(); renderQueue(); }
 $('#mixNow').onclick = () => {
   initAudio(); const cur = curDeck(); if (!cur || mix) return; const idle = D[other(cur.n)];
   if (!idle.buf) { toast('Erst einen Song auf das andere Deck laden'); return; }
   if (auto && queue[0] === idle.item) queue.shift();
-  const p = planTransition(cur, idle, true); commitMix(p); releaseTempo(idle.n); onTrackStarted(idle.item); renderQueue();
+  const p = planTransition(cur, idle, true, nextStyle); nextStyle = 'auto'; commitMix(p); releaseTempo(idle.n); onTrackStarted(idle.item); renderQueue();
 };
 async function loadDeck(n, it) {
   const d = D[n]; if (!it) return; if (d.playing) { toast(`Deck ${n} spielt gerade – erst stoppen`); return; }
@@ -427,8 +433,8 @@ function autoTick() {
     nextPlan = null; return;
   }
   if (!idle.buf) return;
-  nextPlan = planTransition(cur, idle, false);
-  if (nextPlan.t0 - now < 1.5) { queue.shift(); commitMix(nextPlan); releaseTempo(idle.n); const it = idle.item; nextPlan = null; onTrackStarted(it); }
+  nextPlan = planTransition(cur, idle, false, nextStyle);
+  if (nextPlan.t0 - now < 1.5) { queue.shift(); nextStyle = 'auto'; commitMix(nextPlan); releaseTempo(idle.n); const it = idle.item; nextPlan = null; onTrackStarted(it); }
 }
 setInterval(autoTick, 200);
 
@@ -503,16 +509,58 @@ function pushNow() {
 }
 setInterval(pushNow, 20000);
 if (API.onGuestRequest) API.onGuestRequest(onGuestRequest);
+/* ---------- 🎛 DJ-Fernbedienung (Handy) ---------- */
+let djLink = '';
+function djSnapshot() {
+  const now = ctx ? ctx.currentTime : 0;
+  const deck = n => { const d = D[n], t = d.item; return t ? { title: t.title, artist: t.artist || '', bpm: d.bpm(), pos: d.pos(), dur: d.dur(), playing: d.playing, loop: !!d.loop, flt: d.k.flt, lowKill: d.k.lo < .05 } : { flt: d.k.flt }; };
+  let next = null;
+  if (!mix && nextPlan && D[nextPlan.to].item) next = { title: D[nextPlan.to].item.title, in: Math.max(0, nextPlan.t0 - now), label: nextPlan.label + (nextStyle !== 'auto' ? '' : '') };
+  else if (!mix && queue[0]) next = { title: queue[0].title, label: nextStyle !== 'auto' ? STYLE_LABEL[nextStyle] : '' };
+  return { auto, style: nextStyle, xf, master: masterV, mix: mix ? { label: mix.label, rem: Math.max(0, mix.tEnd - now) } : null, next,
+    decks: { A: deck('A'), B: deck('B') },
+    queue: queue.slice(0, 15).map(t => ({ id: t.id, title: t.title, artist: t.artist || '', bpm: t.bpm || 0, key: t.key || '', sing: !!(t.rep && t.rep.mitsingen), brk: !!t._breather, wish: wishOf.has(t.id) ? wishOf.get(t.id).names.slice(0, 2).join(', ') : '' })),
+    wishes: wishes.map((w, i) => { const t = byId(w.id) || {}; return { i, title: t.title || '', artist: t.artist || '', votes: w.votes, names: w.names.slice(0, 3).join(', '), state: w.state, note: w.note }; }) };
+}
+function knobUpd(n, k) { const el = $(`.strip[data-d=${n}] .knob[data-k=${k}]`); el && el._upd && el._upd(); }
+function djCommand(m) {
+  try {
+    switch (m.c) {
+      case 'auto': if (m.on !== auto) setAuto(m.on, 'Fernbedienung: Automix ' + (m.on ? 'an' : 'aus')); break;
+      case 'mixNow': $('#mixNow').onclick(); break;
+      case 'style': nextStyle = m.v; toast('Fernbedienung: nächster Übergang – ' + STYLE_LABEL[m.v]); break;
+      case 'qNext': case 'qEnd': { const it = byId(m.id); if (!it || it.status !== 'ok' || ((D.A.item === it && D.A.playing) || (D.B.item === it && D.B.playing))) break;
+        queue = queue.filter(q => q !== it); if (m.c === 'qNext') queue.unshift(it); else queue.push(it); renderQueue(); toast(`Fernbedienung: ${it.title} ${m.c === 'qNext' ? 'als Nächstes' : 'ans Ende'}`); break; }
+      case 'qUp': queueUp(m.i); break;
+      case 'qDel': queueDel(m.i); break;
+      case 'wOk': wishOk(m.i); break;
+      case 'wNext': wishNext(m.i); break;
+      case 'wNo': wishNo(m.i); break;
+      case 'xf': manualTouch(); xf = m.v; applyXf(); $('#xf').value = Math.round(xf * 1000); break;
+      case 'master': masterV = m.v; if (master) master.gain.setTargetAtTime((m.v / .8) ** 2, ctx.currentTime, .02); { const k = $('.mknob .knob'); k && k._upd && k._upd(); } break;
+      case 'filter': manualTouch(); D[m.d].k.flt = m.v; D[m.d].applyKnobs(); knobUpd(m.d, 'flt'); break;
+      case 'lowKill': manualTouch(); D[m.d].k.lo = m.on ? 0 : .5; D[m.d].applyKnobs(); knobUpd(m.d, 'lo'); break;
+      case 'play': { const b = $(`[data-play=${m.d}]`); if (b) b.dispatchEvent(new MouseEvent('click', { bubbles: true })); break; }
+      case 'echoOut': manualTouch(); if (!echoOutNow(m.d)) toast('Echo-Out: Deck ' + m.d + ' spielt nicht'); break;
+    }
+  } catch (e) { console.warn('Fernbedienung', m, e); }
+  if (API.setDjState) API.setDjState(djSnapshot());
+}
+if (API.onDjCommand) API.onDjCommand(djCommand);
+setInterval(() => { if (guestOn && API.setDjState) API.setDjState(djSnapshot()); }, 300);
 $('#gStart').onclick = async () => {
   if (!API.startGuests) return;
-  if (guestOn) { await API.stopGuests(); guestOn = false; $('#gStart').textContent = 'Wunschsystem starten'; $('#gBig').hidden = $('#gImg').hidden = true; $('#gUrl').textContent = ''; $('#gstat').textContent = '📱 Wünsche aus'; $('#gstat').classList.remove('on'); return; }
+  if (guestOn) { await API.stopGuests(); guestOn = false; $('#gStart').textContent = 'Wunschsystem starten'; $('#gBig').hidden = $('#gImg').hidden = $('#gDj').hidden = true; $('#gUrl').textContent = ''; $('#gstat').textContent = '📱 Wünsche aus'; $('#gstat').classList.remove('on'); return; }
   try {
     const g = await API.startGuests(); guestOn = true; pushLibGuests(); pushNow();
+    djLink = g.djUrl || ''; if (g.djQr) $('#djImg').src = g.djQr; $('#djUrl').textContent = djLink; $('#gDj').hidden = !djLink;
     $('#gStart').textContent = 'Wunschsystem stoppen'; $('#gBig').hidden = false; $('#gUrl').textContent = 'Gäste im selben WLAN: ' + g.url;
     $('#gstat').textContent = '📱 ' + g.url; $('#gstat').classList.add('on');
     if (g.qr) { $('#gImg').src = g.qr; $('#bigImg').src = g.qr; $('#gImg').hidden = false; } $('#bigUrl').textContent = g.url;
   } catch (e) { toast('Wunsch-Server konnte nicht starten'); }
 };
+$('#gDj').onclick = () => $('#djqr').hidden = false; $('#djqr').onclick = e => { if (!e.target.closest('button')) $('#djqr').hidden = true; };
+$('#djCopy').onclick = async () => { try { await navigator.clipboard.writeText(djLink); toast('DJ-Link kopiert'); } catch (e) {} };
 $('#gBig').onclick = () => $('#bigqr').hidden = false; $('#bigqr').onclick = () => $('#bigqr').hidden = true;
 
 /* ---------- Zeichnen: Wellenformen, Übersicht, Anzeigen ---------- */

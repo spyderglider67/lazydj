@@ -215,22 +215,32 @@ function transitionCost(a, b) {
 }
 
 /* ----- Übergang planen ----- */
-function planTransition(cur, nx, force) {
-  const A0 = cur.item, B = nx.item, tt = transitionType(A0, B, cur.bpm()), bl = 60 / cur.bpm();
+const STYLE_LABEL = { auto: 'Automatisch', blend16: 'Blend 16 Takte', blend32: 'Blend 32 Takte', filter: 'Filter-Blend', echo: 'Echo-Out', cut: 'Cut' };
+function styledType(style, cur, B, tt) {             // vom DJ gewählter Übergangsstil (Fernbedienung)
+  if (!style || style === 'auto') return tt;
+  if (style === 'echo') return { type: 'echo', label: 'Echo-Out + Drop (DJ-Wahl)' };
+  if (style === 'cut') return { type: 'cut', label: 'Cut auf die Eins (DJ-Wahl)' };
+  if (!tempoRatio(cur.bpm(), B.bpm)) return { type: 'echo', label: 'Echo-Out (gewählter Blend nicht möglich: Tempo zu verschieden)' };
+  if (style === 'filter') return { type: 'filter', label: 'Filter-Blend 8 Takte (DJ-Wahl)' };
+  const L = style === 'blend32' ? 32 : 16; return { type: 'blend', L, label: `Beatmatch-Blend ${L} Takte (DJ-Wahl)` };
+}
+function planTransition(cur, nx, force, style) {
+  const A0 = cur.item, B = nx.item, tt = styledType(style, cur, B, transitionType(A0, B, cur.bpm())), bl = 60 / cur.bpm(), styled = style && style !== 'auto';
   const barsFit = Math.floor(((cur.dur() - A0.firstBeat) / cur.beatLen() - A0.down) / 4);   // Schutz: nie über das Songende planen
   const A = { ...A0, nBars: Math.max(1, Math.min(A0.nBars || barsFit, barsFit)), outroBar: Math.min(A0.outroBar ?? barsFit, barsFit) };
   const curBar = cur.barAt(cur.pos());
   let L = tt.type === 'blend' ? tt.L : tt.type === 'filter' ? 8 : 1, startBar;
-  if (force) { startBar = curBar + 1; if (tt.type !== 'echo') L = Math.min(L, 16); }
+  const short = tt.type === 'echo' || tt.type === 'cut';
+  if (force) { startBar = curBar + 1; if (!short && !styled) L = Math.min(L, 16); }
   else {
     const hasOutro = A.outroBar < A.nBars;
-    if (tt.type === 'echo') startBar = hasOutro ? A.outroBar - 1 : A.nBars - 2;
+    if (short) startBar = hasOutro ? A.outroBar - 1 : A.nBars - 2;
     else { startBar = hasOutro ? A.outroBar : A.nBars - L; if (A.nBars - startBar < L) startBar = A.nBars - L; }
     startBar = Math.max(startBar, curBar + 1);
   }
-  if (tt.type !== 'echo') L = Math.max(4, Math.min(L, A.nBars - startBar));
+  if (!short) L = Math.max(4, Math.min(L, A.nBars - startBar));
   const startBeat = A.down + startBar * 4, t0 = ctx.currentTime + (cur.timeAtBeat(startBeat) - cur.pos()) / cur.rate;
-  const r = tt.type === 'echo' ? 1 : (tempoRatio(cur.bpm(), B.bpm) || 1);
+  const r = tt.type === 'echo' ? 1 : (tempoRatio(cur.bpm(), B.bpm) || 1);   // Cut: angleichen, wenn möglich
   const swapF = B.introBars > 0 ? clamp(B.introBars / L, .25, .75) : .5;   // Bass-Swap, wenn beim neuen Song der Beat einsetzt
   return { ...tt, L, r, t0, D: L * 4 * bl, bl, startBar, swapF, inOff: Math.max(0, B.firstBeat + B.down * (60 / B.bpm)), from: cur.n, to: nx.n };
 }
@@ -238,6 +248,11 @@ function commitMix(p) {
   const cur = D[p.from], nx = D[p.to], t0 = p.t0, Dd = p.D, bl = p.bl, now = ctx.currentTime;
   nx.resetAuto(); nx.rate = nx.baseRate = p.r; nx.rateTarget = null;
   const loDb = knobDb(cur.k.lo), nLo = knobDb(nx.k.lo), nHi = knobDb(nx.k.hi);
+  if (p.type === 'cut') {                           // harter Schnitt genau auf die Eins
+    nx.auto.gain.setValueAtTime(1, now); nx.off = p.inOff; nx.play(t0);
+    cur.auto.gain.setValueAtTime(1, now); cur.auto.gain.setValueAtTime(0, t0);
+    mix = { ...p, tEnd: t0 + bl }; return;
+  }
   if (p.type === 'echo') {
     const tIn = t0 + bl * 2; nx.auto.gain.setValueAtTime(1, now); nx.off = p.inOff; nx.play(tIn);
     cur.dl.delayTime.setValueAtTime(bl * .75, now); cur.send.gain.setValueAtTime(0, now); cur.send.gain.setValueAtTime(1, t0); cur.send.gain.setValueAtTime(0, t0 + bl);
@@ -273,7 +288,7 @@ function engineTick() {
   D.A.jogTick(dt); D.B.jogTick(dt);
   if (now - lastFx > .5) { lastFx = now; D.A.fx.on && D.A.applyFx(); D.B.fx.on && D.B.applyFx(); }
   for (const d of [D.A, D.B]) if (d.node && d.playing && !d.loop && d.buf && d.pos() >= d.buf.duration - .005) { d.playing = false; d.off = d.buf.duration; d.post(false); }
-  if (mix && mix.type !== 'echo' && now > mix.t0 + .2 && now < mix.tEnd - .2 && now - mix.lastCorr > .25) {   // Phasenkorrektur
+  if (mix && mix.type !== 'echo' && mix.type !== 'cut' && now > mix.t0 + .2 && now < mix.tEnd - .2 && now - mix.lastCorr > .25) {   // Phasenkorrektur
     mix.lastCorr = now; const a = D[mix.from], b = D[mix.to];
     let d = a.frac(a.pos()) - b.frac(b.pos()); d -= Math.round(d);
     b.setRate(b.baseRate * (1 + clamp(d * .06, -.006, .006)));
@@ -282,6 +297,15 @@ function engineTick() {
     const step = .00004; if (Math.abs(d.rate - d.rateTarget) <= step) { d.setRate(d.rateTarget); d.baseRate = d.rate; d.rateTarget = null; }
     else { d.setRate(d.rate + Math.sign(d.rateTarget - d.rate) * step); d.baseRate = d.rate; }
   }
+}
+function echoOutNow(n) {                           // Echo-Out auf dem nächsten Beat, danach stoppen (Fernbedienung)
+  const d = D[n]; if (!ctx || !d.playing || !d.item || !d.item.bpm) return false;
+  const now = ctx.currentTime, bl = 60 / d.bpm(), t0 = now + (1 - d.frac(d.pos())) * d.beatLen() / Math.max(.05, d.rate);
+  d.holdAuto(); d.dl.delayTime.setValueAtTime(bl * .75, now); d.fb.gain.setValueAtTime(.55, now);
+  d.send.gain.setValueAtTime(1, t0); d.send.gain.setValueAtTime(0, t0 + bl);
+  d.auto.gain.setValueAtTime(1, t0 + bl * .9); d.auto.gain.linearRampToValueAtTime(0, t0 + bl * 1.05);
+  setTimeout(() => { if (d.playing) d.pause(); d.resetAuto(); }, (t0 - now + bl * 8) * 1000);
+  return true;
 }
 function syncDeck(me, ref) {
   if (!me.buf || !ref.buf) return false; const r = tempoRatio(ref.bpm(), me.item.bpm); if (!r) return false;

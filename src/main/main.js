@@ -8,7 +8,14 @@ const { readTags } = require('./tags');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 const AUDIO = /\.(mp3|m4a|aac|wav|flac|ogg|aif|aiff)$/i;
 let mainWin = null;
-const guests = createGuestServer(d => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('guest-request', d); });
+function djToken() {                     // bleibt über Neustarts gleich, damit der DJ-Link auf dem Handy gültig bleibt
+  const f = path.join(app.getPath('userData'), 'dj-token');
+  try { const t = fs.readFileSync(f, 'utf8').trim(); if (t.length >= 16) return t; } catch {}
+  const t = require('crypto').randomBytes(12).toString('base64url'); try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); } catch {} return t;
+}
+const send = (ch, d) => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send(ch, d); };
+let guests = null;
+function guestServer() { return guests || (guests = createGuestServer(d => send('guest-request', d), { onDjCommand: c => send('dj-command', c), djToken: djToken() })); }
 const LIB_FILE = () => path.join(app.getPath('userData'), 'library.json');
 
 function scan(dir, out = [], rep = { folders: 0, unreadable: [], drm: 0, other: 0, byExt: {} }) {
@@ -48,10 +55,11 @@ ipcMain.handle('lib-save', async (_e, data) => { const tmp = LIB_FILE() + '.tmp'
 ipcMain.handle('repertoire', async () => { try { return await fs.promises.readFile(path.join(__dirname, '..', 'data', 'repertoire.csv'), 'utf8'); } catch { return ''; } });
 ipcMain.handle('file-exists', async (_e, p) => fs.existsSync(p));
 
-ipcMain.handle('guest-start', async () => { const g = await guests.start(); let qr = null; try { qr = qrSvgDataUrl(g.url); } catch {} return { ...g, qr }; });
-ipcMain.handle('guest-stop', async () => { guests.stop(); return true; });
-ipcMain.on('set-library', (_e, list) => guests.setLibrary(list));
-ipcMain.on('set-now', (_e, info) => guests.setNow(info || {}));
+ipcMain.handle('guest-start', async () => { const g = await guestServer().start(); let qr = null, djQr = null; try { qr = qrSvgDataUrl(g.url); djQr = qrSvgDataUrl(g.djUrl); } catch {} return { ...g, qr, djQr }; });
+ipcMain.handle('guest-stop', async () => { guestServer().stop(); return true; });
+ipcMain.on('set-library', (_e, list) => guestServer().setLibrary(list));
+ipcMain.on('set-now', (_e, info) => guestServer().setNow(info || {}));
+ipcMain.on('set-dj-state', (_e, s) => guestServer().setDjState(s));
 
 function createWindow() {
   mainWin = new BrowserWindow({
@@ -66,5 +74,5 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(ALLOW.includes(perm)));
   session.defaultSession.setPermissionCheckHandler((_wc, perm) => ALLOW.includes(perm));
   createWindow(); app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); }); });
-app.on('before-quit', () => guests.stop());
+app.on('before-quit', () => guests && guests.stop());
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

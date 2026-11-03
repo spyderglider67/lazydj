@@ -14,5 +14,7 @@ contextBridge.exposeInMainWorld('api', {
   stopGuests: () => inv('guest-stop'),
   setLibrary: (l) => ipcRenderer.send('set-library', l),
   setNow: (i) => ipcRenderer.send('set-now', i),
+  setDjState: (s) => ipcRenderer.send('set-dj-state', s),
+  onDjCommand: (cb) => ipcRenderer.on('dj-command', (_e, c) => cb(c)),
   onGuestRequest: (cb) => ipcRenderer.on('guest-request', (_e, d) => cb(d))
 });

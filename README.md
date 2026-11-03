@@ -27,7 +27,7 @@ docs/            Architektur, MIDI-Belegung, Anleitungen, Changelog
 scripts/         Start-Skripte macOS/Windows
 .claude/skills/  profi-dj – Fachwissen eines Profi-DJs für Entwicklung und KI-Entscheidungen
 ```
-Details: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md) · Controller: [docs/MIDI-DDJ-ERGO.md](docs/MIDI-DDJ-ERGO.md) · Änderungen: [docs/CHANGELOG.md](docs/CHANGELOG.md)
+Handy-Fernbedienung: [docs/FERNBEDIENUNG.md](docs/FERNBEDIENUNG.md) · Details: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md) · Controller: [docs/MIDI-DDJ-ERGO.md](docs/MIDI-DDJ-ERGO.md) · Änderungen: [docs/CHANGELOG.md](docs/CHANGELOG.md)
 
 ## Hinweise
 Nur DRM-freie Dateien (MP3, M4A, WAV, FLAC, AIFF). Öffentliche Wiedergabe kann GEMA-pflichtig sein.

@@ -64,7 +64,7 @@
     <div class="tbl" id="qTbl"></div>
   </div>
   <div class="view" id="v-wish">
-    <div class="tools"><button id="gStart" class="pri">Wunschsystem starten</button><button id="gBig" hidden>QR groß anzeigen</button><span class="hint" id="gUrl"></span></div>
+    <div class="tools"><button id="gStart" class="pri">Wunschsystem starten</button><button id="gBig" hidden>QR groß anzeigen</button><button id="gDj" hidden title="Fernbedienung für dich als DJ – nicht an Gäste weitergeben">🎛 DJ-Fernbedienung</button><span class="hint" id="gUrl"></span></div>
     <div class="wishwrap"><img id="gImg" alt="" hidden><div class="tbl" id="wTbl"></div></div>
   </div>
   <div class="view" id="v-hist"><div class="tbl" id="hTbl"></div></div>
@@ -93,6 +93,9 @@
 </section>
 
 <div id="bigqr" hidden><div class="bq-t">🎶 Wünsch dir einen Song!</div><img id="bigImg" alt=""><div class="bq-u" id="bigUrl"></div><div class="bq-h">Handy ins selbe WLAN · Code scannen · zum Schließen klicken</div></div>
+<div id="djqr" hidden><div class="bq-t">🎛 DJ-Fernbedienung</div><div class="bq-h" style="color:#b00020;font-weight:700">Nur für dich – nicht an Gäste zeigen! Wer diesen Code scannt, kann die Musik steuern.</div>
+  <img id="djImg" alt=""><div class="bq-u" id="djUrl" style="font-size:1.6vh;word-break:break-all;padding:0 4vw"></div>
+  <div style="margin-top:1vh"><button id="djCopy">Link kopieren</button></div><div class="bq-h">Handy im selben WLAN · Code scannen · Link als Lesezeichen speichern · zum Schließen klicken</div></div>
 <div id="toast"></div>
 <script src="errors.js"></script>
 <script src="analyzer.js"></script>

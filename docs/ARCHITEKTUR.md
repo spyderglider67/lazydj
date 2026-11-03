@@ -6,6 +6,7 @@
 │ preload.js     sichere Brücke → window.api
 │ tags.js        ID3-Tags / Dateiname → Titel, Interpret, Jahr, Genre
 │ guest-server.js Wunsch-Server im WLAN (Suche, Wünsche, „Läuft gerade“, Vorschläge)
+│ dj-remote.js   DJ-Fernbedienung: Schlüssel, Befehls-Whitelist, Status per SSE (Seite: dj-remote-page.js)
 │ qr.js          QR-Code-Generator (ohne Abhängigkeiten)
 └───────────────────────────────────────────────────────────────────┘
 ┌──────────────── Renderer (src/renderer) ──────────────────────────┐

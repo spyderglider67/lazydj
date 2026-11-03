@@ -6,6 +6,7 @@
 - [ ] Wunschsystem mit mehreren Handys im WLAN der Location (Client-Isolation → eigener Router/Hotspot)
 - [ ] Windows-Version erstmals starten
 - [ ] Wellenform per Maus ziehen (Positionieren/Scratch)
+- [ ] DJ-Fernbedienung mit echtem Handy: Verzögerung der Regler, Verbindung nach Display-Sperre, Bedienung auf der Tanzfläche
 
 ## 2. Fehlende Funktionen für den Einsatz
 - [ ] **Beatgrid/BPM manuell korrigieren** (halbes/doppeltes Tempo, erster Beat verschoben) – wichtigste Lücke
