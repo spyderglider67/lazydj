@@ -22,6 +22,11 @@
 - [ ] Tempo-Brücken über Zwischen-Songs
 - [ ] Wellen innerhalb der Peak-Phase
 
+## 3b. Ideen (nach Windows-Test entscheiden)
+- [ ] **Party-Profil** „Generationen-Party“ vs. „Club House/Techno“ (keine Atempausen/Mitsing-Logik, Stil-/BPM-Blöcke, Set-Tempo mit langsamer Steigerung, Blends 32–64 Takte) + Auswahl nur aus Ordner/Playlist
+- [ ] **Webcam-Tanzflächen-Sensor**: Bewegungsanalyse (Füllgrad/Intensität) lokal in niedriger Auflösung, Score pro Song → Automix reagiert und lernt; keine Bildspeicherung, keine Gesichts-/Emotionserkennung, Anzeige „Kamera aktiv“ + Aus-Schalter; Gäste informieren (DSGVO)
+- [ ] Universelle Wunsch-Suche über iTunes Search API (Deezer als Reserve) – zurückgestellt, erst eigene Bibliothek
+
 ## 4. Zurückgestellt
 - [ ] Apple-Music-Songs über Music.app abspielen (Prototyp existierte, nicht übernommen)
 
