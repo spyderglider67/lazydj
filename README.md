@@ -21,6 +21,7 @@ Vor jedem Commit ausführen.
 ```
 src/main/        Electron-Hauptprozess: Fenster, Dateizugriff, Tags, Wunsch-Server, QR
 src/renderer/    Oberfläche & Audio: engine.js, deck-worklet.js, analyzer.js, app.js, midi.js
+src/data/        repertoire.csv – kuratierte Hits 1976–2026 (Rolle, Energie, Mitsingen)
 test/            Simulationen ohne Audio-Hardware (npm test)
 docs/            Architektur, MIDI-Belegung, Anleitungen, Changelog
 scripts/         Start-Skripte macOS/Windows

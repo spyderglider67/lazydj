@@ -58,7 +58,7 @@ setupKnob($('.mknob .knob'), () => masterV, v => { masterV = v; if (master) mast
 /* ---------- Manuelles Eingreifen ---------- */
 function setAuto(v, msg) {
   auto = v; $('#autoBtn').classList.toggle('on', v); if (msg) toast(msg);
-  if (v) { initAudio(); for (const d of [D.A, D.B]) if (d.loop) d.setLoop(null); if (!autoT0) autoT0 = Date.now(); xf = .5; $('#xf').value = 500; applyXf(); refill(); }
+  if (v) { initAudio(); for (const d of [D.A, D.B]) if (d.loop) d.setLoop(null); if (!autoT0) autoT0 = djNow(); xf = .5; $('#xf').value = 500; applyXf(); refill(); }
   else nextPlan = null;
   renderQueue();
 }
@@ -139,7 +139,7 @@ function addInfos(infos) {
     if (ex) { if (ex.size !== f.size || ex.mtime !== f.mtime) { Object.assign(ex, f, { status: 'neu' }); n++; } continue; }
     addItem({ ...f, id: nid + 1, status: 'neu', plays: 0 }); n++;
   }
-  toast(n ? `${n} Songs hinzugefügt – Analyse läuft im Hintergrund` : 'Keine neuen Songs gefunden');
+  annotateAll(); toast(n ? `${n} Songs hinzugefügt – Analyse läuft im Hintergrund` : 'Keine neuen Songs gefunden');
   scheduleSave(); renderLibSoon(); kickAnalysis();
 }
 $('#addFiles').onclick = async () => { if (!API.pickFiles) return; const f = await API.pickFiles(); addInfos(f);
@@ -222,7 +222,7 @@ function updAnal() {
 
 /* ---------- Tabellen ---------- */
 let libT = 0;
-function renderLibSoon() { if (libT) return; libT = setTimeout(() => { libT = 0; renderLib(); pushLibGuests(); }, 600); }
+function renderLibSoon() { if (libT) return; libT = setTimeout(() => { libT = 0; renderLib(); pushLibGuests(); renderRep(); }, 600); }
 function statusChip(t) {
   if (t.status === 'ok') { if (history.some(h => h.id === t.id)) return '<span class="chip mu">gespielt</span>'; return t.conf < 3 ? '<span class="chip wa" title="Kein klarer Beat – Übergang per Echo-Out">Beat unsicher</span>' : '<span class="chip ok">✓</span>'; }
   return { neu: '<span class="chip mu">wartet</span>', analysiere: '<span class="chip wa">analysiere…</span>', fehler: `<span class="chip er" title="${esc(t.err || '')}">Fehler</span>`, fehlt: '<span class="chip er">Datei fehlt</span>' }[t.status] || '';
@@ -259,8 +259,9 @@ function renderQueue() {
   const cur = curDeck(); let prev = cur && cur.item, h = '';
   queue.forEach((t, i) => {
     const tt = prev ? transitionType(prev, t).label : '', w = wishOf.get(t.id);
-    h += `<tr><td class="num">${i + 1}</td><td>${esc(t.title)}</td><td>${esc(t.artist || '')}</td><td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td><td>${t.key || ''}</td>
-      <td><span class="en"><i style="width:${(t.en || 0) * 10}%"></i></span></td><td class="tnote">${esc(tt)}</td><td>${w ? '🎤 ' + esc(w.names.slice(0, 2).join(', ')) : ''}</td>
+    const tags = `${t._breather ? '<span class="chip wa" title="Atempause">☕</span> ' : ''}${t.rep && t.rep.mitsingen ? '<span class="chip ok" title="Mitsing-Song">🎤</span> ' : ''}${songGroup(t) ? `<span class="chip mu">${groupLabel(songGroup(t))}</span>` : ''}`;
+    h += `<tr><td class="num">${i + 1}</td><td>${esc(t.title)} ${tags}</td><td>${esc(t.artist || '')}</td><td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td><td>${t.key || ''}</td>
+      <td><span class="en"><i style="width:${(t.en || 0) * 10}%"></i></span></td><td class="tnote">${esc(tt)}</td><td>${w ? '📱 ' + esc(w.names.slice(0, 2).join(', ')) : ''}</td>
       <td class="act"><button data-qu="${i}" title="nach oben">↑</button> <button data-qx="${i}" title="streichen (Veto)">✕</button></td></tr>`;
     prev = t;
   });
@@ -274,32 +275,122 @@ function renderQueue() {
 }
 $('#refill').onclick = () => { queue = queue.filter(q => wishOf.has(q.id)); const a = auto; auto = true; refill(); auto = a; renderQueue(); };
 $('#qClear').onclick = () => { queue = []; renderQueue(); };
+$('#birth').onchange = () => { try { localStorage.setItem('abidj-birth', $('#birth').value); } catch (e) {} if (auto) { queue = queue.filter(q => wishOf.has(q.id)); refill(); } renderQueue(); renderRep(); };
+/* ---------- 🎯 Repertoire: was fehlt noch? ---------- */
+function repRows() {
+  const have = new Set(lib.filter(t => t.rep).map(t => matchRep(t))), [k0, k1] = kernRange(), f = $('#repFilter').value;
+  return REP.map(r => ({ r, ok: have.has(r), kern: r.jahr >= k0 && r.jahr <= k1 }))
+    .filter(x => f === 'all' || (f === 'have' ? x.ok : !x.ok && (f === 'miss' || x.kern)))
+    .sort((a, b) => (b.kern - a.kern) || (a.r.jahr - b.r.jahr));
+}
+function renderRep() {
+  if (!$('#repTbl')) return;
+  const L = repRows(), [k0, k1] = kernRange(), miss = REP.filter(r => r.jahr >= k0 && r.jahr <= k1 && !lib.some(t => t.rep && matchRep(t) === r)).length;
+  $('#nRep').textContent = miss; $('#repInfo').textContent = REP.length ? `${REP.length} Songs im Repertoire · Kern-Ära ${k0}–${k1} · davon fehlen ${miss}` : 'Repertoire nicht geladen';
+  const RL = { empfang: 'Empfang', warmup: 'Warm-up', floorfiller: 'Floorfiller', peak: 'Peak', hymne: 'Hymne', pause: 'Atempause', abschluss: 'Abschluss' };
+  $('#repTbl').innerHTML = `<table><thead><tr><th>Jahr</th><th>Interpret</th><th>Titel</th><th>Rolle</th><th>Energie</th><th>🎤</th><th>Status</th></tr></thead><tbody>${L.map(({ r, ok, kern }) =>
+    `<tr class="${ok ? '' : 'dim'}"><td class="num">${r.jahr || ''}</td><td>${esc(r.interpret)}</td><td>${esc(r.titel)}</td><td>${RL[r.rolle] || esc(r.rolle)}</td><td><span class="en"><i style="width:${(r.energie || 0) * 10}%"></i></span></td><td>${r.mitsingen ? '🎤' : ''}</td>
+     <td>${ok ? '<span class="chip ok">vorhanden</span>' : `<span class="chip ${kern ? 'wa' : 'mu'}">fehlt${kern ? ' · Kern-Ära' : ''}</span>`}</td></tr>`).join('')}</tbody></table>`;
+}
+$('#repFilter').onchange = renderRep;
+$('#repCopy').onclick = async () => { const txt = repRows().filter(x => !x.ok).map(x => `${x.r.interpret} – ${x.r.titel} (${x.r.jahr})`).join('\n'); try { await navigator.clipboard.writeText(txt); toast('Einkaufsliste kopiert (' + txt.split('\n').filter(Boolean).length + ' Songs)'); } catch (e) { toast('Kopieren nicht möglich'); } };
 $('#mood').onchange = () => { if (auto) { queue = queue.filter(q => wishOf.has(q.id)); refill(); } renderQueue(); };
 
 function renderHist() {
   $('#hTbl').innerHTML = `<table><thead><tr><th>Zeit</th><th>Titel</th><th>Interpret</th><th>BPM</th><th>Key</th><th>Wunsch</th></tr></thead><tbody>${history.slice().reverse().map(h => { const t = byId(h.id) || {};
-    return `<tr><td class="num">${hhmm(h.t)}</td><td>${esc(t.title)}</td><td>${esc(t.artist || '')}</td><td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td><td>${t.key || ''}</td><td>${h.wish ? '🎤' : ''}</td></tr>`; }).join('')}</tbody></table>`;
+    return `<tr><td class="num">${hhmm(h.t)}</td><td>${esc(t.title)}</td><td>${esc(t.artist || '')}</td><td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td><td>${t.key || ''}</td><td>${h.wish ? '📱' : ''}</td></tr>`; }).join('')}</tbody></table>`;
   $('#nH').textContent = history.length;
 }
 $$('.side>button').forEach(b => b.onclick = () => { $$('.side>button').forEach(x => x.classList.toggle('act', x === b)); $$('.view').forEach(v => v.classList.toggle('act', v.id === 'v-' + b.dataset.v)); });
 
 /* ---------- Automix (autonomer DJ) ---------- */
+let epoch = 0;
+const djNow = () => ctx ? epoch + ctx.currentTime * 1000 : Date.now();     // Uhr der Dramaturgie (= Audio-Uhr)
 const MOODS = { evening: h => 4 + 5 * Math.min(1, h / 2.5), party: () => 8, peak: () => 9, chill: () => 4 };
-function targetEn() { return MOODS[$('#mood').value]((Date.now() - (autoT0 || Date.now())) / 3.6e6); }
+function targetEn(at) { const n = at ?? djNow(); return MOODS[$('#mood').value]((n - (autoT0 || n)) / 3.6e6); }
 function curDeck() { if (mix) return D[mix.to]; const a = D.A.playing, b = D.B.playing; if (a && !b) return D.A; if (b && !a) return D.B; if (a && b) return xf <= .5 ? D.A : D.B; return null; }
 const playedIds = () => new Set(history.map(h => h.id));
+/* ---------- Dramaturgie (Regeln aus .claude/skills/profi-dj/references/songauswahl.md) ---------- */
+const DJ = {
+  wEnergy: 1.2,          // Abstand zur Ziel-Energie
+  jumpMax: 2, jumpPenalty: 2,   // Energiesprung > 2 vermeiden
+  blockMax: 4,           // Songs gleicher Ära/Sprache am Stück
+  blockKeep: .3,         // Bonus, einen kurzen Block fortzusetzen
+  blockAbrupt: .8,       // Strafe für Wechsel, bevor ein Block steht (< 2 Songs)
+  blockLong: .6,         // Strafe ab dem 5. Song im selben Block
+  blockHard: 2.5,        // deutliche Strafe ab dem 6. Song
+  singEvery: 20, singBonus: .8, singBonusLate: 1.2,   // Mitsing-Moment alle ~20 Min.
+  breatherEvery: 35, breatherEn: 5, breatherFrom: 6.5, breatherTooHot: 2.5,   // Atempause alle ~35 Min. ab Party-Phase; zu energiereiche Kandidaten bestrafen
+  kernBonus: .5, foreignPeak: .5,                     // Kern-Ära des Publikums bevorzugen
+  roleClose: 3, roleCalmAtPeak: 1.5, breatherFit: .5, // Rollen aus dem Repertoire
+  artistLock: 2.5, artistWindow: 3, rand: .8
+};
+const songYear = t => t.year || (t.rep && t.rep.jahr) || null;
+function songGroup(t) { const y = songYear(t); if (!y) return null; return Math.floor(y / 10) * 10 + ((t.rep && t.rep.sprache === 'de') || /schlager|ndw|deutsch/i.test(t.genre || '') ? '-de' : ''); }
+const groupLabel = g => g ? (String(g).slice(2, 4) + 'er' + (String(g).endsWith('-de') ? ' · DE' : '')) : '';
+function kernRange() { const b = +($('#birth') && $('#birth').value) || 1967; return [b + 12, b + 25]; }
+function seqContext() {             // gespielte + geplante Songs mit (voraussichtlicher) Startzeit
+  const seq = history.map(h => ({ it: byId(h.id), t: h.t })).filter(x => x.it);
+  const c = curDeck(); let t = djNow() + Math.min(600, c && c.buf ? c.remaining() : 0) * 1000;
+  for (const q of queue) { seq.push({ it: q, t }); t += (q.dur || 210) * 1000; }
+  return { seq, tNext: t };
+}
+function djState() {
+  const { seq, tNext } = seqContext(), last = seq.length ? seq[seq.length - 1].it : null;
+  let g = last ? songGroup(last) : null, len = 0; for (let i = seq.length - 1; i >= 0 && songGroup(seq[i].it) === g && g; i--) len++;
+  const lastSing = [...seq].reverse().find(x => x.it.rep && x.it.rep.mitsingen), since = x => (tNext - (x ? x.t : (autoT0 || tNext))) / 60000;
+  const base = targetEn(tNext), partyStart = (autoT0 || tNext) + 30 * 60000;
+  const lastCalm = [...seq].reverse().find(x => (x.it.en || 5) <= DJ.breatherEn && x.t >= partyStart);
+  const breather = $('#mood').value !== 'chill' && base >= DJ.breatherFrom && tNext > partyStart + DJ.breatherEvery * 60000 && since(lastCalm || { t: partyStart }) >= DJ.breatherEvery;
+  const arts = seq.slice(-DJ.artistWindow).map(x => x.it.artist).filter(Boolean);
+  return { prev: last, tgt: breather ? DJ.breatherEn : base, base, breather, block: { g, len }, sing: since(lastSing), arts, kern: kernRange() };
+}
+function djScore(t, st) {
+  const prev = st.prev, y = songYear(t), g = songGroup(t), r = t.rep || {};
+  let s = Math.abs((t.en || 5) - st.tgt) * DJ.wEnergy + transitionCost(prev, t) + Math.random() * DJ.rand;
+  if (prev && !st.breather && (prev.en || 5) > DJ.breatherEn && Math.abs((t.en || 5) - (prev.en || 5)) > DJ.jumpMax) s += DJ.jumpPenalty;
+  if (g && st.block.g) { if (g === st.block.g) s += st.block.len > DJ.blockMax ? DJ.blockHard : st.block.len >= DJ.blockMax ? DJ.blockLong : st.block.len < 2 ? -DJ.blockKeep : 0; else if (st.block.len < 2) s += DJ.blockAbrupt; }
+  if (r.mitsingen && st.sing >= DJ.singEvery) s -= st.sing >= 30 ? DJ.singBonusLate : DJ.singBonus;
+  if (y) { if (y >= st.kern[0] && y <= st.kern[1]) s -= DJ.kernBonus; else if (st.base >= 8 && (y < st.kern[0] - 5 || y > st.kern[1] + 5)) s += DJ.foreignPeak; }
+  if (r.rolle === 'abschluss') s += DJ.roleClose;
+  else if ((r.rolle === 'empfang' || r.rolle === 'pause') && st.tgt >= 7) s += DJ.roleCalmAtPeak;
+  if (st.breather) { if (r.rolle === 'hymne' || r.rolle === 'pause' || r.mitsingen) s -= DJ.breatherFit; if ((t.en || 5) > DJ.breatherEn) s += DJ.breatherTooHot; }
+  if (t.artist && st.arts.includes(t.artist)) s += DJ.artistLock;
+  return s;
+}
 function pickNext(prev, exclude) {
-  const tgt = targetEn(), played = playedIds();
-  const arts = history.slice(-3).map(h => (byId(h.id) || {}).artist).concat(queue.slice(-2).map(q => q.artist)).filter(Boolean);
+  const played = playedIds(), st = djState(); if (prev) st.prev = prev;
   let best = null, bs = 1e9;
   for (const t of lib) {
     if (t.status !== 'ok' || played.has(t.id) || exclude.has(t.id)) continue;
-    let s = Math.abs((t.en || 5) - tgt) * 1.2 + transitionCost(prev, t) + Math.random() * .8;
-    if (t.artist && arts.includes(t.artist)) s += 2.5;
-    if (s < bs) { bs = s; best = t; }
+    const s = djScore(t, st); if (s < bs) { bs = s; best = t; }
   }
+  if (best) best._breather = st.breather;
   return best;
 }
+
+/* ---------- Repertoire-Abgleich (Rolle, Mitsingen, Ära) ---------- */
+let REP = [];
+function normTitle(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss')
+    .replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/\b(feat|ft|featuring)\b.*$/, ' ')
+    .replace(/\b(radio|single|extended|original|club|maxi|remaster(ed)?|edit|mix|version|remix|live)\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ').replace(/\b(19|20)\d\d\b/g, ' ').replace(/\s+/g, ' ').trim();
+}
+const artTokens = s => new Set(normTitle(String(s || '').replace(/&|\band\b|\bund\b|\bthe\b/gi, ' ')).split(' ').filter(w => w.length >= 3));
+function parseRep(txt) {
+  const lines = String(txt || '').split(/\r?\n/).filter(l => l.trim()); if (!lines.length) return [];
+  const h = lines[0].split(';');
+  return lines.slice(1).map(l => { const v = l.split(';'), o = {}; h.forEach((k, i) => o[k] = v[i] ?? ''); o.jahr = +o.jahr || null; o.energie = +o.energie || null; o.mitsingen = o.mitsingen === 'j'; o.nt = normTitle(o.titel); o.at = artTokens(o.interpret); return o; });
+}
+function matchRep(t) {
+  if (!REP.length || !t.title) return null;
+  const nt = normTitle(t.title), at = artTokens(t.artist), cands = REP.filter(r => r.nt === nt || (nt.length > 6 && (nt.startsWith(r.nt) || r.nt.startsWith(nt))));
+  if (!cands.length) return null;
+  const hit = cands.find(r => [...r.at].some(w => at.has(w))); if (hit) return hit;
+  return !at.size && cands.length === 1 ? cands[0] : null;
+}
+function annotateAll() { for (const t of lib) { const r = matchRep(t); t.rep = r ? { rolle: r.rolle, mitsingen: r.mitsingen, abi86: r.abi86, jahr: r.jahr, sprache: r.sprache, genre: r.genre } : null; if (r && !t.genre) t.genre = r.genre; } }
 function refill(min = 6) {
   if (!auto) return;
   const ex = new Set([...queue.map(q => q.id), D.A.item && D.A.item.id, D.B.item && D.B.item.id]);
@@ -310,8 +401,8 @@ function trimQueue() { while (queue.length > 9) { let i = queue.length - 1; whil
 function onTrackStarted(it) {
   if (!it) return; if (history.length && history[history.length - 1].id === it.id) return;
   const w = wishOf.get(it.id);
-  history.push({ id: it.id, t: Date.now(), wish: !!w }); it.plays = (it.plays || 0) + 1; it.last = Date.now();
-  if (w) { w.state = 'gespielt'; w.note = 'gespielt um ' + hhmm(Date.now()); wishOf.delete(it.id); }
+  history.push({ id: it.id, t: djNow(), wish: !!w }); it.plays = (it.plays || 0) + 1; it.last = Date.now();
+  if (w) { w.state = 'gespielt'; w.note = 'gespielt um ' + hhmm(djNow()); wishOf.delete(it.id); }
   for (const x of wishes) if (x.state === 'zurück') { x.age++; if (auto && $('#autoWish').checked) planWish(x); }
   refill(); renderQueue(); renderWishes(); renderHist(); renderLibSoon(); scheduleSave();
 }
@@ -585,10 +676,13 @@ function renderMidiTable() {
 
 /* ---------- Start ---------- */
 (async function start() {
-  initAudio(); masterAn = ctx.createAnalyser(); masterAn.fftSize = 512; master.connect(masterAn);
+  initAudio(); epoch = Date.now() - ctx.currentTime * 1000; masterAn = ctx.createAnalyser(); masterAn.fftSize = 512; master.connect(masterAn);
   master.gain.value = 1; sizeCanvases();
   if (API.libLoad) { try { for (const o of await API.libLoad()) addItem(o); } catch (e) {} }
-  renderLib(); renderQueue(); renderWishes(); renderHist(); updAnal(); updStatus(); pushLibGuests();
+  if (API.repertoire) { try { REP = parseRep(await API.repertoire()); } catch (e) {} }
+  try { const b = localStorage.getItem('abidj-birth'); if (b) $('#birth').value = b; } catch (e) {}
+  annotateAll();
+  renderLib(); renderQueue(); renderWishes(); renderHist(); renderRep(); updAnal(); updStatus(); pushLibGuests();
   requestAnimationFrame(loop);
   await new Promise(r => setTimeout(r, 0));          // midi.js ist dann sicher geladen
   try { if (typeof midiInit === 'function') midiInit(); setupAudioUi(); } catch (e) { console.warn('Controller/Audio-Setup', e); }

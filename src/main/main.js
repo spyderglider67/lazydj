@@ -45,6 +45,7 @@ ipcMain.handle('file-info', async (_e, p) => fileInfo(p));
 ipcMain.handle('read-file', async (_e, p) => { const b = await fs.promises.readFile(p); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); });
 ipcMain.handle('lib-load', async () => { try { return JSON.parse(await fs.promises.readFile(LIB_FILE(), 'utf8')); } catch { return []; } });
 ipcMain.handle('lib-save', async (_e, data) => { const tmp = LIB_FILE() + '.tmp'; await fs.promises.writeFile(tmp, JSON.stringify(data)); await fs.promises.rename(tmp, LIB_FILE()); return true; });
+ipcMain.handle('repertoire', async () => { try { return await fs.promises.readFile(path.join(__dirname, '..', 'data', 'repertoire.csv'), 'utf8'); } catch { return ''; } });
 ipcMain.handle('file-exists', async (_e, p) => fs.existsSync(p));
 
 ipcMain.handle('guest-start', async () => { const g = await guests.start(); let qr = null; try { qr = qrSvgDataUrl(g.url); } catch {} return { ...g, qr }; });

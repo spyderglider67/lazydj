@@ -36,6 +36,6 @@
 Bass-Swap dort, wo im neuen Song das Intro endet. Phasenkorrektur während des Blends, danach Tempo sanft zurück.
 
 ## Automix & Wünsche (app.js)
-`pickNext()`: Ziel-Energie der Stimmungskurve, `transitionCost()` (Tempo, Key, Energiesprung, Beat-Sicherheit),
+`pickNext()`/`djScore()` (Gewichte in `DJ`): Blöcke, Atempausen, Mitsing-Momente, Kern-Ära, Rollen aus `src/data/repertoire.csv`; dazu Ziel-Energie der Stimmungskurve, `transitionCost()` (Tempo, Key, Energiesprung, Beat-Sicherheit),
 Abwechslung (Interpret-Sperre), keine Wiederholung. `planWish()`: beste Position in den nächsten 4 Plätzen,
 Schwelle steigt mit Wartezeit (Fairness), Veto über ✕.

@@ -45,10 +45,12 @@
     <button data-v="auto">🔁 Automix <em id="nQ">0</em></button>
     <button data-v="wish">📱 Wünsche <em id="nW">0</em></button>
     <button data-v="hist">🕘 Verlauf <em id="nH">0</em></button>
+    <button data-v="rep" title="Repertoire-Abgleich: welche Hits fehlen noch?">🎯 Repertoire <em id="nRep">0</em></button>
     <button data-v="setup">⚙ Setup <em id="ctlStat">🎛</em></button>
     <div class="sidebox">
       <label>Stimmung</label>
       <select id="mood"><option value="evening">Abendverlauf (Warm-up → Peak)</option><option value="party">Party durchgehend</option><option value="peak">Peak-Time</option><option value="chill">Entspannt / Dinner</option></select>
+      <label>Publikum: Jahrgang ca. <input type="number" id="birth" value="1967" min="1930" max="2015" style="width:70px" title="Geburtsjahr des Hauptpublikums – bestimmt die Kern-Ära (Jahrgang +12 bis +25)"></label>
       <label class="chk"><input type="checkbox" id="autoWish" checked> Wünsche automatisch einplanen</label>
     </div>
   </nav>
@@ -66,6 +68,11 @@
     <div class="wishwrap"><img id="gImg" alt="" hidden><div class="tbl" id="wTbl"></div></div>
   </div>
   <div class="view" id="v-hist"><div class="tbl" id="hTbl"></div></div>
+  <div class="view" id="v-rep">
+    <div class="tools"><select id="repFilter"><option value="kern">Fehlende Kern-Hits</option><option value="miss">Alle fehlenden</option><option value="have">Vorhandene</option><option value="all">Alle</option></select>
+      <button id="repCopy">Liste kopieren</button><span class="hint" id="repInfo"></span></div>
+    <div class="tbl" id="repTbl"></div>
+  </div>
   <div class="view" id="v-setup">
     <div class="setup">
       <section><h3>🔊 Audio-Ausgang</h3>

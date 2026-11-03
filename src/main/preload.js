@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('api', {
   readFile: (p) => inv('read-file', p),
   fileExists: (p) => inv('file-exists', p),
   libLoad: () => inv('lib-load'),
+  repertoire: () => inv('repertoire'),
   libSave: (d) => inv('lib-save', d),
   pathFor: (f) => { try { return webUtils.getPathForFile(f); } catch { return null; } },
   startGuests: () => inv('guest-start'),
