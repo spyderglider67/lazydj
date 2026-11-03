@@ -35,6 +35,7 @@ macOS & Windows.
   `npx -y node@22 node_modules/electron/install.js` haben geholfen.
 - Electron: `window.api` ist nicht überschreibbar (siehe CLAUDE.md); Kopfhörer-Knoten heißt `pflG`, `d.cue` ist der CUE-Punkt.
 - Echter DDJ-ERGO sendet Jogwheels als Einzelnachrichten (CC 33, 64±n) statt 14-bit – wird automatisch erkannt.
+- Windows: Batch-Dateien brauchen CRLF und keine Klammern in `echo` innerhalb von `if (…)`-Blöcken – `.gitattributes` erzwingt CRLF; einziger Starter ist `start.bat` im Hauptordner (Paket: `Abi-DJ-Windows-v0.8.1.zip`).
 - Claude-Shell kann Git nutzen, aber keine Programme auf dem Mac starten; Git-Sperrdateien ggf. nach Commit aufräumen.
 
 ## Nächster Schritt
