@@ -24,7 +24,7 @@ src/renderer/    Oberfläche & Audio: engine.js, deck-worklet.js, analyzer.js, a
 src/data/        repertoire.csv – kuratierte Hits 1976–2026 (Rolle, Energie, Mitsingen)
 test/            Simulationen ohne Audio-Hardware (npm test)
 docs/            Architektur, MIDI-Belegung, Anleitungen, Changelog
-scripts/         Start-Skripte macOS/Windows
+scripts/         Start-Skript macOS (Windows: start.bat im Hauptordner)
 .claude/skills/  profi-dj – Fachwissen eines Profi-DJs für Entwicklung und KI-Entscheidungen
 ```
 Handy-Fernbedienung: [docs/FERNBEDIENUNG.md](docs/FERNBEDIENUNG.md) · Details: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md) · Controller: [docs/MIDI-DDJ-ERGO.md](docs/MIDI-DDJ-ERGO.md) · Änderungen: [docs/CHANGELOG.md](docs/CHANGELOG.md)
