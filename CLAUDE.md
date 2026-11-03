@@ -1,6 +1,7 @@
 # Projekt-Anweisungen für Claude (Abi-DJ)
 
 ## Arbeitsweise
+- **Zu Beginn jeder Sitzung** `docs/PROJEKTSTAND.md` und `docs/OFFENE-PUNKTE.md` lesen; am Ende beide aktualisieren.
 - Sprache: Oberfläche, Kommentare, Commits und Antworten auf **Deutsch**.
 - **Vor jedem Commit `npm test` ausführen**; neue Funktionen bekommen Tests in `test/` (Helfer: `test/helpers.js`).
 - Commits klein und beschreibend (deutsch), z. B. „Automix: Bass-Swap am Intro-Ende“.
