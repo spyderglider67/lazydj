@@ -1,14 +1,32 @@
-# Abi-DJ 0.4
+# Abi-DJ
 
-Start: Terminal → `cd ~/Desktop/abi-dj-app` → `npm start`
+KI-gestützte DJ-App (Electron) für Partys mit Publikum: zwei Decks, phrasengenauer Automix,
+Gäste-Wünsche per QR-Code, Keylock, Loops & Hot Cues, Pioneer-DDJ-ERGO-Unterstützung.
+Erster Einsatz: 40-jähriges Abi-Jubiläum (Abi 1986), 2026.
 
-Erste Schritte
-1. „＋ Ordner“ wählen → alle Songs werden im Hintergrund analysiert (BPM, Beatgrid, Downbeat, Phrasen, Intro/Outro, Tonart, Energie). Ergebnisse werden dauerhaft gespeichert.
-2. AUTOMIX drücken → die App wählt Songs passend zur Stimmung, mischt phrasengenau und plant Gäste-Wünsche automatisch ein.
-3. Eingreifen jederzeit möglich: Regler/Fader/Crossfader anfassen bricht einen laufenden Übergang ab und schaltet Automix aus.
-4. Wünsche: Reiter „📱 Wünsche“ → „Wunschsystem starten“ → QR-Code zeigen. In der Automix-Liste mit ✕ streichen (Veto).
+## Starten
+| | macOS | Windows |
+|---|---|---|
+| Einmalig | Node.js LTS installieren | Node.js LTS installieren |
+| Start | `./start.command` oder `npm install && npm start` | `start.bat` doppelklicken |
+| App bauen | `npm run dist` (.dmg) | `npm run dist:win` (Setup.exe) |
 
-Übergänge (automatisch gewählt)
-- Beatmatch-Blend 16/32 Takte mit Bass-Swap: Tempo ±8 %, passende Tonart, sicherer Beat
-- Filter-Blend 8 Takte: Tempo passt, Tonart nicht
-- Echo-Out + Drop: Tempo zu verschieden oder unsicherer Beat (z. B. Live-Schlagzeug, Balladen)
+Windows-Schritt-für-Schritt: [docs/LIESMICH-WINDOWS.txt](docs/LIESMICH-WINDOWS.txt)
+
+## Testen
+`npm test` – führt alle Simulationen aus (Analyse, Keylock, Übergänge, Loops, Automix, Controller, Wunsch-Server).
+Vor jedem Commit ausführen.
+
+## Struktur
+```
+src/main/        Electron-Hauptprozess: Fenster, Dateizugriff, Tags, Wunsch-Server, QR
+src/renderer/    Oberfläche & Audio: engine.js, deck-worklet.js, analyzer.js, app.js, midi.js
+test/            Simulationen ohne Audio-Hardware (npm test)
+docs/            Architektur, MIDI-Belegung, Anleitungen, Changelog
+scripts/         Start-Skripte macOS/Windows
+.claude/skills/  profi-dj – Fachwissen eines Profi-DJs für Entwicklung und KI-Entscheidungen
+```
+Details: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md) · Controller: [docs/MIDI-DDJ-ERGO.md](docs/MIDI-DDJ-ERGO.md) · Änderungen: [docs/CHANGELOG.md](docs/CHANGELOG.md)
+
+## Hinweise
+Nur DRM-freie Dateien (MP3, M4A, WAV, FLAC, AIFF). Öffentliche Wiedergabe kann GEMA-pflichtig sein.

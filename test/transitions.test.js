@@ -1,0 +1,32 @@
+// Übergänge: Planung auf dem Takt, Bass-Swap, Phasengleichheit, Echo-Out
+const { check, done, loadEngine, song, loadAnalyzer } = require('./helpers');
+const analyze = loadAnalyzer(), env = loadEngine({ worklet: false }), E = env.sb.E, ctx = env.ctx;
+const S1 = song(124, 64, 16, 16, .31), S2 = song(125, 64, 16, 16, .12), S3 = song(96, 48, 0, 0, .2);
+const I1 = { title: 'S1', ...analyze(S1.x, S1.sr) }, I2 = { title: 'S2', ...analyze(S2.x, S2.sr) }, I3 = { title: 'S3', ...analyze(S3.x, S3.sr) };
+E.initAudio(); const { D } = E;
+const fake = (d, item, dur) => { d.item = item; d.buf = { duration: dur, sampleRate: 44100 }; d.rate = d.baseRate = 1; d.off = item.firstBeat; };
+console.log('Übergänge');
+fake(D.A, I1, S1.dur); fake(D.B, I2, S2.dur); D.A.play(0);
+check('124→125 BPM, gleiche Tonart: langer Beatmatch-Blend', E.transitionType(I1, I2).type === 'blend' && /32/.test(E.transitionType(I1, I2).label));
+const p = E.planTransition(D.A, D.B, false), tBeat = (I1.down + p.startBar * 4) * 60 / I1.bpm;   // Deck A startete bei ctx 0 auf dem ersten Beat
+check('Start exakt auf einem Takt', Math.abs(p.t0 - tBeat) < 1e-6, `(Takt ${p.startBar})`);
+check('Blend endet spätestens am Songende', p.startBar + p.L <= I1.nBars);
+check('Tempo des neuen Songs angeglichen', Math.abs(p.r * I2.bpm - I1.bpm) < .01, `(r=${p.r.toFixed(4)})`);
+ctx.currentTime = p.t0 - 1.4; E.commitMix(p); const m = E.getMix();
+const g = (d, k, f) => d[k].gain.at(p.t0 + p.D * f);
+check('Neuer Song startet stumm und blendet ein', g(D.B, 'auto', 0) === 0 && g(D.B, 'auto', p.swapF) > .99);
+check('Bass-Swap: vorher Bass alt, danach Bass neu', g(D.B, 'lo', .1) <= -25 && g(D.A, 'lo', .1) > -1 && g(D.B, 'lo', Math.min(1, p.swapF + .1)) > -1 && g(D.A, 'lo', Math.min(1, p.swapF + .1)) <= -25);
+check('Alter Song am Ende ausgeblendet', g(D.A, 'auto', 1) === 0);
+ctx.currentTime = p.t0 + .001; const fa = D.A.frac(D.A.pos()), fb = D.B.frac(D.B.pos());
+check('Beide Decks phasengleich beim Start', Math.abs(fa - fb) < .005, `(${fa.toFixed(3)}/${fb.toFixed(3)})`);
+ctx.currentTime = p.t0 + 20; check('Nach 20 s weiterhin im Takt', Math.abs(D.A.frac(D.A.pos()) - D.B.frac(D.B.pos())) < .01);
+ctx.currentTime = m.tEnd + .1; E.finishMix(); check('Nach dem Mix läuft nur noch der neue Song', !D.A.playing && D.B.playing);
+fake(D.A, I3, S3.dur); D.A.playing = false;
+const p2 = E.planTransition(D.B, D.A, false);
+check('125→96 BPM: Echo-Out statt Blend', p2.type === 'echo' && p2.r === 1);
+ctx.currentTime = p2.t0 - 1; E.commitMix(p2);
+check('Echo greift genau einen Beat', D.B.send.gain.at(p2.t0 + .01) === 1 && D.B.send.gain.at(p2.t0 + p2.bl * 1.2) === 0);
+E.finishMix(); fake(D.B, I2, S2.dur); D.A.play(ctx.currentTime); ctx.currentTime += 5;
+const p3 = E.planTransition(D.A, D.B, true);
+check('„Übergang jetzt“ startet im nächsten Takt', p3.startBar === D.A.barAt(D.A.pos()) + 1 && p3.t0 - ctx.currentTime < 4);
+done();

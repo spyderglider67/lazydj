@@ -57,7 +57,7 @@ function createWindow() {
     width: 1500, height: 940, minWidth: 1180, minHeight: 760, backgroundColor: '#0b0c10', title: 'Abi-DJ',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
   });
-  mainWin.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  mainWin.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
 }
 app.whenReady().then(() => {
   const { session } = require('electron');

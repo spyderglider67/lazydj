@@ -1,12 +1,13 @@
 {
   "name": "abi-dj",
-  "version": "0.4.0",
+  "version": "0.6.0",
   "description": "Abi-DJ – DJ-Mixer & Player mit Auto-Mix",
-  "main": "main.js",
+  "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --mac",
-    "dist:win": "electron-builder --win"
+    "dist:win": "electron-builder --win",
+    "test": "node test/run-all.js"
   },
   "devDependencies": {
     "electron": "^33.0.0",
@@ -16,12 +17,8 @@
     "appId": "com.abidj.app",
     "productName": "Abi-DJ",
     "files": [
-      "main.js",
-      "preload.js",
-      "guest-server.js",
-      "qr.js",
-      "tags.js",
-      "renderer/**/*"
+      "src/**/*",
+      "package.json"
     ],
     "mac": {
       "category": "public.app-category.music",
