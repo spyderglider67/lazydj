@@ -120,7 +120,7 @@ $('#mixNow').onclick = () => {
   initAudio(); const cur = curDeck(); if (!cur || mix) return; const idle = D[other(cur.n)];
   if (!idle.buf) { toast('Erst einen Song auf das andere Deck laden'); return; }
   if (auto && queue[0] === idle.item) queue.shift();
-  const p = planTransition(cur, idle, true, nextStyle); nextStyle = 'auto'; commitMix(p); releaseTempo(idle.n); onTrackStarted(idle.item); renderQueue();
+  const p = planTransition(cur, idle, true, nextStyle, { base: targetEn(), bKnown: known(idle.item) ?? 50, recent: recentMixTypes() }); nextStyle = 'auto'; commitMix(p); releaseTempo(idle.n); onTrackStarted(idle.item); renderQueue();
 };
 async function loadDeck(n, it) {
   const d = D[n]; if (!it) return; if (d.playing) { toast(`Deck ${n} spielt gerade – erst stoppen`); return; }
@@ -275,7 +275,7 @@ $('#libTbl').addEventListener('dblclick', e => { const tr = e.target.closest('tr
 function renderQueue() {
   const cur = curDeck(); let prev = cur && cur.item, h = '';
   queue.forEach((t, i) => {
-    const tt = prev ? transitionType(prev, t).label : '', w = wishOf.get(t.id);
+    const tt = prev ? chooseTransition(prev, t, prev.bpm, { base: targetEn(), bKnown: known(t) ?? 50 }).label : '', w = wishOf.get(t.id);
     const tags = `${t._breather ? '<span class="chip wa" title="Atempause">☕</span> ' : ''}${t.rep && t.rep.mitsingen ? '<span class="chip ok" title="Mitsing-Song">🎤</span> ' : ''}${songGroup(t) ? `<span class="chip mu">${groupLabel(songGroup(t))}</span>` : ''}`;
     h += `<tr><td class="num">${i + 1}</td><td>${esc(t.title)} ${tags}</td><td>${esc(t.artist || '')}</td><td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td><td>${t.key || ''}</td>
       <td><span class="en"><i style="width:${(t.en || 0) * 10}%"></i></span></td><td class="tnote">${esc(tt)}</td><td>${w ? '📱 ' + esc(w.names.slice(0, 2).join(', ')) : ''}</td>
@@ -330,6 +330,23 @@ const MOODS = { evening: h => 4 + 5 * Math.min(1, h / 2.5), party: () => 8, peak
 function targetEn(at) { const n = at ?? djNow(); return MOODS[$('#mood').value]((n - (autoT0 || n)) / 3.6e6); }
 function curDeck() { if (mix) return D[mix.to]; const a = D.A.playing, b = D.B.playing; if (a && !b) return D.A; if (b && !a) return D.B; if (a && b) return xf <= .5 ? D.A : D.B; return null; }
 const playedIds = () => new Set(history.map(h => h.id));
+/* ---------- Werk-Erkennung: Remix, Maxi, Remaster, Live … gelten als derselbe Song ---------- */
+const VERSION_WORDS = /\b(remix|rmx|mix|edit|re edit|version|versions|remaster|remastered|maxi|extended|single|radio|club|dub|instrumental|live|unplugged|acoustic|akustik|demo|reprise|rework|reworked|reloaded|recall|anniversary|deluxe|bonus|mono|stereo|original|clean|explicit|vip|bootleg|mashup|neuaufnahme|neuauflage|neu|new|2k\d\d|mtv|from|soundtrack)\b/g;
+function workKey(t) {
+  if (t._wk != null && t._wkT === t.title) return t._wk;
+  const base = String(t.title || '').split(/\s[-–—]\s/)[0];                 // „Titel – 2015 Remaster“ → „Titel“
+  const k = normTitle(base).replace(VERSION_WORDS, ' ').replace(/\s+/g, ' ').trim();
+  t._wk = k || normTitle(t.title); t._wkT = t.title; return t._wk;
+}
+function sameWork(a, b) {
+  if (a === b) return true; const ka = workKey(a); if (!ka || ka !== workKey(b)) return false;
+  if (ka.length >= 12 || ka.split(' ').length >= 3) return true;              // langer Titel: auch Cover/andere Interpreten = derselbe Song
+  const A = artTokens(a.artist), B = artTokens(b.artist); if (!A.size || !B.size) return true;
+  for (const w of A) if (B.has(w)) return true; return false;                  // kurzer Titel („Hello“): nur bei gleichem Interpreten
+}
+function workIndex(items) { const m = new Map(); for (const t of items) { if (!t) continue; const k = workKey(t); if (!m.has(k)) m.set(k, []); m.get(k).push(t); } return m; }
+const workUsed = (t, idx) => { const a = idx.get(workKey(t)); return !!(a && a.some(u => sameWork(u, t))); };
+function usedWorks() { return workIndex([...history.map(h => byId(h.id)), ...queue, D.A.item, D.B.item]); }
 /* ---------- Dramaturgie (Regeln aus .claude/skills/profi-dj/references/songauswahl.md) ---------- */
 const DJ = {
   wEnergy: 1.2,          // Abstand zur Ziel-Energie
@@ -366,11 +383,14 @@ function djState() {
   return { prev: last, tgt: breather ? DJ.breatherEn : base, base, breather, block: { g, len }, sing: since(lastSing), arts, kern: kernRange() };
 }
 /* Spielzeit-Fenster: wie lange ein Song läuft, bevor der Übergang beginnt (Sekunden ab Einstieg) */
-const PLAYWIN = { peak: [150, 210], party: [180, 270], calm: [240, 420] };
+const PLAYWIN = { peak: [135, 195], party: [150, 225], calm: [180, 270], hymn: [200, 320], wish: [170, 280] };   // Sekunden ab Einstieg
+function recentMixTypes() { return history.slice(-4).map(h => h.mixType).filter(Boolean).reverse(); }
 function playWindow(t, base) {
-  if (!t || !t.voc) return null;                                             // ohne Struktur-Analyse: wie bisher bis zum Outro
+  if (!t || !t.bpm) return null;
   const r = t.rep && t.rep.rolle;
-  if (r === 'hymne' || r === 'pause' || r === 'abschluss' || (t.en || 5) <= 4 || (wishOf.has(t.id))) return null;   // Hymnen, Balladen, Wünsche: (fast) ganz
+  if (r === 'pause' || r === 'abschluss' || (t.en || 5) <= 3) return null;      // Atempausen-Balladen und Rauswerfer: ganz
+  if (r === 'hymne') return PLAYWIN.hymn;                                      // Hymnen: etwas länger, Refrain ausspielen
+  if (wishOf.has(t.id)) return PLAYWIN.wish;                                   // Wünsche: der Gast soll seinen Song erkennen
   return base >= 7 ? PLAYWIN.peak : base >= 5 ? PLAYWIN.party : PLAYWIN.calm;
 }
 function djScore(t, st) {
@@ -405,7 +425,8 @@ function excluded(t) {                  // nie automatisch: gesperrt, falsches G
 }
 function pickNext(prev, exclude) {
   const played = playedIds(), st = djState(); if (prev) st.prev = prev;
-  const cands = lib.filter(t => t.status === 'ok' && !played.has(t.id) && !exclude.has(t.id) && !excluded(t));
+  const used = workIndex([...history.map(h => byId(h.id)), ...queue, D.A.item, D.B.item, ...[...exclude].map(byId)]);
+  const cands = lib.filter(t => t.status === 'ok' && !played.has(t.id) && !exclude.has(t.id) && !excluded(t) && !workUsed(t, used));
   let thr = st.base >= 7 ? POP.peak : POP.warm, pool;                // Hauptzeit: nur bekannte Songs
   for (;;) { pool = cands.filter(t => t.fav || (known(t) ?? POP.unknownAs) >= thr); if (pool.length >= POP.minPool || thr <= 0) break; thr -= 10; }
   let best = null, bs = 1e9;
@@ -493,7 +514,7 @@ function onTrackStarted(it) {
   const w = wishOf.get(it.id);
   const now = djNow(), prevH = history[history.length - 1]; if (prevH && !prevH.played) prevH.played = Math.round((now - prevH.t) / 1000);
   if (prevH && mix && D[mix.from] && D[mix.from].item && D[mix.from].item.id === prevH.id && D[mix.from].item.bpm) prevH.outAt = D[mix.from].timeAtBeat(D[mix.from].item.down + mix.startBar * 4);
-  history.push({ id: it.id, t: now, wish: !!w, mix: mix ? mix.label : 'manuell gestartet', inOff: mix ? mix.inOff : null, auto, tgt: targetEn() }); it.plays = (it.plays || 0) + 1; it.last = Date.now();
+  history.push({ id: it.id, t: now, wish: !!w, mixType: mix ? mix.type : null, mix: mix ? mix.label : 'manuell gestartet', inOff: mix ? mix.inOff : null, auto, tgt: targetEn() }); it.plays = (it.plays || 0) + 1; it.last = Date.now();
   if (w) { w.state = 'gespielt'; w.note = 'gespielt um ' + hhmm(djNow()); wishOf.delete(it.id); }
   for (const x of wishes) if (x.state === 'zurück') { x.age++; if (auto && $('#autoWish').checked) planWish(x); }
   refill(); renderQueue(); renderWishes(); renderHist(); renderLibSoon(); scheduleSave(); saveLogSoon();
@@ -519,7 +540,7 @@ function autoTick() {
     nextPlan = null; return;
   }
   if (!idle.buf) return;
-  nextPlan = planTransition(cur, idle, false, nextStyle, { playWin: playWindow(cur.item, targetEn()), startOff: cur.startOff });
+  nextPlan = planTransition(cur, idle, false, nextStyle, { playWin: playWindow(cur.item, targetEn()), startOff: cur.startOff, base: targetEn(), bKnown: known(idle.item) ?? 50, recent: recentMixTypes() });
   if (nextPlan.t0 - now < 1.5) { queue.shift(); nextStyle = 'auto'; commitMix(nextPlan); releaseTempo(idle.n); const it = idle.item; nextPlan = null; onTrackStarted(it); }
 }
 setInterval(autoTick, 200);
@@ -529,6 +550,8 @@ function planWish(w, force) {
   const it = byId(w.id);
   if (!it || it.status !== 'ok') { w.state = 'zurück'; w.note = 'Song noch nicht analysiert'; return; }
   if (playedIds().has(it.id) && !force) { w.state = 'gespielt'; w.note = 'lief heute schon'; return; }
+  { const ph = workIndex(history.map(h => byId(h.id))); if (!force && workUsed(it, ph)) { w.state = 'gespielt'; w.note = 'lief heute schon (andere Version)'; return; }
+    const qv = queue.find(q => q !== it && sameWork(q, it)); if (qv) { w.state = 'geplant'; w.note = 'andere Version schon eingeplant'; wishOf.set(qv.id, w); return; } }
   if (queue.includes(it)) { w.state = 'geplant'; w.note = 'war schon eingeplant'; wishOf.set(it.id, w); return; }
   const cur = curDeck(), soon = nextPlan && ctx && nextPlan.t0 - ctx.currentTime < 25;
   let best = Math.min(queue.length, 1), bc = 1e9;
@@ -573,11 +596,11 @@ let sugCache = { key: '', t: 0, list: [] };
 function suggestions(n = 8) {
   const c = curDeck(), cur = c && c.item, key = (cur ? cur.id : 0) + ':' + $('#mood').value + ':' + queue.length;
   if (sugCache.key === key && Date.now() - sugCache.t < 60000) return sugCache.list;
-  const played = playedIds(), inQ = new Set(queue.map(q => q.id)), pend = new Set(wishes.filter(w => w.state !== 'gespielt' && w.state !== 'verworfen').map(w => w.id));
+  const played = playedIds(), inQ = new Set(queue.map(q => q.id)), pend = new Set(wishes.filter(w => w.state !== 'gespielt' && w.state !== 'verworfen').map(w => w.id)), usedW = usedWorks();
   const tgt = targetEn(), ref = cur || queue[0];
   const L = [];
   for (const t of lib) {
-    if (t.status !== 'ok' || played.has(t.id) || inQ.has(t.id) || pend.has(t.id) || t === cur) continue;
+    if (t.status !== 'ok' || played.has(t.id) || inQ.has(t.id) || pend.has(t.id) || t === cur || workUsed(t, usedW)) continue;
     let s = transitionCost(ref, t) + Math.abs((t.en || 5) - tgt) * .8 + Math.random() * .4;
     if (ref && ref.genre && t.genre) s += ref.genre.toLowerCase() === t.genre.toLowerCase() ? -.6 : .6;
     if (ref && ref.year && t.year) s += Math.min(1.5, Math.abs(ref.year - t.year) / 8);

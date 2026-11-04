@@ -20,6 +20,8 @@
 - [x] Raus nach 2:30–3:30 zur Hauptzeit an Phrasengrenze, bevorzugt nach Refrain (v0.10)
 - [x] Rein am Bass-Einsatz, lange Intros übersprungen (v0.10)
 - [x] Kein Gesang über Gesang: kürzen bzw. Cut (v0.10)
+- [x] Windows-Test 2: Versionen hintereinander, zu lange Spielzeit, wenig Abwechslung → v0.11
+- [ ] Windows-Test 3 mit v0.11 – diesmal **Set-Protokoll exportieren** (🕘 Verlauf → 📄) und an Claude
 - [ ] Nach Windows-Test: Spielzeit-Fenster und Gewichte anhand des Set-Protokolls feinjustieren
 - [ ] Danach Bewertung von Übergängen 👍/👎 auf der Fernbedienung
 

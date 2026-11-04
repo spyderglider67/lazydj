@@ -1,6 +1,6 @@
 # Projektstand Abi-DJ – Übergabe für neue Sitzungen
 
-**Stand:** 04.11.2026 · **Eigentümer:** Robert Martens · **Aktueller Zweig:** `dj-auswahl` (0.10.0-beta, basiert auf `fernbedienung`)
+**Stand:** 04.11.2026 · **Eigentümer:** Robert Martens · **Aktueller Zweig:** `dj-auswahl` (0.11.0-beta, basiert auf `fernbedienung`)
 **Ziel:** KI-gestützte DJ-App für das 40-jährige Abi-Jubiläum (Abi 1986) in 2026, später für beliebige Partys.
 
 ## So geht es in einer neuen Sitzung weiter
@@ -14,8 +14,8 @@
 | `v0.6.0` (Tag) | Projektstruktur, Test-Suite, Skill profi-dj |
 | `v0.7.0` (Tag, = `main`) | Automix-Dramaturgie, Repertoire-Abgleich |
 | `fernbedienung` (Zweig) | + DJ-Fernbedienung fürs Handy, Übergangsstil inkl. Cut, Windows-Paket v0.8.1 (Windows-Test positiv) |
-| `dj-auswahl` (Zweig) | + Bekanntheit (Deezer), Hit-Pool, Ausschlüsse, ⭐/⛔, Set-Protokoll (v0.9) + Struktur-Analyse & Mix-Punkte (v0.10) – Paket v0.10 |
-Nach erfolgreichem Test: `dj-auswahl` (enthält `fernbedienung`) nach `main` übernehmen und `v0.10.0` taggen.
+| `dj-auswahl` (Zweig) | + Bekanntheit (Deezer), Hit-Pool, Ausschlüsse, ⭐/⛔, Set-Protokoll (v0.9) + Struktur-Analyse & Mix-Punkte (v0.10) + Versionen/kürzere Spielzeiten/Abwechslung (v0.11) – Paket v0.11 |
+Nach erfolgreichem Test: `dj-auswahl` (enthält `fernbedienung`) nach `main` übernehmen und `v0.11.0` taggen.
 
 ## Was die App kann (Kurzfassung)
 Zwei Decks mit Keylock (WSOLA), EQ/Filter/Gain/Echo, Loops & 8 Hot Cues, Quantize · Hintergrund-Analyse (BPM, Beatgrid, Downbeat,
@@ -28,7 +28,7 @@ macOS & Windows.
 - Nur DRM-freie, eigene Dateien; keine DRM-Umgehung (.m4p), kein Streaming-Abspielen.
 - Universelle Wunsch-Suche (iTunes/Deezer) möglich, aber **zurückgestellt** – erst eigene Bibliothek (~10.000 Songs).
 - Deezer-Bekanntheitsabfrage vom Nutzer freigegeben (04.11.2026): kostenlos, nicht-kommerziell, nur Interpret+Titel; bei bezahlten Auftritten Bedingungen neu prüfen.
-- Songlänge zur Hauptzeit: **2:30–3:30** (Nutzerwunsch, Umsetzung in Stufe 2).
+- Songlänge zur Hauptzeit: Nutzer fand v0.10 noch zu lang → v0.11 **2:15–3:15**. Nie zwei Versionen desselben Songs (Nutzerwunsch). Übergänge sollen abwechslungsreich sein.
 - Firmen-Mac: keine USB-Datenträger erlaubt → **Einsatz und Tests auf dem privaten Windows-Laptop** (8 Jahre alt).
 - Skill `profi-dj` (Repo `.claude/skills/profi-dj` + Claude-Konto) ist Grundlage aller DJ-Entscheidungen.
 - Netzwerk nur lokales WLAN; externe Dienste nur nach Rückfrage.
@@ -39,9 +39,10 @@ macOS & Windows.
 - Electron: `window.api` ist nicht überschreibbar (siehe CLAUDE.md); Kopfhörer-Knoten heißt `pflG`, `d.cue` ist der CUE-Punkt.
 - Echter DDJ-ERGO sendet Jogwheels als Einzelnachrichten (CC 33, 64±n) statt 14-bit – wird automatisch erkannt.
 - Windows: Batch-Dateien brauchen CRLF und keine Klammern in `echo` innerhalb von `if (…)`-Blöcken – `.gitattributes` erzwingt CRLF; einziger Starter ist `start.bat` im Hauptordner (Paket: `Abi-DJ-Windows-v0.8.1.zip`).
+- Claude-Shell: jeder Befehl max. 180 s und eigener Prozess-Namensraum (Hintergrundprozesse sterben mit) – lange Tests mit `timeout -s KILL` und in Teilen laufen lassen.
+- Test-Attrappen: Songs per `addItem` mit `status:'ok'` und `av:2` anlegen, sonst überschreibt die Hintergrund-Analyse die Testwerte.
 - Claude-Shell kann Git nutzen, aber keine Programme auf dem Mac starten; Git-Sperrdateien ggf. nach Commit aufräumen.
 
 ## Nächster Schritt
-Nutzer testet v0.10 auf Windows: Bekanntheit abrufen, **Struktur-Nachanalyse** über Nacht durchlaufen lassen (Fortschritt oben), dann 2 h Automix
-und **Set-Protokoll (CSV) an Claude**. Darin prüfen: Exoten zur Hauptzeit, Spieldauern, Ausstieg/Einstieg (s), Übergangsarten.
-Danach: Feinjustierung, 👍/👎 für Übergänge auf der Fernbedienung, Beatgrid-Korrektur, Party-Profil.
+Nutzer testet **v0.11** auf Windows (Versionen, kürzere Spielzeiten, Abwechslung) – bitte **Set-Protokoll exportieren** und schicken.
+Danach: Feinjustierung nach Protokoll, 👍/👎 für Übergänge, Beatgrid-Korrektur, Party-Profil.

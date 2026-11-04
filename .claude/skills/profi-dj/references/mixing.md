@@ -51,6 +51,13 @@
   in mehr als der Hälfte: Cut auf die Eins.
 - Hymnen, Balladen, Mitsing-Höhepunkte und Gäste-Wünsche (fast) ganz ausspielen.
 
+## Abwechslung der Übergänge
+- Nie dreimal dieselbe Übergangsart hintereinander; über einen Abend mindestens 4–5 verschiedene Arten.
+- Werkzeugkasten: Blend 32 (lange Intros/Outros, Warm-up), Blend 16 (Standard), Blend 8 (Gesang in der Nähe),
+  Filter-Blend (Key-Clash), **Riser** (8 Takte Hochpass + Echo-Anstieg, dann Drop am Bass-Einsatz – Peak, vor großen Hits),
+  **Drop-Mix** (neuer Song startet direkt im ersten Refrain – Energie-Schub zur Peak-Zeit), Cut (kein Intro), Echo-Out (Tempo-/Genre-Wechsel, Energie runter).
+- **Versionen:** Remix, Maxi, Remaster, Live oder Cover desselben Songs gelten als derselbe Song – nie zwei Versionen an einem Abend.
+
 ## Effekte
 - Echo am Phrasenende zum Rausgehen; Filter für Spannung (Hochpass auf A vor dem Drop von B).
 - Effekte sparsam: Publikum 50+ will Songs erkennen, nicht Remixe.

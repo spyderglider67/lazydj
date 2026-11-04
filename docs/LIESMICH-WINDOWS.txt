@@ -1,4 +1,4 @@
-ABI-DJ – INSTALLATION UNTER WINDOWS (Version 0.10 Beta)
+ABI-DJ – INSTALLATION UNTER WINDOWS (Version 0.11 Beta)
 ========================================================
 
 Was du brauchst

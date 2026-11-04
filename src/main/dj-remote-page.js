@@ -45,7 +45,7 @@ nav button{flex:1;border:0;border-radius:0;background:none;padding:12px 4px;font
 <div id="toast"></div>
 <script>
 const K=new URLSearchParams(location.search).get("k")||"",$=s=>document.querySelector(s);let S={},drag=null,tt;
-const STYLES=[["auto","Auto"],["blend16","Blend 16"],["blend32","Blend 32"],["filter","Filter"],["echo","Echo-Out"],["cut","Cut"]];
+const STYLES=[["auto","Auto"],["blend16","Blend 16"],["blend32","Blend 32"],["filter","Filter"],["riser","Riser"],["drop","Drop"],["echo","Echo-Out"],["cut","Cut"]];
 const fmt=s=>{s=Math.max(0,s||0);return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")};
 function toast(m){const e=$("#toast");e.textContent=m;e.style.display="block";clearTimeout(tt);tt=setTimeout(()=>e.style.display="none",1800)}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}

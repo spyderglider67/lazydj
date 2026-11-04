@@ -20,7 +20,7 @@ const B = { title: 'B', bpm: 125, firstBeat: .1, down: 0, phr: 0, nBars: 100, in
   check('Einstieg so, dass der Bass-Einsatz auf den Bass-Swap fällt', p.inBar + Math.round(p.L * p.swapF) === B.bassIn, `(Einstieg Takt ${p.inBar}, Swap nach ${Math.round(p.L * p.swapF)} Takten)`);
   check('Einstiegszeit passt zum Beatgrid', Math.abs(p.inOff - bar(B, p.inBar)) < 1e-9);
   const p0 = E.planTransition(D.A, D.B, false, 'auto', null);
-  check('Ohne Spielzeit-Fenster: wie bisher am Outro', p0.startBar >= A.outroBar - 16);
+  check('Ohne Spielzeit-Fenster: Übergang endet im Outro', p0.startBar + p0.L >= A.outroBar && p0.startBar + p0.L <= A.nBars, `(Takt ${p0.startBar}, ${p0.L} Takte)`);
   // Langes Intro wird übersprungen
   const B2 = { ...B, voc: sections([[48, 0], [52, 8]]), bassIn: 40, introBars: 40, vocIn: 48 }; fake(D.B, B2);
   const p2 = E.planTransition(D.A, D.B, false, 'auto', opts);
@@ -28,7 +28,7 @@ const B = { title: 'B', bpm: 125, firstBeat: .1, down: 0, phr: 0, nBars: 100, in
   // Gesang trifft Gesang → kurz oder Cut
   const A3 = { ...A, voc: '9'.repeat(110), chorus: [] }, B3 = { ...B, voc: '9'.repeat(100), bassIn: 0, introBars: 0, vocIn: 0 }; fake(D.A, A3); fake(D.B, B3); D.A.play(0);
   const p3 = E.planTransition(D.A, D.B, false, 'auto', opts);
-  check('Gesang über Gesang wird vermieden (Cut)', p3.type === 'cut' && /Gesang/.test(p3.label), `(${p3.label})`);
+  check('Gesang über Gesang: keine lange Überblendung (Cut/Drop/Riser oder ≤ 8 Takte)', ['cut', 'drop', 'riser'].includes(p3.type) || p3.L <= 8, `(${p3.label})`);
   const B4 = { ...B3, voc: sections([[4, 0], [96, 9]]) }; fake(D.B, B4);
   const p4 = E.planTransition(D.A, D.B, false, 'auto', opts);
   check('Teilweise Gesang: Übergang verkürzt', p4.type === 'cut' || p4.L <= 8, `(${p4.label})`);

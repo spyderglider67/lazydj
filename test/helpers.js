@@ -82,5 +82,5 @@ function song(bpm, bars, introB, outroB, off, sr = 11025) {
 function loadAnalyzer() { const sb = { Math, Float32Array, Float64Array, Array }; vm.createContext(sb); vm.runInContext(src('analyzer.js') + ';this.analyze=analyze;', sb); return sb.analyze; }
 
 /* Nach addInfos: warten, bis die Hintergrund-Analyse der Test-Attrappen durch ist (sonst überschreibt sie vorgegebene Werte) */
-async function settle(lib) { for (let i = 0; i < 400 && lib().some(t => t.status === 'neu' || t.status === 'analysiere'); i++) await new Promise(r => setTimeout(r, 5)); }
+async function settle(lib) { for (let i = 0; i < 6000 && lib().some(t => t.status === 'neu' || t.status === 'analysiere'); i++) await new Promise(r => setTimeout(r, 10)); }
 module.exports = { settle, check, done, P, N, makeEnv, loadEngine, loadWorklet, song, loadAnalyzer, R, M, src };

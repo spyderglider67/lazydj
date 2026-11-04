@@ -4,7 +4,7 @@ const { DJ_HTML } = require('./dj-remote-page');
 
 // Erlaubte Befehle und ihre Parameter (alles andere wird abgelehnt)
 const CMDS = {
-  auto: { on: 'bool' }, mixNow: {}, style: { v: ['auto', 'blend16', 'blend32', 'filter', 'echo', 'cut'] },
+  auto: { on: 'bool' }, mixNow: {}, style: { v: ['auto', 'blend16', 'blend32', 'filter', 'riser', 'drop', 'echo', 'cut'] },
   qNext: { id: 'int' }, qEnd: { id: 'int' }, qUp: { i: 'int' }, qDel: { i: 'int' },
   wOk: { i: 'int' }, wNext: { i: 'int' }, wNo: { i: 'int' },
   xf: { v: 'num' }, master: { v: 'num' }, filter: { d: ['A', 'B'], v: 'num' }, lowKill: { d: ['A', 'B'], on: 'bool' },

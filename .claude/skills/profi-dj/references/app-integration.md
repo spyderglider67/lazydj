@@ -3,7 +3,9 @@
 ## Wo die DJ-Logik im Code liegt
 | Thema | Datei · Funktion | Heute umgesetzt |
 |---|---|---|
-| Übergangsart | `src/renderer/engine.js` · `transitionType()` | Blend 16/32 (Tempo ±8 %, Key ok, `conf ≥ 3`), Filter 8 (Key-Clash), Echo-Out |
+| Übergangswahl | `engine.js` · `chooseTransition()`, `TRANS`, `TT_LABEL` | Eignung je Typ (Blend 8/16/32, Filter, Riser, Drop, Cut, Echo) nach Tempo/Key/Phase/Energie/Bekanntheit, Strafe für Wiederholung (direkt und Häufigkeit in den letzten 4), deterministisch |
+| Werk-Erkennung | `app.js` · `workKey()`, `sameWork()`, `workIndex()` | Titel ohne Versionszusätze; lange Titel interpretenübergreifend, kurze nur bei gleichem Interpreten |
+| Übergangsart (Basis) | `src/renderer/engine.js` · `transitionType()` | Blend 16/32 (Tempo ±8 %, Key ok, `conf ≥ 3`), Filter 8 (Key-Clash), Echo-Out |
 | Startpunkt & Länge | `engine.js` · `planTransition()` | Start am Outro-Takt bzw. so, dass der Blend vor Songende fertig ist; Bass-Swap bei `introBars` von B |
 | Automation | `engine.js` · `commitMix()` | Gain/EQ/Filter/Echo als AudioParam-Zeitplan; Phasenkorrektur; Tempo-Rückführung |
 | Übergangskosten | `engine.js` · `transitionCost()` | `25·|r−1|` (3 wenn unmöglich) + 1,2 Key-Clash + 0,3·|ΔEnergie| + 0,5 unsicherer Beat |
