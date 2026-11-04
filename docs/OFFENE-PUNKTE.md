@@ -8,6 +8,20 @@
 - [ ] Wellenform per Maus ziehen (Positionieren/Scratch)
 - [ ] DJ-Fernbedienung mit echtem Handy: Verzögerung der Regler, Verbindung nach Display-Sperre, Bedienung auf der Tanzfläche
 
+## 1b. Ergebnis Windows-Test (04.11.2026)
+- [x] Läuft flüssig auf 8 Jahre altem Windows-Laptop, ~10.000 Songs analysiert
+- [x] Übergänge meist im Takt
+- [x] Kritik „exotische Songs zur Hauptzeit“ → v0.9 Bekanntheit/Hit-Pool/Ausschlüsse/⭐⛔ (erneut testen!)
+- [ ] Kritik „Songs laufen zu lange, Einstieg immer am Anfang“ → **Stufe 2** (unten)
+- [ ] Bekanntheit für die 10.000 Songs abrufen (⚙ Setup, ca. 20–30 Min.) und 2 h Automix wiederholen; Set-Protokoll an Claude schicken
+
+## 1c. Stufe 2: Mix-Punkte wie ein Profi (nächster großer Schritt)
+- [ ] Struktur-Analyse pro Takt: Bass vorhanden, Gesang vorhanden, Refrain/Wiederholung (Chroma-Ähnlichkeit) → Neu-Analyse aller Songs
+- [ ] Raus nach **2:30–3:30 zur Hauptzeit** (Warm-up länger) an Phrasengrenze, bevorzugt nach einem Refrain
+- [ ] Rein dort, wo es passt: Bass-Einsatz oder Gesangsbeginn (lange Intros überspringen)
+- [ ] Kein Gesang über Gesang: Übergangslänge bzw. Stil je nach Gesang im Überlappungsbereich
+- [ ] Danach Bewertung von Übergängen 👍/👎 auf der Fernbedienung
+
 ## 2. Fehlende Funktionen für den Einsatz
 - [ ] **Beatgrid/BPM manuell korrigieren** (halbes/doppeltes Tempo, erster Beat verschoben) – wichtigste Lücke
 - [ ] Songs aus der Bibliothek entfernen, eigene Playlists/Crates

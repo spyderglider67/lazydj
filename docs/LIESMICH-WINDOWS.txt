@@ -1,4 +1,4 @@
-ABI-DJ – INSTALLATION UNTER WINDOWS (Version 0.8 Beta)
+ABI-DJ – INSTALLATION UNTER WINDOWS (Version 0.9 Beta)
 =======================================================
 
 Was du brauchst
@@ -44,7 +44,12 @@ SCHRITT 4 – Einrichten in der App
    - Ausgabegerät wählen (z. B. die Pioneer-Soundkarte)
    - "4-Kanal-Modus" für Master + Kopfhörer getrennt
    - "Testton Kopfhörer" zum Prüfen
-3. Publikum: links unten "Jahrgang ca." eintragen (Abi 86: 1967).
+3. NEU: "⚙ Setup" -> "Songauswahl": zuerst "Test-Abfrage", dann "Bekanntheit abrufen (Deezer)".
+   Dauert für 10.000 Songs ca. 20–30 Minuten (Internet nötig, nur einmal). Danach spielt der
+   Automix zur Hauptzeit nur noch bekannte Hits. Mit ⭐ / ⛔ in der Bibliothek, Automix-Liste
+   oder im Verlauf markierst du Party-Hits bzw. Songs, die nie automatisch laufen sollen.
+   "Nie automatisch spielen" enthält Stichwörter (Weihnachten, Kinder, Karaoke ...) – anpassbar.
+3b. Publikum: links unten "Jahrgang ca." eintragen (Abi 86: 1967).
    Der Automix bevorzugt dann die Hits dieser Generation.
 4. "🎯 Repertoire" zeigt, welche Party-Klassiker in deiner Sammlung noch fehlen.
 5. Wunschsystem: "📱 Wünsche" -> "Wunschsystem starten".
@@ -90,6 +95,7 @@ TEST-CHECKLISTE
 [ ] Kopfhörer-Vorhören (⚙ Setup: 4 Kanäle?) + Testton
 [ ] Wunschsystem mit 2–3 Handys
 [ ] DJ-Fernbedienung auf dem eigenen Handy
+[ ] Nach dem Automix: "🕘 Verlauf" -> "📄 Set-Protokoll exportieren" und die CSV an Robert/Claude
 Probleme bitte mit Screenshot notieren (bei Pult-Problemen: ⚙ Setup -> MIDI-Monitor).
 
 

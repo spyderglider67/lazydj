@@ -9,6 +9,8 @@
 | Übergangskosten | `engine.js` · `transitionCost()` | `25·|r−1|` (3 wenn unmöglich) + 1,2 Key-Clash + 0,3·|ΔEnergie| + 0,5 unsicherer Beat |
 | Nächster Song | `src/renderer/app.js` · `djScore()` / `pickNext()`, Gewichte in `DJ` | Energie-Ziel, `transitionCost`, Sprung > 2, **Blöcke** (Ära+Sprache, max. 4–5), **Mitsing-Moment** alle 20 Min., **Atempause** alle 35 Min. ab Party-Phase, **Kern-Ära** (Jahrgang +12…+25), Rollen (Abschluss/Empfang nicht zur Peak-Zeit), Interpret-Sperre, Zufall; Startzeiten werden vorausberechnet (`seqContext`) |
 | Stimmungskurven | `app.js` · `MOODS`, `targetEn()` | Abendverlauf 4→9 in 2,5 h, Party 8, Peak 9, Entspannt 4 |
+| Bekanntheit & Pool | `app.js` · `known()`, `POP`, `excluded()`; `src/main/popularity.js` (Deezer) | ⭐=100, Repertoire ≥80, sonst Deezer-Rank/10000; Hauptzeit-Pool ≥60 (weicht bei < 40 Kandidaten auf), Warm-up ≥35 und Knaller aufheben; ⛔/Genre/Länge ausgeschlossen |
+| Set-Protokoll | `app.js` · `logCsv()`, `saveLogSoon()` | pro Song: gespielt (s), Übergang, Einstieg, Bekanntheit, Rolle, Wunsch; Auto-Sicherung in userData/set-protokolle |
 | Wünsche | `app.js` · `planWish()` | beste Position in den nächsten 4; Schwelle 3,2 + Wartezeit; nach 4 Songs trotzdem; Veto ✕ |
 | Gäste-Vorschläge | `app.js` · `suggestions()` | `transitionCost` + Energie, Genre/Jahrzehnt-Nähe, ein Song pro Interpret |
 | Repertoire | `src/data/repertoire.csv` (= `assets/repertoire.csv`), `app.js` · `matchRep()`, `annotateAll()` | Songs werden über Titel/Interpret zugeordnet → `t.rep` (Rolle, Mitsingen, Jahr, Sprache); Ansicht 🎯 zeigt fehlende Kern-Hits |

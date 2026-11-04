@@ -100,6 +100,9 @@ document.addEventListener('click', e => {
   if (ds.jmp) { const [n, bt] = ds.jmp.split(':'), d = D[n]; if (!d.buf) return; manualTransport(d); d.seek(d.pos() + (+bt) * d.beatLen()); }
   if (ds.ld) { const [n, id] = ds.ld.split(':'); loadDeck(n, byId(+id)); }
   if (ds.qa) { const it = byId(+ds.qa); if (it && !queue.includes(it)) { queue.push(it); renderQueue(); toast('In Automix-Warteschlange: ' + it.title); } }
+  if (ds.fav || ds.ban) { const it = byId(+(ds.fav || ds.ban)); if (it) { if (ds.fav) { it.fav = !it.fav; if (it.fav) it.ban = false; } else { it.ban = !it.ban; if (it.ban) { it.fav = false; queue = queue.filter(q => q !== it); refill(); renderQueue(); } }
+    toast(ds.fav ? (it.fav ? '⭐ Party-Hit: ' : 'Kein Favorit mehr: ') + it.title : (it.ban ? '⛔ Wird nie automatisch gespielt: ' : 'Sperre aufgehoben: ') + it.title); scheduleSave(); renderLibSoon(); renderHist(); } }
+  if (ds.qban) queueBan(+ds.qban);
   if (ds.qx) queueDel(+ds.qx);
   if (ds.qu) queueUp(+ds.qu);
   if (ds.wok) wishOk(+ds.wok);
@@ -108,6 +111,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('contextmenu', e => { const b = e.target.closest('[data-hc]'); if (!b) return; e.preventDefault(); const [n, i] = b.dataset.hc.split(':'); D[n].delHotCue(+i); scheduleSave(); });
 function queueDel(i) { const it = queue[i]; if (!it) return; queue.splice(i, 1); const w = wishOf.get(it.id); if (w) { w.state = 'verworfen'; w.note = 'vom DJ gestrichen'; wishOf.delete(it.id); renderWishes(); } refill(); renderQueue(); }
+function queueBan(i) { const it = queue[i]; if (!it) return; it.ban = true; it.fav = false; toast('⛔ Wird nie automatisch gespielt: ' + it.title); queueDel(i); scheduleSave(); renderLibSoon(); }
 function queueUp(i) { if (i > 0 && i < queue.length) { [queue[i - 1], queue[i]] = [queue[i], queue[i - 1]]; renderQueue(); } }
 function wishOk(i) { const w = wishes[i]; if (!w) return; planWish(w, true); renderWishes(); renderQueue(); }
 function wishNext(i) { const w = wishes[i], it = w && byId(w.id); if (!it) return; queue = queue.filter(q => q !== it); queue.unshift(it); wishOf.set(it.id, w); w.state = 'geplant'; w.note = 'als Nächstes (DJ)'; renderWishes(); renderQueue(); }
@@ -131,7 +135,7 @@ function renderDeck(n) {
 }
 
 /* ---------- Bibliothek: Laden, Speichern, Import ---------- */
-const SAVE_KEYS = ['id', 'path', 'size', 'mtime', 'title', 'artist', 'year', 'genre', 'status', 'bpm', 'firstBeat', 'down', 'phr', 'nBars', 'introBars', 'outroBar', 'conf', 'key', 'en', 'dur', 'plays', 'last', 'cues'];
+const SAVE_KEYS = ['id', 'path', 'size', 'mtime', 'title', 'artist', 'year', 'genre', 'status', 'bpm', 'firstBeat', 'down', 'phr', 'nBars', 'introBars', 'outroBar', 'conf', 'key', 'en', 'dur', 'plays', 'last', 'cues', 'pop', 'popAt', 'fav', 'ban'];
 let saveT = 0;
 function scheduleSave() {
   clearTimeout(saveT);
@@ -243,8 +247,8 @@ function renderLib() {
   const rows = L.slice(0, 4000).map(t => `<tr data-id="${t.id}" class="${D.A.item === t ? 'playA' : D.B.item === t ? 'playB' : ''}${t.status !== 'ok' ? ' dim' : ''}${t.id === selId ? ' sel' : ''}">
     <td class="act">${t.status === 'ok' ? `<button data-ld="A:${t.id}">A</button> <button data-ld="B:${t.id}">B</button> <button data-qa="${t.id}">＋</button>` : ''}</td>
     <td>${esc(t.title)}</td><td>${esc(t.artist || '')}</td><td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td><td>${t.key || ''}</td>
-    <td>${t.en ? `<span class="en"><i style="width:${t.en * 10}%"></i></span>` : ''}</td><td class="num">${t.dur ? fmt(t.dur) : ''}</td><td class="num">${t.year || ''}</td><td>${statusChip(t)}</td></tr>`).join('');
-  $('#libTbl').innerHTML = `<table><thead><tr><th style="width:96px"></th>${th('title', 'Titel')}${th('artist', 'Interpret')}${th('bpm', 'BPM')}${th('key', 'Key')}${th('en', 'Energie')}${th('dur', 'Länge')}${th('year', 'Jahr')}${th('status', 'Status')}</tr></thead><tbody>${rows}</tbody></table>`
+    <td>${t.en ? `<span class="en"><i style="width:${t.en * 10}%"></i></span>` : ''}</td><td class="num">${t.dur ? fmt(t.dur) : ''}</td><td class="num">${t.year || ''}</td><td>${popCell(t)}</td><td class="act"><button data-fav="${t.id}" class="mk${t.fav ? ' on' : ''}" title="⭐ Party-Hit: bevorzugt spielen">⭐</button><button data-ban="${t.id}" class="mk${t.ban ? ' on' : ''}" title="⛔ nie automatisch spielen">⛔</button></td><td>${statusChip(t)}</td></tr>`).join('');
+  $('#libTbl').innerHTML = `<table><thead><tr><th style="width:96px"></th>${th('title', 'Titel')}${th('artist', 'Interpret')}${th('bpm', 'BPM')}${th('key', 'Key')}${th('en', 'Energie')}${th('dur', 'Länge')}${th('year', 'Jahr')}${th('pop', 'Bekanntheit')}<th></th>${th('status', 'Status')}</tr></thead><tbody>${rows}</tbody></table>`
     + (lib.length ? '' : '<div class="hint" style="padding:20px">Noch keine Songs – „＋ Ordner“ wählen oder Dateien hierher ziehen. Die Analyse (BPM, Beatgrid, Tonart, Intro/Outro) läuft automatisch im Hintergrund.</div>');
   $('#nLib').textContent = lib.length;
 }
@@ -268,7 +272,7 @@ function renderQueue() {
     const tags = `${t._breather ? '<span class="chip wa" title="Atempause">☕</span> ' : ''}${t.rep && t.rep.mitsingen ? '<span class="chip ok" title="Mitsing-Song">🎤</span> ' : ''}${songGroup(t) ? `<span class="chip mu">${groupLabel(songGroup(t))}</span>` : ''}`;
     h += `<tr><td class="num">${i + 1}</td><td>${esc(t.title)} ${tags}</td><td>${esc(t.artist || '')}</td><td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td><td>${t.key || ''}</td>
       <td><span class="en"><i style="width:${(t.en || 0) * 10}%"></i></span></td><td class="tnote">${esc(tt)}</td><td>${w ? '📱 ' + esc(w.names.slice(0, 2).join(', ')) : ''}</td>
-      <td class="act"><button data-qu="${i}" title="nach oben">↑</button> <button data-qx="${i}" title="streichen (Veto)">✕</button></td></tr>`;
+      <td class="act"><button data-qu="${i}" title="nach oben">↑</button> <button data-qx="${i}" title="nur diesmal streichen">✕</button> <button data-qban="${i}" title="⛔ nie wieder automatisch">⛔</button></td></tr>`;
     prev = t;
   });
   $('#qTbl').innerHTML = `<table><thead><tr><th>#</th><th>Titel</th><th>Interpret</th><th>BPM</th><th>Key</th><th>Energie</th><th>Übergang</th><th>Wunsch</th><th></th></tr></thead><tbody>${h}</tbody></table>`
@@ -303,8 +307,11 @@ $('#repCopy').onclick = async () => { const txt = repRows().filter(x => !x.ok).m
 $('#mood').onchange = () => { if (auto) { queue = queue.filter(q => wishOf.has(q.id)); refill(); } renderQueue(); };
 
 function renderHist() {
-  $('#hTbl').innerHTML = `<table><thead><tr><th>Zeit</th><th>Titel</th><th>Interpret</th><th>BPM</th><th>Key</th><th>Wunsch</th></tr></thead><tbody>${history.slice().reverse().map(h => { const t = byId(h.id) || {};
-    return `<tr><td class="num">${hhmm(h.t)}</td><td>${esc(t.title)}</td><td>${esc(t.artist || '')}</td><td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td><td>${t.key || ''}</td><td>${h.wish ? '📱' : ''}</td></tr>`; }).join('')}</tbody></table>`;
+  $('#hTbl').innerHTML = `<div class="tools"><button id="logExport">📄 Set-Protokoll exportieren</button><button id="logOpen">📂 Gespeicherte Protokolle</button><span class="hint">wird bei jedem Songwechsel automatisch gesichert</span></div>
+    <table><thead><tr><th>Zeit</th><th>Titel</th><th>Interpret</th><th>Gespielt</th><th>Übergang</th><th>Bekanntheit</th><th>Wunsch</th><th></th></tr></thead><tbody>${history.map((h, i) => ({ h, i })).reverse().map(({ h, i }) => { const t = byId(h.id) || {};
+    return `<tr><td class="num">${hhmm(h.t)}</td><td>${esc(t.title)}</td><td>${esc(t.artist || '')}</td><td class="num">${h.played ? fmt(h.played) : '…'}</td><td class="hint">${esc(h.mix || '')}</td><td>${popCell(t)}</td><td>${h.wish ? '📱' : ''}</td>
+      <td class="act"><button data-ban="${t.id}" class="mk${t.ban ? ' on' : ''}" title="⛔ nie wieder automatisch">⛔</button></td></tr>`; }).join('')}</tbody></table>`;
+  $('#logExport').onclick = exportLog; $('#logOpen').onclick = () => API.openLogs && API.openLogs();
   $('#nH').textContent = history.length;
 }
 $$('.side>button').forEach(b => b.onclick = () => { $$('.side>button').forEach(x => x.classList.toggle('act', x === b)); $$('.view').forEach(v => v.classList.toggle('act', v.id === 'v-' + b.dataset.v)); });
@@ -364,16 +371,78 @@ function djScore(t, st) {
   if (t.artist && st.arts.includes(t.artist)) s += DJ.artistLock;
   return s;
 }
+/* Bekanntheit 0–100: ⭐ = 100, Repertoire-Hit ≥ 80, sonst Deezer-Wert; unbekannt = null */
+function known(t) { if (t.fav) return 100; const r = t.rep ? 80 : 0; return t.pop != null ? Math.max(t.pop, r) : (t.rep ? 80 : null); }
+const POP = { peak: 60, warm: 35, unknownAs: 40, minPool: 40, weight: 1.5, favBonus: .8, maxDur: 540, minDur: 90,
+  saveTop: 85, saveTopPenalty: 1.6 };   // Warm-up: die allergrößten Hits für die Hauptzeit aufheben
+let exclRe = null;
+function exclusionRe() {
+  const words = (($('#exclWords') && $('#exclWords').value) || DEFAULT_EXCL).split(',').map(w => w.trim()).filter(Boolean).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return words.length ? new RegExp(words.join('|'), 'i') : null;
+}
+const DEFAULT_EXCL = 'Weihnacht, Christmas, Xmas, Advent, Kinderlied, Kinder, Hörbuch, Hoerbuch, Audiobook, Comedy, Kabarett, Klassik, Classical, Meditation, Entspannung, Spoken, Karaoke, Instrumental, Interview, Hörspiel';
+function excluded(t) {                  // nie automatisch: gesperrt, falsches Genre/Stichwort, zu lang/kurz
+  if (t.ban) return 'gesperrt';
+  if (t.dur && (t.dur > POP.maxDur || t.dur < POP.minDur)) return 'Länge';
+  if (!exclRe) exclRe = exclusionRe();
+  if (exclRe && exclRe.test(`${t.genre || ''} ${t.title || ''} ${t.album || ''}`)) return 'Stichwort/Genre';
+  return '';
+}
 function pickNext(prev, exclude) {
   const played = playedIds(), st = djState(); if (prev) st.prev = prev;
+  const cands = lib.filter(t => t.status === 'ok' && !played.has(t.id) && !exclude.has(t.id) && !excluded(t));
+  let thr = st.base >= 7 ? POP.peak : POP.warm, pool;                // Hauptzeit: nur bekannte Songs
+  for (;;) { pool = cands.filter(t => t.fav || (known(t) ?? POP.unknownAs) >= thr); if (pool.length >= POP.minPool || thr <= 0) break; thr -= 10; }
   let best = null, bs = 1e9;
-  for (const t of lib) {
-    if (t.status !== 'ok' || played.has(t.id) || exclude.has(t.id)) continue;
-    const s = djScore(t, st); if (s < bs) { bs = s; best = t; }
+  for (const t of pool) {
+    let s = djScore(t, st); const k = known(t) ?? POP.unknownAs;
+    if (st.base >= 7) s -= (k - 50) / 50 * POP.weight;                        // Hauptzeit: je bekannter, desto besser
+    else s += Math.abs(k - 55) / 50 * POP.weight * .6 + (k >= POP.saveTop && !t.fav ? POP.saveTopPenalty : 0);   // Warm-up: bekannt, aber Knaller aufheben
+    if (t.fav) s -= POP.favBonus;
+    if (s < bs) { bs = s; best = t; }
   }
   if (best) best._breather = st.breather;
   return best;
 }
+function popCell(t) { const k = known(t); if (k == null) return '<span class="hint">–</span>'; return `<span class="en" title="Bekanntheit ${k}${t.pop != null ? ' (Deezer)' : ''}${t.rep ? ' · Repertoire' : ''}"><i style="width:${k}%;background:linear-gradient(90deg,#ffc94a,#3ddc84)"></i></span>`; }
+
+/* ---------- 🌐 Bekanntheit über Deezer abrufen ---------- */
+let popJob = null;
+async function popFetchAll(force) {
+  if (!API.popLookup) { toast('Nur in der Desktop-App verfügbar'); return; }
+  if (popJob) { popJob.stop = true; return; }
+  const todo = lib.filter(t => t.status === 'ok' && t.title && (force || t.pop == null) && !(t.popAt && !force && Date.now() - t.popAt < 30 * 864e5));
+  if (!todo.length) { toast('Alle Songs haben schon einen Bekanntheitswert'); return; }
+  popJob = { stop: false, done: 0, found: 0, total: todo.length };
+  $('#popBtn').textContent = '⏹ Abruf stoppen'; let errs = 0;
+  for (const t of todo) {
+    if (popJob.stop) break;
+    const r = await API.popLookup(t.artist || '', t.title);
+    popJob.done++;
+    if (r && r.found) { t.pop = r.pop; popJob.found++; } else if (r && r.error) { errs++; if (errs >= 5) { toast('Deezer antwortet nicht: ' + r.error); break; } } else t.pop = t.pop ?? null;
+    if (!(r && r.error)) t.popAt = Date.now();
+    if (popJob.done % 25 === 0) { $('#popInfo').textContent = `${popJob.done} / ${popJob.total} abgefragt · ${popJob.found} gefunden`; scheduleSave(); renderLibSoon(); }
+  }
+  $('#popInfo').textContent = `Fertig: ${popJob.done} abgefragt · ${popJob.found} gefunden` + (popJob.stop ? ' (gestoppt)' : '');
+  popJob = null; $('#popBtn').textContent = '🌐 Bekanntheit abrufen (Deezer)'; scheduleSave(); renderLib(); if (auto) { queue = queue.filter(q => wishOf.has(q.id)); refill(); renderQueue(); }
+}
+async function popTest() {
+  if (!API.popLookup) return; const it = selItem() || lib.find(t => t.status === 'ok' && t.artist) || { artist: 'a-ha', title: 'Take On Me' };
+  const r = await API.popLookup(it.artist || '', it.title);
+  $('#popInfo').textContent = r && r.found ? `Test „${it.title}“: gefunden als „${r.dzArtist} – ${r.dzTitle}“, Bekanntheit ${r.pop}` : `Test „${it.title}“: ${r && r.error ? 'Fehler – ' + r.error : 'nicht gefunden'}`;
+}
+
+/* ---------- 📄 Set-Protokoll ---------- */
+const csvCell = v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+function logCsv() {
+  const head = ['Nr', 'Startzeit', 'Gespielt (mm:ss)', 'Titel', 'Interpret', 'Jahr', 'Genre', 'BPM', 'Key', 'Energie', 'Bekanntheit', 'Rolle (Repertoire)', 'Mitsingen', 'Übergang rein', 'Einstieg im Song (s)', 'Wunsch', 'Automix', 'Phase-Ziel-Energie', '⭐', '⛔'];
+  const rows = history.map((h, i) => { const t = byId(h.id) || {}; return [i + 1, new Date(h.t).toLocaleTimeString('de-DE'), h.played ? fmt(h.played) : '', t.title, t.artist, t.year || (t.rep && t.rep.jahr) || '', t.genre || '', t.bpm ? t.bpm.toFixed(1) : '', t.key || '', t.en || '', known(t) ?? '', t.rep ? t.rep.rolle : '', t.rep && t.rep.mitsingen ? 'j' : '', h.mix || '', h.inOff != null ? h.inOff.toFixed(1) : '', h.wish ? 'j' : '', h.auto ? 'j' : '', h.tgt != null ? h.tgt.toFixed(1) : '', t.fav ? 'j' : '', t.ban ? 'j' : '']; });
+  return [head, ...rows].map(r => r.map(csvCell).join(';')).join('\r\n');
+}
+const logName = () => 'Set-' + new Date(history[0] ? history[0].t : Date.now()).toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.csv';
+let logT = 0;
+function saveLogSoon() { if (!API.setLog || !history.length) return; clearTimeout(logT); logT = setTimeout(() => API.setLog(logName(), logCsv()).catch(() => {}), 1500); }
+async function exportLog() { if (!history.length) { toast('Noch keine Songs gespielt'); return; } if (API.saveText) { const f = await API.saveText(logName(), logCsv()); if (f) toast('Gespeichert: ' + f); } }
 
 /* ---------- Repertoire-Abgleich (Rolle, Mitsingen, Ära) ---------- */
 let REP = [];
@@ -407,10 +476,11 @@ function trimQueue() { while (queue.length > 9) { let i = queue.length - 1; whil
 function onTrackStarted(it) {
   if (!it) return; if (history.length && history[history.length - 1].id === it.id) return;
   const w = wishOf.get(it.id);
-  history.push({ id: it.id, t: djNow(), wish: !!w }); it.plays = (it.plays || 0) + 1; it.last = Date.now();
+  const now = djNow(), prevH = history[history.length - 1]; if (prevH && !prevH.played) prevH.played = Math.round((now - prevH.t) / 1000);
+  history.push({ id: it.id, t: now, wish: !!w, mix: mix ? mix.label : 'manuell gestartet', inOff: mix ? mix.inOff : null, auto, tgt: targetEn() }); it.plays = (it.plays || 0) + 1; it.last = Date.now();
   if (w) { w.state = 'gespielt'; w.note = 'gespielt um ' + hhmm(djNow()); wishOf.delete(it.id); }
   for (const x of wishes) if (x.state === 'zurück') { x.age++; if (auto && $('#autoWish').checked) planWish(x); }
-  refill(); renderQueue(); renderWishes(); renderHist(); renderLibSoon(); scheduleSave();
+  refill(); renderQueue(); renderWishes(); renderHist(); renderLibSoon(); scheduleSave(); saveLogSoon();
 }
 function autoTick() {
   if (!ctx) return; const now = ctx.currentTime;
@@ -541,6 +611,8 @@ function djCommand(m) {
       case 'filter': manualTouch(); D[m.d].k.flt = m.v; D[m.d].applyKnobs(); knobUpd(m.d, 'flt'); break;
       case 'lowKill': manualTouch(); D[m.d].k.lo = m.on ? 0 : .5; D[m.d].applyKnobs(); knobUpd(m.d, 'lo'); break;
       case 'play': { const b = $(`[data-play=${m.d}]`); if (b) b.dispatchEvent(new MouseEvent('click', { bubbles: true })); break; }
+      case 'qBan': queueBan(m.i); break;
+      case 'ban': { const it = D[m.d] && D[m.d].item; if (it) { it.ban = true; it.fav = false; scheduleSave(); renderLibSoon(); toast('⛔ Fernbedienung: nie wieder automatisch – ' + it.title); } break; }
       case 'echoOut': manualTouch(); if (!echoOutNow(m.d)) toast('Echo-Out: Deck ' + m.d + ' spielt nicht'); break;
     }
   } catch (e) { console.warn('Fernbedienung', m, e); }
@@ -697,6 +769,12 @@ async function listOutputs(auto) {
   if (pick) { sel.value = pick; try { await setOutputDevice(pick); } catch (e) { console.warn(e); } }
   $('#four').checked = outMode.four; $('#phCh').value = outMode.phonesCh; routeOutput(); updOutInfo(); saveAudioCfg();
 }
+function setupSelUi() {
+  try { const w = localStorage.getItem('abidj-excl'); $('#exclWords').value = w != null ? w : DEFAULT_EXCL; } catch (e) { $('#exclWords').value = DEFAULT_EXCL; }
+  $('#exclWords').onchange = () => { try { localStorage.setItem('abidj-excl', $('#exclWords').value); } catch (e) {} exclRe = null; if (auto) { queue = queue.filter(q => wishOf.has(q.id)); refill(); renderQueue(); } };
+  $('#popBtn').onclick = () => popFetchAll(false); $('#popTest').onclick = popTest;
+  const n = lib.filter(t => t.pop != null).length; $('#popInfo').textContent = `${n} von ${lib.length} Songs mit Bekanntheitswert`;
+}
 function setupAudioUi() {
   const c = audioCfg(); outMode.four = !!c.four; outMode.phonesCh = c.phonesCh ?? 2;
   $('#outDev').onchange = async () => { try { await setOutputDevice($('#outDev').value); } catch (e) { toast('Ausgabegerät nicht verfügbar'); } updOutInfo(); saveAudioCfg(); };
@@ -733,6 +811,6 @@ function renderMidiTable() {
   renderLib(); renderQueue(); renderWishes(); renderHist(); renderRep(); updAnal(); updStatus(); pushLibGuests();
   requestAnimationFrame(loop);
   await new Promise(r => setTimeout(r, 0));          // midi.js ist dann sicher geladen
-  try { if (typeof midiInit === 'function') midiInit(); setupAudioUi(); } catch (e) { console.warn('Controller/Audio-Setup', e); }
+  try { setupSelUi(); if (typeof midiInit === 'function') midiInit(); setupAudioUi(); } catch (e) { console.warn('Controller/Audio-Setup', e); }
   await testWorker(); anReady = true; for (const x of lib) if (x.status === 'analysiere') x.status = 'neu'; kickAnalysis();
 })();

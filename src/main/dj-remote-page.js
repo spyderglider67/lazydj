@@ -59,8 +59,8 @@ function renderStyle(){const box=$("#style");if(!box.children.length)for(const [
   box.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.s===(S.style||"auto")))}
 function deckCard(n){let c=$("#dk"+n);if(c)return c;c=el("div","card deck "+n);c.id="dk"+n;
   c.innerHTML='<div class="dt"></div><div class="da"></div><div class="bar"><i></i></div><div class="meta"><span class="bpm"></span><span class="rem"></span></div>'+
-   '<div class="row"><button class="pl"></button><button class="eo sm">Echo-Out</button><button class="lk sm warn">Bass weg</button></div><label class="l">FILTER '+n+' (links Tiefpass · rechts Hochpass)</label><input type="range" class="fl" min="0" max="1000">';
-  c.querySelector(".pl").onclick=()=>send("play",{d:n});c.querySelector(".eo").onclick=()=>send("echoOut",{d:n},"Echo-Out Deck "+n);
+   '<div class="row"><button class="pl"></button><button class="eo sm">Echo-Out</button><button class="lk sm warn">Bass weg</button><button class="bn sm" style="flex:none">⛔</button></div><label class="l">FILTER '+n+' (links Tiefpass · rechts Hochpass)</label><input type="range" class="fl" min="0" max="1000">';
+  c.querySelector(".pl").onclick=()=>send("play",{d:n});c.querySelector(".bn").onclick=()=>send("ban",{d:n},"Song "+n+": nie wieder automatisch");c.querySelector(".eo").onclick=()=>send("echoOut",{d:n},"Echo-Out Deck "+n);
   c.querySelector(".lk").onclick=()=>send("lowKill",{d:n,on:!(S.decks&&S.decks[n]&&S.decks[n].lowKill)});
   const f=c.querySelector(".fl");f.addEventListener("pointerdown",()=>drag="fl"+n);f.addEventListener("pointerup",()=>drag=null);f.addEventListener("touchend",()=>drag=null);f.oninput=()=>sendT("filter",{d:n,v:f.value/1000});
   f.addEventListener("dblclick",()=>{f.value=500;send("filter",{d:n,v:.5})});$("#decks").append(c);return c}
@@ -74,8 +74,8 @@ function render(){
   if(drag!=="xf")$("#xf").value=Math.round((S.xf??.5)*1000);if(drag!=="master")$("#master").value=Math.round((S.master??.8)*1000);
   const q=$("#q");q.textContent="";if(!(S.queue||[]).length)q.append(el("div","empty","Warteschlange leer – Songs unter 🔎 Suchen einplanen"));
   (S.queue||[]).forEach((t,i)=>{const r=el("div","li"),tx=el("div","tx"),a=el("div","",(i+1)+". "+t.title);if(t.sing)a.append(el("span","tag","🎤"));if(t.brk)a.append(el("span","tag","☕"));if(t.wish)a.append(el("span","tag","📱 "+t.wish));
-    tx.append(a,el("small","",[t.artist,t.bpm?t.bpm.toFixed(0)+" BPM":"",t.key].filter(Boolean).join(" · ")));const up=el("button","sm","↑");up.onclick=()=>send("qUp",{i});const x=el("button","sm","✕");x.onclick=()=>send("qDel",{i},"Gestrichen");
-    r.append(tx);if(i>0)r.append(up);r.append(x);q.append(r)});
+    tx.append(a,el("small","",[t.artist,t.bpm?t.bpm.toFixed(0)+" BPM":"",t.key].filter(Boolean).join(" · ")));const up=el("button","sm","↑");up.onclick=()=>send("qUp",{i});const x=el("button","sm","✕");x.onclick=()=>send("qDel",{i},"Gestrichen");const bn=el("button","sm","⛔");bn.onclick=()=>send("qBan",{i},"Nie wieder automatisch");
+    r.append(tx);if(i>0)r.append(up);r.append(x,bn);q.append(r)});
   const w=$("#w");w.textContent="";const open=(S.wishes||[]).filter(x=>x.state!=="gespielt"&&x.state!=="verworfen");$("#wb").textContent="";if(open.length)$("#wb").append(el("span","badge",open.length));
   if(!(S.wishes||[]).length)w.append(el("div","empty","Noch keine Wünsche"));
   for(const x of S.wishes||[]){const r=el("div","li"),tx=el("div","tx");tx.append(el("div","",x.title+" · 👍 "+x.votes),el("small","",[x.artist,x.names,x.state,x.note].filter(Boolean).join(" · ")));r.append(tx);

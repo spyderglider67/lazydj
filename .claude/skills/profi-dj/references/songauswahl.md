@@ -16,6 +16,10 @@
 | Wunsch | Stimmen erhöhen Priorität | −0,4 pro weiterer Stimme (max. −1,2) |
 | Zufall | gegen Monotonie | 0…0,8 |
 
+| **Bekanntheit** | Hauptzeit nur Hits (≥ 60 von 100), Warm-up Bekanntes (≥ 35), **größte Knaller (≥ 85) fürs Peak aufheben**; nie Exoten zur Hauptzeit | Peak: −1,5×(k−50)/50; Warm-up: +0,9×|k−55|/50, +1,6 für k ≥ 85 |
+| **Ausschlüsse** | nie automatisch: ⛔, Weihnachten/Kinder/Hörbuch/Karaoke …, < 1:30 oder > 9:00 | ausgeschlossen |
+| **Spieldauer** | Party-DJs spielen 2:30–3:30, raus nach Refrain an Phrasengrenze; rein bei Bass-/Gesangseinsatz | (Stufe 2) |
+
 (Die ersten fünf Zeilen sind in der App umgesetzt – siehe `app-integration.md`; Block, Mitsing, Ära sind Ausbauziele.)
 
 ## Wünsche

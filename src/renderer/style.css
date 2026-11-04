@@ -112,3 +112,6 @@ canvas.zoom{cursor:grab;touch-action:none}canvas.zoom.grabbing{cursor:grabbing}
 #midiLog{white-space:pre;font:11px/1.35 ui-monospace,Menlo,monospace;max-height:220px;overflow:auto;background:#0a0b0e;border:1px solid var(--bd);border-radius:6px;padding:6px}
 
 #djqr{position:fixed;inset:0;background:#fff;color:#111;z-index:50;text-align:center;padding-top:3vh}#djqr[hidden]{display:none}#djImg{height:52vh;margin:1.5vh auto;display:block}
+
+.mk{padding:1px 4px;font-size:11px;opacity:.35;background:none;border-color:transparent}.mk.on{opacity:1;border-color:#4a5163;background:#252932}
+.setup{grid-template-columns:1fr 1fr 1fr}

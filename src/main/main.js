@@ -4,6 +4,8 @@ const fs = require('fs');
 const { createGuestServer } = require('./guest-server');
 const { qrSvgDataUrl } = require('./qr');
 const { readTags } = require('./tags');
+const { createPopularity } = require('./popularity');
+const popularity = createPopularity();
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 const AUDIO = /\.(mp3|m4a|aac|wav|flac|ogg|aif|aiff)$/i;
@@ -53,6 +55,16 @@ ipcMain.handle('read-file', async (_e, p) => { const b = await fs.promises.readF
 ipcMain.handle('lib-load', async () => { try { return JSON.parse(await fs.promises.readFile(LIB_FILE(), 'utf8')); } catch { return []; } });
 ipcMain.handle('lib-save', async (_e, data) => { const tmp = LIB_FILE() + '.tmp'; await fs.promises.writeFile(tmp, JSON.stringify(data)); await fs.promises.rename(tmp, LIB_FILE()); return true; });
 ipcMain.handle('repertoire', async () => { try { return await fs.promises.readFile(path.join(__dirname, '..', 'data', 'repertoire.csv'), 'utf8'); } catch { return ''; } });
+ipcMain.handle('pop-lookup', async (_e, a, t) => { try { return await popularity.lookup(a, t); } catch (e) { return { found: false, error: String(e.message || e) }; } });
+ipcMain.handle('save-text', async (_e, name, text) => {
+  const r = await dialog.showSaveDialog(mainWin, { defaultPath: String(name || 'export.csv'), filters: [{ name: 'CSV', extensions: ['csv'] }] });
+  if (r.canceled || !r.filePath) return false; await fs.promises.writeFile(r.filePath, '\ufeff' + String(text), 'utf8'); return r.filePath;
+});
+ipcMain.handle('set-log', async (_e, name, text) => {       // automatische Sicherung des Set-Protokolls je Abend
+  const dir = path.join(app.getPath('userData'), 'set-protokolle'); await fs.promises.mkdir(dir, { recursive: true });
+  const f = path.join(dir, String(name).replace(/[^\w.-]/g, '_')); await fs.promises.writeFile(f, '\ufeff' + String(text), 'utf8'); return f;
+});
+ipcMain.handle('open-logs', async () => { const { shell } = require('electron'); const dir = path.join(app.getPath('userData'), 'set-protokolle'); await fs.promises.mkdir(dir, { recursive: true }); shell.openPath(dir); return dir; });
 ipcMain.handle('file-exists', async (_e, p) => fs.existsSync(p));
 
 ipcMain.handle('guest-start', async () => { const g = await guestServer().start(); let qr = null, djQr = null; try { qr = qrSvgDataUrl(g.url); djQr = qrSvgDataUrl(g.djUrl); } catch {} return { ...g, qr, djQr }; });

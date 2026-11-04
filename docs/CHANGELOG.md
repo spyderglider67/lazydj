@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9 (Zweig `dj-auswahl`) – Songauswahl wie ein Profi
+- Bekanntheit jedes Songs über die Deezer-Suche (kostenlos, nicht-kommerziell, nur Interpret+Titel), gedrosselt, einmalig abrufbar unter ⚙ Setup
+- Hauptzeit nur bekannte Hits (Schwelle 60, weicht nur bei zu kleinem Pool auf); Warm-up spielt Bekanntes, hebt die größten Knaller auf
+- Ausschlüsse: Genre/Titel-Stichwörter (Weihnachten, Kinder, Hörbuch, Karaoke …, editierbar), Länge < 1:30 oder > 9:00
+- ⭐ Party-Hit und ⛔ nie automatisch: in Bibliothek, Automix-Liste, Verlauf und auf der Fernbedienung
+- Set-Protokoll: Spieldauer, Übergang, Einstieg, Bekanntheit pro Song; automatische Sicherung je Abend + CSV-Export
+- Tests: Auswahl-Simulation (Hit-Anteil, keine Exoten, Knaller aufheben), Deezer-Abfrage simuliert
+
 ## 0.8 (Zweig `fernbedienung`) – DJ-Fernbedienung
 - Handy-Fernbedienung über geschützten DJ-Link (Schlüssel, Sperre bei Fehlversuchen), Echtzeit-Status per Server-Sent Events
 - Nächsten Song bestimmen (Suche, Liste, Wünsche), Übergang auslösen, Übergangsstil wählen (inkl. neuem **Cut**)

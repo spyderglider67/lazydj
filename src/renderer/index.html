@@ -81,6 +81,12 @@
         <label>Kanäle <select id="phCh"><option value="2">Master 1/2 · Kopfhörer 3/4</option><option value="0">Master 3/4 · Kopfhörer 1/2</option></select> <button id="cueTest" class="small">Testton Kopfhörer</button></label>
         <div class="hint" id="outInfo"></div>
       </section>
+      <section><h3>🎯 Songauswahl</h3>
+        <div class="row" style="margin:0"><button id="popBtn">🌐 Bekanntheit abrufen (Deezer)</button><button id="popTest" class="small">Test-Abfrage</button></div>
+        <div class="hint" id="popInfo"></div>
+        <div class="hint">Kostenlos, nicht-kommerziell; gesendet werden nur Interpret und Titel. Ergebnis wird gespeichert – auf der Party ist kein Internet nötig.</div>
+        <label style="flex-direction:column;align-items:stretch">Nie automatisch spielen (Genre/Titel enthält, Komma-getrennt):<input type="text" id="exclWords" style="width:100%"></label>
+      </section>
       <section><h3>🎛 DJ-Controller (MIDI)</h3>
         <div id="midiStat" class="hint">Suche Controller …</div>
         <label>Belegung <select id="midiPreset"><option value="ergo">Pioneer DDJ-ERGO (-V/-K)</option><option value="">Keine (nur eigene Zuordnungen)</option></select> <button id="midiReset" class="small">Eigene Zuordnungen löschen</button></label>
