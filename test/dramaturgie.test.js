@@ -1,5 +1,5 @@
 // Automix-Dramaturgie nach dem Profi-DJ-Skill: Blöcke, Atempausen, Mitsing-Momente, Kern-Ära (3,5 h Simulation)
-const { check, done, makeEnv } = require('./helpers');
+const { settle, check, done, makeEnv } = require('./helpers');
 const fs = require('fs'), path = require('path');
 const CSV = fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'repertoire.csv'), 'utf8');
 const SKILL_CSV = fs.readFileSync(path.join(__dirname, '..', '.claude', 'skills', 'profi-dj', 'assets', 'repertoire.csv'), 'utf8');
@@ -15,6 +15,7 @@ const T = env.load(['analyzer.js', 'engine.js', 'app.js', 'midi.js'], 'this.T={l
   // Bibliothek aus dem Repertoire – mit realistischen Abweichungen in Titeln/Tags
   T.addInfos(rows.map(([jahr, artist, title], i) => ({ path: '/m/' + i, size: 1, mtime: 1,
     title: i % 5 === 0 ? title + ' (Radio Edit)' : i % 7 === 0 ? title.toUpperCase() : title, artist: i % 3 === 0 ? artist.toUpperCase() : artist, year: i % 2 ? +jahr : undefined })));
+  await settle(T.lib);
   T.lib().forEach((t, i) => { const r = rows[i]; Object.assign(t, { status: 'ok', bpm: +r[4] || 100 + (i * 7) % 40, firstBeat: .1, down: 0, phr: 0, nBars: Math.floor(219 / (4 * 60 / (+r[4] || 100 + (i * 7) % 40))), introBars: 16, outroBar: 0, conf: 8, key: KEYS[i % KEYS.length], en: +r[5] || 6, dur: 220 }); t.outroBar = t.nBars - 16; });
   T.annotateAll();
   const matched = T.lib().filter(t => t.rep).length; check('Repertoire-Abgleich trotz Tag-Abweichungen', matched / T.lib().length >= .95, `(${matched}/${T.lib().length})`);

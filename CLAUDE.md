@@ -16,6 +16,8 @@
   - **Niemals `api` als Variable deklarieren** – Electron legt `window.api` (contextBridge) als
     nicht überschreibbares Global an; in app.js heißt der Zugriff `API`.
   - Eigenschaftsnamen am Deck prüfen: `d.cue` = CUE-Punkt (Zeit), Kopfhörer-Knoten heißt `pflG`.
+  - Song-Felder nicht doppelt belegen: `t.rep` = Repertoire-Treffer (Objekt); Struktur-Wiederholung heißt `rpt`. Neue Analyse-Felder
+    müssen in `SAVE_KEYS` (app.js) und dürfen nicht mit App-Feldern (`rep`, `pop`, `fav`, `ban`, `cues`) kollidieren.
 - Audio: `deck-worklet.js` (AudioWorklet) ist die Wiedergabe; Position ist eine Funktion der Zeit
   `p(t) = off + (t − t0)·rate` (gefaltet in Loops) – Engine (`Deck.pos()`) und Worklet müssen identisch rechnen.
 - Automationen (Übergänge) laufen über AudioParam-Zeitpläne, nicht über Timer.

@@ -1,6 +1,6 @@
 {
   "name": "abi-dj",
-  "version": "0.9.0-beta",
+  "version": "0.10.0-beta",
   "description": "Abi-DJ – DJ-Mixer & Player mit Auto-Mix",
   "main": "src/main/main.js",
   "scripts": {

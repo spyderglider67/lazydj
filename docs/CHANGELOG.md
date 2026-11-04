@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10 (Zweig `dj-auswahl`) – Mix-Punkte wie ein Profi (Stufe 2)
+- Struktur-Analyse pro Takt: Bass, Gesang (Silben-Modulation im Mittenband ohne Schlagzeug), Wiederholung → Bass-Einsatz, Gesangsbeginn, Refrains
+- Bestehende Songs werden im Hintergrund nachanalysiert (Analyse-Version 2), laufende Songs bleiben unangetastet
+- Ausstieg im Spielzeit-Fenster (Hauptzeit 2:30–3:30, Party 3:00–4:30, ruhig 4:00–7:00) an Phrasengrenze, bevorzugt nach einem Refrain; Hymnen, Balladen und Wünsche laufen (fast) ganz
+- Einstieg so, dass der Bass-Einsatz des neuen Songs auf den Bass-Swap fällt; lange Intros werden übersprungen
+- Kein Gesang über Gesang: Übergang wird gekürzt bzw. zum Cut
+- Übersicht zeigt Gesang (blau), Refrains (orange) und Bass-Einsatz (gelb); Set-Protokoll mit Ausstiegspunkt
+- Fix: Namenskonflikt Struktur-Feld/Repertoire-Treffer (hieß beides `rep`) – sonst hätte jeder Song als Hit gegolten
+
 ## 0.9 (Zweig `dj-auswahl`) – Songauswahl wie ein Profi
 - Bekanntheit jedes Songs über die Deezer-Suche (kostenlos, nicht-kommerziell, nur Interpret+Titel), gedrosselt, einmalig abrufbar unter ⚙ Setup
 - Hauptzeit nur bekannte Hits (Schwelle 60, weicht nur bei zu kleinem Pool auf); Warm-up spielt Bekanntes, hebt die größten Knaller auf

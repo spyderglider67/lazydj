@@ -70,8 +70,67 @@ function analyze(x, sr) {
   }
   let bk = 0, bc = -2, minor = false;
   for (let t = 0; t < 12; t++) { const r = Array.from({ length: 12 }, (_, i) => chroma[(t + i) % 12]); const cM = corr(r, MAJ), cm = corr(r, MIN); if (cM > bc) { bc = cM; bk = t; minor = false; } if (cm > bc) { bc = cm; bk = t; minor = true; } }
+  const st = structure(x, sr, firstBeat, beatLen, down, nBars, phr, barE);
   return { bpm: best, firstBeat, down, phr, nBars, introBars: introEnd, outroBar: outroStart, conf: Math.round(conf * 100) / 100,
-    key: minor ? CAM_MIN[bk] + 'A' : CAM_MAJ[bk] + 'B', en, dur };
+    key: minor ? CAM_MIN[bk] + 'A' : CAM_MAJ[bk] + 'B', en, dur, ...st };
+}
+
+/* Struktur pro Takt (Analyse-Version 2):
+   bass  – Energie unter ~150 Hz
+   voc   – Gesangs-Wahrscheinlichkeit: Silben-Modulation (3–8 Hz) im Mittenband, bereinigt um Schlagzeug (Höhenband)
+   rpt   – Wiederholung: Chroma-Ähnlichkeit mit einem ≥ 8 Takte entfernten Abschnitt (Refrains wiederholen sich)
+   Ergebnis als Ziffern-Strings 0–9 je Takt + Bass-Einsatz, Gesangsbeginn, Refrain-Phrasen. Heuristik, kein ML. */
+function structure(x, sr, firstBeat, beatLen, down, nBars, phr, barE) {
+  const n = x.length, H = Math.max(1, Math.round(sr / 43)), F = Math.floor(n / H);          // Hüllkurven mit ~43 Hz
+  const a = f => 1 - Math.exp(-2 * Math.PI * f / sr);
+  const aL = a(150), aM1 = a(400), aM2 = a(3000), aH = a(4000);
+  let lp = 0, m1 = 0, m2 = 0, h1 = 0;
+  const lowE = new Float32Array(F), midE = new Float32Array(F), hiE = new Float32Array(F);
+  for (let f = 0, i = 0; f < F; f++) { let sl = 0, sm = 0, sh = 0;
+    for (let j = 0; j < H; j++, i++) { const v = x[i]; lp += aL * (v - lp); m1 += aM1 * (v - m1); m2 += aM2 * (v - m2); h1 += aH * (v - h1);
+      const mid = m2 - m1, hi = v - h1; sl += lp * lp; sm += mid * mid; sh += hi * hi; }
+    lowE[f] = Math.sqrt(sl / H); midE[f] = Math.sqrt(sm / H); hiE[f] = Math.sqrt(sh / H); }
+  // Bandpass 3–8 Hz auf die Hüllkurven (Differenz zweier Glättungen) → Modulation
+  const fr = sr / H, bp = e => { const f1 = 1 - Math.exp(-2 * Math.PI * 8 / fr), f2 = 1 - Math.exp(-2 * Math.PI * 3 / fr); let s1 = e[0], s2 = e[0]; const o = new Float32Array(e.length);
+    for (let i = 0; i < e.length; i++) { s1 += f1 * (e[i] - s1); s2 += f2 * (e[i] - s2); o[i] = s1 - s2; } return o; };
+  const mB = bp(midE), hB = bp(hiE);
+  let num = 0, den = 1e-12; for (let i = 0; i < F; i++) { num += mB[i] * hB[i]; den += hB[i] * hB[i]; }
+  const beta = Math.max(0, num / den);                                                     // Anteil des Schlagzeugs im Mittenband
+  const barF = k => [Math.floor((firstBeat + (down + 4 * k) * beatLen) * fr), Math.floor((firstBeat + (down + 4 * k + 4) * beatLen) * fr)];
+  const bass = new Float32Array(nBars), vocR = new Float32Array(nBars), midLvl = new Float32Array(nBars);
+  for (let k = 0; k < nBars; k++) { const [f0, f1] = barF(k); let sl = 0, sv = 0, sm = 0, c = 0;
+    for (let f = Math.max(0, f0); f < Math.min(F, f1); f++) { sl += lowE[f]; const r = mB[f] - beta * hB[f]; sv += r * r; sm += midE[f]; c++; }
+    bass[k] = c ? sl / c : 0; midLvl[k] = c ? sm / c : 0; vocR[k] = c ? Math.sqrt(sv / c) / (midLvl[k] / 1 + 1e-9) : 0; }
+  // Chroma je Takt
+  const FS = 2048, re = new Float32Array(FS), im = new Float32Array(FS), chroma = [];
+  for (let k = 0; k < nBars; k++) {
+    const c = new Float64Array(12), s0 = Math.floor((firstBeat + (down + 4 * k) * beatLen) * sr), s1 = Math.floor((firstBeat + (down + 4 * k + 4) * beatLen) * sr);
+    for (let st = s0; st + FS <= Math.min(n, s1 + FS / 2); st += Math.max(FS, Math.floor((s1 - s0) / 3))) {
+      for (let i = 0; i < FS; i++) { re[i] = x[st + i] * (.5 - .5 * Math.cos(2 * Math.PI * i / FS)); im[i] = 0; } fft(re, im);
+      for (let b = Math.ceil(100 * FS / sr); b < Math.min(FS / 2, 2000 * FS / sr); b++) { const fq = b * sr / FS; c[((Math.round(12 * Math.log2(fq / 440) + 69)) % 12 + 12) % 12] += Math.hypot(re[b], im[b]); }
+    }
+    let nn = 0; for (let i = 0; i < 12; i++) nn += c[i] * c[i]; nn = Math.sqrt(nn) || 1; for (let i = 0; i < 12; i++) c[i] /= nn; chroma.push(c);
+  }
+  const cos = (p, q) => { let s = 0; for (let i = 0; i < 12; i++) s += p[i] * q[i]; return s; };
+  const W = 4, rep = new Float32Array(nBars);
+  for (let k = 0; k < nBars; k++) { let best = 0;
+    for (let j = 0; j + W <= nBars; j++) { if (Math.abs(j - k) < 8 || k + W > nBars) continue; let s = 0; for (let w = 0; w < W; w++) s += cos(chroma[k + w], chroma[j + w]) * (1 - Math.abs(barE[k + w] - barE[j + w]) / (barE[k + w] + barE[j + w] + 1e-9)); s /= W; if (s > best) best = s; }
+    rep[k] = best; }
+  // auf 0–1 normieren (Perzentile des Songs) und als Ziffern speichern
+  const q = (arr, lo, hi) => { const s = Array.from(arr).sort((u, v) => u - v), p = f => s[Math.min(s.length - 1, Math.floor(f * s.length))] || 0; const a0 = p(lo), a1 = p(hi) || 1e-9; return Array.from(arr, v => aclamp((v - a0) / (a1 - a0 + 1e-12), 0, 1)); };
+  const bassN = q(bass, .05, .9), vocN = q(vocR, .2, .85), repN = Array.from(rep, v => aclamp((v - .6) / .4, 0, 1));
+  const bassMed = median(Array.from(bass)) || 1e-9, lowMid = Array.from(midLvl);
+  const vocP = vocN.map((v, k) => (midLvl[k] < .25 * (median(lowMid) || 1e-9) ? 0 : v));      // fast stille Takte: kein Gesang
+  const digits = arr => arr.map(v => Math.round(v * 9)).join('');
+  let bassIn = 0; while (bassIn < nBars - 1 && !(bass[bassIn] >= .5 * bassMed && bass[bassIn + 1] >= .5 * bassMed)) bassIn++;
+  let vocIn = 0; while (vocIn < nBars - 1 && !(vocP[vocIn] >= .5 && vocP[vocIn + 1] >= .5)) vocIn++;
+  // Refrain = wiederholte Gesangs-Phrase, die dichter/lauter ist als die übrigen Gesangs-Phrasen
+  const ph = [];
+  for (let p0 = ((phr % 8) + 8) % 8; p0 + 8 <= nBars; p0 += 8) { let r = 0, v = 0, m = 0, e = 0; for (let k = p0; k < p0 + 8; k++) { r += rep[k]; v += vocP[k]; m += midLvl[k]; e += barE[k]; } ph.push({ p0, r: r / 8, v: v / 8, m: m / 8, e: e / 8 }); }
+  const cand = ph.filter(x => x.v >= .35 && x.r >= .8 && x.p0 >= bassIn), lv = cand.map(x => x.m / (median(cand.map(y => y.m)) || 1e-9) + x.e / (median(cand.map(y => y.e)) || 1e-9));
+  const lo = Math.min(...lv), hi = Math.max(...lv), cut = (lo + hi) / 2;
+  const chorus = cand.length >= 2 && hi / lo >= 1.04 ? cand.filter((x, i) => lv[i] >= cut).map(x => x.p0) : [];
+  return { av: 2, bass: digits(bassN), voc: digits(vocP), rpt: digits(repN), bassIn, vocIn: vocIn >= nBars - 1 ? null : vocIn, chorus };
 }
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
   self.onmessage = e => { const { id, data, sr } = e.data; try { self.postMessage({ id, ok: true, res: analyze(data, sr) }); } catch (err) { self.postMessage({ id, ok: false, err: String(err) }); } };

@@ -43,6 +43,14 @@
 - **Schlager-Party:** oft Discofox-Tempo (~120–130 BPM); Mitsing-Refrains sind der Kern – Refrain nie im Übergang „zerschneiden“.
 - **Rock-Hymnen:** nicht beatmatchen, sondern mit Cut/Echo einleiten; ideal als Peak-Moment.
 
+## Mix-Punkte (wo raus, wo rein)
+- **Raus:** nicht erst im Outro. Zur Hauptzeit nach 2:30–3:30 an einer Phrasengrenze, idealerweise direkt nach einem Refrain
+  oder vor einer instrumentalen Bridge/Breakdown. Nie mitten in einen Refrain hinein ausblenden.
+- **Rein:** so starten, dass der Bass/Groove des neuen Songs genau beim Bass-Swap einsetzt; lange Intros (> 16 Takte) abkürzen.
+- **Gesang:** Überlappung nur, wo höchstens einer singt. Singen beide in mehr als einem Viertel des Übergangs: auf 8 Takte kürzen,
+  in mehr als der Hälfte: Cut auf die Eins.
+- Hymnen, Balladen, Mitsing-Höhepunkte und Gäste-Wünsche (fast) ganz ausspielen.
+
 ## Effekte
 - Echo am Phrasenende zum Rausgehen; Filter für Spannung (Hochpass auf A vor dem Drop von B).
 - Effekte sparsam: Publikum 50+ will Songs erkennen, nicht Remixe.

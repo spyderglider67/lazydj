@@ -16,10 +16,11 @@
 - [ ] Bekanntheit für die 10.000 Songs abrufen (⚙ Setup, ca. 20–30 Min.) und 2 h Automix wiederholen; Set-Protokoll an Claude schicken
 
 ## 1c. Stufe 2: Mix-Punkte wie ein Profi (nächster großer Schritt)
-- [ ] Struktur-Analyse pro Takt: Bass vorhanden, Gesang vorhanden, Refrain/Wiederholung (Chroma-Ähnlichkeit) → Neu-Analyse aller Songs
-- [ ] Raus nach **2:30–3:30 zur Hauptzeit** (Warm-up länger) an Phrasengrenze, bevorzugt nach einem Refrain
-- [ ] Rein dort, wo es passt: Bass-Einsatz oder Gesangsbeginn (lange Intros überspringen)
-- [ ] Kein Gesang über Gesang: Übergangslänge bzw. Stil je nach Gesang im Überlappungsbereich
+- [x] Struktur-Analyse pro Takt: Bass, Gesang, Refrain (v0.10) – **Treffsicherheit mit echter Musik prüfen** (Heuristik)
+- [x] Raus nach 2:30–3:30 zur Hauptzeit an Phrasengrenze, bevorzugt nach Refrain (v0.10)
+- [x] Rein am Bass-Einsatz, lange Intros übersprungen (v0.10)
+- [x] Kein Gesang über Gesang: kürzen bzw. Cut (v0.10)
+- [ ] Nach Windows-Test: Spielzeit-Fenster und Gewichte anhand des Set-Protokolls feinjustieren
 - [ ] Danach Bewertung von Übergängen 👍/👎 auf der Fernbedienung
 
 ## 2. Fehlende Funktionen für den Einsatz

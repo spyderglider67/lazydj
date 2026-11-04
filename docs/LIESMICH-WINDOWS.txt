@@ -1,5 +1,5 @@
-ABI-DJ – INSTALLATION UNTER WINDOWS (Version 0.9 Beta)
-=======================================================
+ABI-DJ – INSTALLATION UNTER WINDOWS (Version 0.10 Beta)
+========================================================
 
 Was du brauchst
 ---------------
@@ -49,6 +49,10 @@ SCHRITT 4 – Einrichten in der App
    Automix zur Hauptzeit nur noch bekannte Hits. Mit ⭐ / ⛔ in der Bibliothek, Automix-Liste
    oder im Verlauf markierst du Party-Hits bzw. Songs, die nie automatisch laufen sollen.
    "Nie automatisch spielen" enthält Stichwörter (Weihnachten, Kinder, Karaoke ...) – anpassbar.
+3a. NEU: Struktur-Analyse. Beim ersten Start der neuen Version werden alle Songs im Hintergrund
+   nachanalysiert (Bass, Gesang, Refrain) – oben steht "Struktur-Analyse: ... offen". Am besten über
+   Nacht laufen lassen. Danach spielt der Automix zur Hauptzeit 2:30–3:30 pro Song, steigt nach
+   dem Refrain aus und beim neuen Song dort ein, wo der Bass einsetzt.
 3b. Publikum: links unten "Jahrgang ca." eintragen (Abi 86: 1967).
    Der Automix bevorzugt dann die Hits dieser Generation.
 4. "🎯 Repertoire" zeigt, welche Party-Klassiker in deiner Sammlung noch fehlen.

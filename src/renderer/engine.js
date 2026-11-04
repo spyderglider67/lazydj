@@ -97,7 +97,7 @@ class Deck {
     try {
       const buf = await ctx.decodeAudioData(await window.api.readFile(item.path));
       if (this.item !== item) return false;
-      this.buf = buf; this.off = item.firstBeat || 0; this.computeWave(); if (this.node) { this.sendBuf(); this.post(true); } return true;
+      this.buf = buf; this.off = item.firstBeat || 0; this.startOff = this.off; this.computeWave(); if (this.node) { this.sendBuf(); this.post(true); } return true;
     } catch (e) { if (this.item === item) { this.item = null; } item.status = 'fehlt'; throw e; }
     finally { if (this.item === item || !this.item) this.loading = false; }
   }
@@ -224,42 +224,79 @@ function styledType(style, cur, B, tt) {             // vom DJ gewählter Überg
   if (style === 'filter') return { type: 'filter', label: 'Filter-Blend 8 Takte (DJ-Wahl)' };
   const L = style === 'blend32' ? 32 : 16; return { type: 'blend', L, label: `Beatmatch-Blend ${L} Takte (DJ-Wahl)` };
 }
-function planTransition(cur, nx, force, style) {
-  const A0 = cur.item, B = nx.item, tt = styledType(style, cur, B, transitionType(A0, B, cur.bpm())), bl = 60 / cur.bpm(), styled = style && style !== 'auto';
+/* ----- Mix-Punkte (Struktur-Analyse v2): wo raus, wo rein ----- */
+const MIXPT = { clashShort: .25, clashCut: .5, afterChorus: 2, intoChorus: 1.5, vocOverlap: 2, center: 1 / 60, maxSkipIntro: 16 };
+const digitsAt = (str, k) => str && k >= 0 && k < str.length ? (+str[k]) / 9 : 0;
+const avgDigits = (str, a, b) => { if (!str) return 0; let s = 0, c = 0; for (let k = Math.max(0, a); k < Math.min(str.length, b); k++) { s += +str[k]; c++; } return c ? s / c / 9 : 0; };
+function pickOutBar(cur, A, L, curBar, opts) {           // Ausstieg: Phrasengrenze im Spielzeit-Fenster, bevorzugt nach einem Refrain
+  if (!opts || !opts.playWin || !A.voc) return null;
+  const [w0, w1] = opts.playWin, s0 = opts.startOff ?? A.firstBeat, mid = (w0 + w1) / 2, ch = new Set(A.chorus || []);
+  let best = null, bs = -1e9;
+  for (let k = ((A.phr % 8) + 8) % 8; k + L <= A.nBars; k += 8) {
+    if (k <= curBar + 1) continue;
+    const t = cur.timeAtBeat(A.down + 4 * k) - s0; if (t < w0 || t > w1) continue;
+    const sc = (ch.has(k - 8) ? MIXPT.afterChorus : 0) - (ch.has(k) ? MIXPT.intoChorus : 0) - MIXPT.vocOverlap * avgDigits(A.voc, k, k + L) - Math.abs(t - mid) * MIXPT.center;
+    if (sc > bs) { bs = sc; best = k; }
+  }
+  return best;
+}
+function pickInBar(B, L, type) {                          // Einstieg: so, dass der Bass-Einsatz auf den Bass-Swap fällt
+  if (!B.voc || B.bassIn == null) return { bar: 0, swapF: B.introBars > 0 ? clamp(B.introBars / L, .25, .75) : .5 };
+  const g = B.bassIn;
+  if (type === 'cut' || type === 'echo') return { bar: g <= 1 ? 0 : g, swapF: .5 };               // Drop: direkt rein, wo der Groove beginnt
+  const sw = Math.round(L * .5); let bar = Math.max(0, g - sw);
+  if (g - bar > MIXPT.maxSkipIntro) bar = g - MIXPT.maxSkipIntro;
+  return { bar, swapF: clamp((g - bar) / L || .5, .25, .75) };
+}
+function planTransition(cur, nx, force, style, opts) {
+  const A0 = cur.item, B = nx.item, styled = style && style !== 'auto', bl = 60 / cur.bpm();
+  let tt = styledType(style, cur, B, transitionType(A0, B, cur.bpm()));
   const barsFit = Math.floor(((cur.dur() - A0.firstBeat) / cur.beatLen() - A0.down) / 4);   // Schutz: nie über das Songende planen
   const A = { ...A0, nBars: Math.max(1, Math.min(A0.nBars || barsFit, barsFit)), outroBar: Math.min(A0.outroBar ?? barsFit, barsFit) };
   const curBar = cur.barAt(cur.pos());
-  let L = tt.type === 'blend' ? tt.L : tt.type === 'filter' ? 8 : 1, startBar;
-  const short = tt.type === 'echo' || tt.type === 'cut';
-  if (force) { startBar = curBar + 1; if (!short && !styled) L = Math.min(L, 16); }
+  let L = tt.type === 'blend' ? tt.L : tt.type === 'filter' ? 8 : 1, startBar, why = '';
+  const short = () => tt.type === 'echo' || tt.type === 'cut';
+  if (force) { startBar = curBar + 1; if (!short() && !styled) L = Math.min(L, 16); }
   else {
-    const hasOutro = A.outroBar < A.nBars;
-    if (short) startBar = hasOutro ? A.outroBar - 1 : A.nBars - 2;
-    else { startBar = hasOutro ? A.outroBar : A.nBars - L; if (A.nBars - startBar < L) startBar = A.nBars - L; }
-    startBar = Math.max(startBar, curBar + 1);
+    const out = pickOutBar(cur, A, short() ? 2 : L, curBar, opts);
+    if (out != null) { startBar = out; why = (A.chorus || []).includes(out - 8) ? 'nach dem Refrain' : 'an Phrasengrenze'; }
+    else {
+      const hasOutro = A.outroBar < A.nBars;
+      if (short()) startBar = hasOutro ? A.outroBar - 1 : A.nBars - 2;
+      else { startBar = hasOutro ? A.outroBar : A.nBars - L; if (A.nBars - startBar < L) startBar = A.nBars - L; }
+      startBar = Math.max(startBar, curBar + 1);
+    }
   }
-  if (!short) L = Math.max(4, Math.min(L, A.nBars - startBar));
+  if (!short()) L = Math.max(4, Math.min(L, A.nBars - startBar));
+  let inn = pickInBar(B, L, tt.type);
+  // Kein Gesang über Gesang: Überlappung prüfen und ggf. kürzen bzw. schneiden
+  if (!short() && A.voc && B.voc) {
+    const clash = (len, ib) => { let c = 0; for (let k = 0; k < len; k++) if (digitsAt(A.voc, startBar + k) >= .5 && digitsAt(B.voc, ib + k) >= .5) c++; return c / len; };   // Anteil Takte mit Gesang auf beiden Decks
+    if (clash(L, inn.bar) > MIXPT.clashShort && L > 8) { L = 8; inn = pickInBar(B, L, tt.type); why += (why ? ', ' : '') + 'kurz wegen Gesang'; }
+    if (!styled && clash(L, inn.bar) > MIXPT.clashCut) { tt = { type: 'cut', label: 'Cut auf die Eins (Gesang trifft Gesang)' }; L = 1; inn = pickInBar(B, L, 'cut'); }
+  }
   const startBeat = A.down + startBar * 4, t0 = ctx.currentTime + (cur.timeAtBeat(startBeat) - cur.pos()) / cur.rate;
   const r = tt.type === 'echo' ? 1 : (tempoRatio(cur.bpm(), B.bpm) || 1);   // Cut: angleichen, wenn möglich
-  const swapF = B.introBars > 0 ? clamp(B.introBars / L, .25, .75) : .5;   // Bass-Swap, wenn beim neuen Song der Beat einsetzt
-  return { ...tt, L, r, t0, D: L * 4 * bl, bl, startBar, swapF, inOff: Math.max(0, B.firstBeat + B.down * (60 / B.bpm)), from: cur.n, to: nx.n };
+  const inOff = Math.max(0, B.firstBeat + (B.down + 4 * inn.bar) * (60 / B.bpm));
+  const label = tt.label + (tt.type === 'blend' && L !== tt.L ? ` → ${L} Takte` : '') + (why ? ` · ${why}` : '') + (inn.bar > 0 ? ` · Einstieg Takt ${inn.bar + 1}` : '');
+  return { ...tt, label, L, r, t0, D: L * 4 * bl, bl, startBar, swapF: inn.swapF, inBar: inn.bar, inOff, from: cur.n, to: nx.n };
 }
 function commitMix(p) {
   const cur = D[p.from], nx = D[p.to], t0 = p.t0, Dd = p.D, bl = p.bl, now = ctx.currentTime;
   nx.resetAuto(); nx.rate = nx.baseRate = p.r; nx.rateTarget = null;
   const loDb = knobDb(cur.k.lo), nLo = knobDb(nx.k.lo), nHi = knobDb(nx.k.hi);
   if (p.type === 'cut') {                           // harter Schnitt genau auf die Eins
-    nx.auto.gain.setValueAtTime(1, now); nx.off = p.inOff; nx.play(t0);
+    nx.auto.gain.setValueAtTime(1, now); nx.off = p.inOff; nx.startOff = p.inOff; nx.play(t0);
     cur.auto.gain.setValueAtTime(1, now); cur.auto.gain.setValueAtTime(0, t0);
     mix = { ...p, tEnd: t0 + bl }; return;
   }
   if (p.type === 'echo') {
-    const tIn = t0 + bl * 2; nx.auto.gain.setValueAtTime(1, now); nx.off = p.inOff; nx.play(tIn);
+    const tIn = t0 + bl * 2; nx.auto.gain.setValueAtTime(1, now); nx.off = p.inOff; nx.startOff = p.inOff; nx.play(tIn);
     cur.dl.delayTime.setValueAtTime(bl * .75, now); cur.send.gain.setValueAtTime(0, now); cur.send.gain.setValueAtTime(1, t0); cur.send.gain.setValueAtTime(0, t0 + bl);
     cur.auto.gain.setValueAtTime(1, t0 + bl * .9); cur.auto.gain.linearRampToValueAtTime(0, t0 + bl * 1.05);
     mix = { ...p, tEnd: tIn + bl * 8 };
   } else {
-    nx.auto.gain.setValueAtTime(0, now); nx.off = p.inOff; nx.play(t0);
+    nx.auto.gain.setValueAtTime(0, now); nx.off = p.inOff; nx.startOff = p.inOff; nx.play(t0);
     const sf = p.swapF || .5, mid = t0 + Dd * sf, fadeA = t0 + Dd * (sf + (1 - sf) * .25);
     nx.auto.gain.setValueAtTime(0, t0); nx.auto.gain.linearRampToValueAtTime(1, mid);
     nx.lo.gain.setValueAtTime(-26, now); nx.lo.gain.setValueAtTime(-26, mid); nx.lo.gain.linearRampToValueAtTime(nLo, mid + bl);

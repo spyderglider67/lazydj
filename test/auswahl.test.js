@@ -1,5 +1,5 @@
 // Songauswahl wie ein Profi: Bekanntheit (Deezer), Hit-Pool zur Hauptzeit, Ausschlüsse, ⭐/⛔, Set-Protokoll
-const { check, done, makeEnv, M } = require('./helpers');
+const { settle, check, done, makeEnv, M } = require('./helpers');
 const path = require('path'), { createPopularity, pickBest } = require(path.join(M, 'popularity.js'));
 (async () => {
   console.log('Songauswahl & Bekanntheit');
@@ -28,7 +28,7 @@ const path = require('path'), { createPopularity, pickBest } = require(path.join
   }
   let dj = null; const env = makeEnv({ quiet: true, worklet: false, api: { readFile: async () => ({ dur: 230 }), setLog: async (n, t) => { env.sb.__log = { n, t }; return n; } } }), ctx = env.ctx;
   const T = env.load(['analyzer.js', 'engine.js', 'app.js', 'midi.js'], 'this.T={lib:()=>lib,history:()=>history,setAuto,autoTick,addInfos,byId,known,excluded,logCsv,queue:()=>queue,queueBan,mix:()=>mix};').T;
-  await new Promise(r => setTimeout(r, 50)); T.addInfos(songs);
+  await new Promise(r => setTimeout(r, 50)); T.addInfos(songs); await settle(T.lib);
   T.lib().forEach((t, i) => { const s = songs[i]; Object.assign(t, { status: 'ok', bpm: 118 + (i % 12), firstBeat: .1, down: 0, phr: 0, nBars: 110, introBars: 16, outroBar: 94, conf: 8, key: ['8A', '9A', '8B'][i % 3], en: 5 + (i % 5), dur: s.kind === 'long' ? 720 : 230,
     pop: s.kind === 'hit' ? 65 + (i % 31) : s.kind === 'mid' ? 35 + (i % 26) : s.kind === 'obscure' ? (i % 30) : 50, fav: i === 7, ban: s.kind === 'banned', year: 1980 + (i % 10) }); });
   check('Ausschluss: Weihnachten, Überlänge, Gesperrt', T.excluded(T.byId(282)) && T.excluded(T.byId(290)) && T.excluded(T.byId(296)) === 'gesperrt' && !T.excluded(T.byId(3)));
@@ -43,7 +43,8 @@ const path = require('path'), { createPopularity, pickBest } = require(path.join
   const warm = h.filter(x => (x.t - t0) / 6e4 < 60), top = x => (x.it.pop || 0) >= 85;
   check('Warm-up hebt die größten Knaller auf', warm.filter(top).length <= warm.length * .25 && peak.filter(top).length >= 3, `(Warm-up ${warm.filter(top).length}/${warm.length}, Hauptzeit ${peak.filter(top).length})`);
   check('⭐ Favorit wird gespielt', h.some(x => x.it.id === 8));
-  check('Spieldauer pro Song protokolliert', h.slice(0, -1).every(x => x.played > 30), `(z. B. ${h[1] && h[1].played} s)`);
+  const shortP = h.slice(0, -1).filter(x => !(x.played > 30)); if (shortP.length) console.log('    kurz:', JSON.stringify(shortP.map(x => ({ p: x.played, mix: x.mix, i: h.indexOf(x) }))), JSON.stringify(h.slice(0,6).map(x=>[x.played,x.mix])));
+  check('Spieldauer pro Song protokolliert', shortP.length === 0, `(z. B. ${h[1] && h[1].played} s)`);
   const csv = T.logCsv(), lines = csv.split('\r\n');
   check('Set-Protokoll als CSV (Kopf + 1 Zeile pro Song)', lines.length === h.length + 1 && lines[0].startsWith('Nr;Startzeit;Gespielt') && /Beatmatch|Echo|Filter|Cut|manuell/.test(csv));
   check('Protokoll ohne Gäste-Namen', !/Anja|Jörg/.test(csv));

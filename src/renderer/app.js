@@ -135,7 +135,7 @@ function renderDeck(n) {
 }
 
 /* ---------- Bibliothek: Laden, Speichern, Import ---------- */
-const SAVE_KEYS = ['id', 'path', 'size', 'mtime', 'title', 'artist', 'year', 'genre', 'status', 'bpm', 'firstBeat', 'down', 'phr', 'nBars', 'introBars', 'outroBar', 'conf', 'key', 'en', 'dur', 'plays', 'last', 'cues', 'pop', 'popAt', 'fav', 'ban'];
+const SAVE_KEYS = ['id', 'path', 'size', 'mtime', 'title', 'artist', 'year', 'genre', 'status', 'bpm', 'firstBeat', 'down', 'phr', 'nBars', 'introBars', 'outroBar', 'conf', 'key', 'en', 'dur', 'plays', 'last', 'cues', 'pop', 'popAt', 'fav', 'ban', 'av', 'bass', 'voc', 'rpt', 'bassIn', 'vocIn', 'chorus'];
 let saveT = 0;
 function scheduleSave() {
   clearTimeout(saveT);
@@ -203,29 +203,36 @@ function monoDown(buf, f) {
   for (let i = 0, k = 0; i < n; i++) { let s = 0; for (let j = 0; j < f; j++, k++) s += c0[k] + c1[k]; x[i] = s / (2 * f); }
   return x;
 }
-async function analyzeItem(it, slot) {
+const ANALYSIS_VERSION = 2;                 // 2 = mit Struktur (Bass, Gesang, Refrain) für Mix-Punkte
+async function analyzeItem(it, slot, upgrade) {
   try {
     const buf = await ctx.decodeAudioData(await API.readFile(it.path));
     const f = Math.max(1, Math.round(buf.sampleRate / 11025));
-    Object.assign(it, await runAnalysis(monoDown(buf, f), buf.sampleRate / f, slot), { status: 'ok' });
-  } catch (e) { it.status = 'fehler'; it.err = String(e && e.message || e); console.warn('Analyse fehlgeschlagen', it.path, e); }
+    const res = await runAnalysis(monoDown(buf, f), buf.sampleRate / f, slot);
+    if (upgrade && (D.A.item === it || D.B.item === it)) return;           // läuft gerade: Beatgrid nicht während des Spielens ändern
+    Object.assign(it, res, { status: 'ok' });
+  } catch (e) { if (upgrade) { it.av = ANALYSIS_VERSION; it.err = String(e && e.message || e); return; } it.status = 'fehler'; it.err = String(e && e.message || e); console.warn('Analyse fehlgeschlagen', it.path, e); }
+  finally { it._busy = false; }
 }
 function kickAnalysis() {
   initAudio(); if (!anReady) return;
   while (anBusy < AN_PAR) {
     if (mix) { setTimeout(kickAnalysis, 3000); break; }                         // während eines Übergangs keine Last
-    const it = lib.find(x => x.status === 'neu'); if (!it) break;
-    if (!anT0) { anT0 = Date.now(); anDone0 = lib.filter(x => x.status === 'ok').length; }
-    it.status = 'analysiere'; const slot = (anBusy++) % AN_PAR;
-    analyzeItem(it, slot).finally(() => { anBusy--; updAnal(); scheduleSave(); renderLibSoon(); kickAnalysis(); });
+    let it = lib.find(x => x.status === 'neu'), upgrade = false;
+    if (!it) { it = lib.find(x => x.status === 'ok' && (x.av || 1) < ANALYSIS_VERSION && !x._busy && D.A.item !== x && D.B.item !== x && queue[0] !== x); upgrade = true; }   // Nachanalyse (Struktur)
+    if (!it) break;
+    if (!anT0) { anT0 = Date.now(); anDone0 = lib.filter(x => x.status === 'ok' && (x.av || 1) >= ANALYSIS_VERSION).length; }
+    if (upgrade) it._busy = true; else it.status = 'analysiere'; const slot = (anBusy++) % AN_PAR;
+    analyzeItem(it, slot, upgrade).finally(() => { anBusy--; updAnal(); scheduleSave(); renderLibSoon(); kickAnalysis(); });
   }
   updAnal();
 }
 function updAnal() {
-  const tot = lib.length, ok = lib.filter(x => x.status === 'ok').length, todo = lib.filter(x => x.status === 'neu' || x.status === 'analysiere').length;
+  const tot = lib.length, ok = lib.filter(x => x.status === 'ok').length, upg = lib.filter(x => x.status === 'ok' && (x.av || 1) < ANALYSIS_VERSION).length;
+  const todo = lib.filter(x => x.status === 'neu' || x.status === 'analysiere').length + upg;
   $('#analBar').style.width = tot ? (100 * (tot - todo) / tot) + '%' : '0';
-  let txt = tot ? `${ok} / ${tot} analysiert` : 'Bibliothek leer';
-  if (todo && anT0) { const done = ok - anDone0, el = (Date.now() - anT0) / 1000; if (done > 2) txt += ` · noch ca. ${Math.ceil(todo * el / done / 60)} Min`; }
+  let txt = tot ? `${ok} / ${tot} analysiert` + (upg ? ` · Struktur-Analyse: ${upg} offen` : '') : 'Bibliothek leer';
+  if (todo && anT0) { const done = lib.filter(x => x.status === 'ok' && (x.av || 1) >= ANALYSIS_VERSION).length - anDone0, el = (Date.now() - anT0) / 1000; if (done > 2) txt += ` · noch ca. ${Math.ceil(todo * el / done / 60)} Min`; }
   if (!todo) anT0 = 0;
   $('#analTxt').textContent = txt;
 }
@@ -358,6 +365,14 @@ function djState() {
   const arts = seq.slice(-DJ.artistWindow).map(x => x.it.artist).filter(Boolean);
   return { prev: last, tgt: breather ? DJ.breatherEn : base, base, breather, block: { g, len }, sing: since(lastSing), arts, kern: kernRange() };
 }
+/* Spielzeit-Fenster: wie lange ein Song läuft, bevor der Übergang beginnt (Sekunden ab Einstieg) */
+const PLAYWIN = { peak: [150, 210], party: [180, 270], calm: [240, 420] };
+function playWindow(t, base) {
+  if (!t || !t.voc) return null;                                             // ohne Struktur-Analyse: wie bisher bis zum Outro
+  const r = t.rep && t.rep.rolle;
+  if (r === 'hymne' || r === 'pause' || r === 'abschluss' || (t.en || 5) <= 4 || (wishOf.has(t.id))) return null;   // Hymnen, Balladen, Wünsche: (fast) ganz
+  return base >= 7 ? PLAYWIN.peak : base >= 5 ? PLAYWIN.party : PLAYWIN.calm;
+}
 function djScore(t, st) {
   const prev = st.prev, y = songYear(t), g = songGroup(t), r = t.rep || {};
   let s = Math.abs((t.en || 5) - st.tgt) * DJ.wEnergy + transitionCost(prev, t) + Math.random() * DJ.rand;
@@ -435,8 +450,8 @@ async function popTest() {
 /* ---------- 📄 Set-Protokoll ---------- */
 const csvCell = v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 function logCsv() {
-  const head = ['Nr', 'Startzeit', 'Gespielt (mm:ss)', 'Titel', 'Interpret', 'Jahr', 'Genre', 'BPM', 'Key', 'Energie', 'Bekanntheit', 'Rolle (Repertoire)', 'Mitsingen', 'Übergang rein', 'Einstieg im Song (s)', 'Wunsch', 'Automix', 'Phase-Ziel-Energie', '⭐', '⛔'];
-  const rows = history.map((h, i) => { const t = byId(h.id) || {}; return [i + 1, new Date(h.t).toLocaleTimeString('de-DE'), h.played ? fmt(h.played) : '', t.title, t.artist, t.year || (t.rep && t.rep.jahr) || '', t.genre || '', t.bpm ? t.bpm.toFixed(1) : '', t.key || '', t.en || '', known(t) ?? '', t.rep ? t.rep.rolle : '', t.rep && t.rep.mitsingen ? 'j' : '', h.mix || '', h.inOff != null ? h.inOff.toFixed(1) : '', h.wish ? 'j' : '', h.auto ? 'j' : '', h.tgt != null ? h.tgt.toFixed(1) : '', t.fav ? 'j' : '', t.ban ? 'j' : '']; });
+  const head = ['Nr', 'Startzeit', 'Gespielt (mm:ss)', 'Titel', 'Interpret', 'Jahr', 'Genre', 'BPM', 'Key', 'Energie', 'Bekanntheit', 'Rolle (Repertoire)', 'Mitsingen', 'Übergang rein', 'Einstieg im Song (s)', 'Ausstieg im Song (s)', 'Wunsch', 'Automix', 'Phase-Ziel-Energie', '⭐', '⛔'];
+  const rows = history.map((h, i) => { const t = byId(h.id) || {}; return [i + 1, new Date(h.t).toLocaleTimeString('de-DE'), h.played ? fmt(h.played) : '', t.title, t.artist, t.year || (t.rep && t.rep.jahr) || '', t.genre || '', t.bpm ? t.bpm.toFixed(1) : '', t.key || '', t.en || '', known(t) ?? '', t.rep ? t.rep.rolle : '', t.rep && t.rep.mitsingen ? 'j' : '', h.mix || '', h.inOff != null ? h.inOff.toFixed(1) : '', h.outAt != null ? h.outAt.toFixed(1) : '', h.wish ? 'j' : '', h.auto ? 'j' : '', h.tgt != null ? h.tgt.toFixed(1) : '', t.fav ? 'j' : '', t.ban ? 'j' : '']; });
   return [head, ...rows].map(r => r.map(csvCell).join(';')).join('\r\n');
 }
 const logName = () => 'Set-' + new Date(history[0] ? history[0].t : Date.now()).toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.csv';
@@ -477,6 +492,7 @@ function onTrackStarted(it) {
   if (!it) return; if (history.length && history[history.length - 1].id === it.id) return;
   const w = wishOf.get(it.id);
   const now = djNow(), prevH = history[history.length - 1]; if (prevH && !prevH.played) prevH.played = Math.round((now - prevH.t) / 1000);
+  if (prevH && mix && D[mix.from] && D[mix.from].item && D[mix.from].item.id === prevH.id && D[mix.from].item.bpm) prevH.outAt = D[mix.from].timeAtBeat(D[mix.from].item.down + mix.startBar * 4);
   history.push({ id: it.id, t: now, wish: !!w, mix: mix ? mix.label : 'manuell gestartet', inOff: mix ? mix.inOff : null, auto, tgt: targetEn() }); it.plays = (it.plays || 0) + 1; it.last = Date.now();
   if (w) { w.state = 'gespielt'; w.note = 'gespielt um ' + hhmm(djNow()); wishOf.delete(it.id); }
   for (const x of wishes) if (x.state === 'zurück') { x.age++; if (auto && $('#autoWish').checked) planWish(x); }
@@ -503,7 +519,7 @@ function autoTick() {
     nextPlan = null; return;
   }
   if (!idle.buf) return;
-  nextPlan = planTransition(cur, idle, false, nextStyle);
+  nextPlan = planTransition(cur, idle, false, nextStyle, { playWin: playWindow(cur.item, targetEn()), startOff: cur.startOff });
   if (nextPlan.t0 - now < 1.5) { queue.shift(); nextStyle = 'auto'; commitMix(nextPlan); releaseTempo(idle.n); const it = idle.item; nextPlan = null; onTrackStarted(it); }
 }
 setInterval(autoTick, 200);
@@ -705,7 +721,11 @@ function drawOver(n) {
   if (reg) { g.fillStyle = 'rgba(255,201,74,.18)'; g.fillRect(reg[0] / d.dur() * W, 0, Math.max(2, (reg[1] - reg[0]) / d.dur() * W), H); }
   for (let x = 0; x < W; x++) { const o = Math.floor(x / W * O) * 3, l = d.over[o], m = d.over[o + 1], h = d.over[o + 2], hh = Math.min(1, (l + m + h) * 1.1) * H * .48;
     g.fillStyle = waveColor(l, m, h, x / W < p ? .35 : .95); g.fillRect(x, H / 2 - hh, 1, hh * 2); }
-  const it = d.item; if (it.bpm) { const bx = bar => d.timeAtBeat(it.down + bar * 4) / d.dur() * W;
+  const it = d.item; if (it.bpm && it.voc) { const bx = bar => d.timeAtBeat(it.down + bar * 4) / d.dur() * W, bw = Math.max(1, bx(1) - bx(0));
+    for (let k = 0; k < it.voc.length; k++) { const v = +it.voc[k] / 9; if (v > .5) { g.fillStyle = `rgba(120,170,255,${(v - .4).toFixed(2)})`; g.fillRect(bx(k), 0, bw, 3 * dpr); } }
+    g.fillStyle = 'rgba(255,138,31,.8)'; for (const c of it.chorus || []) g.fillRect(bx(c), H - 3 * dpr, bx(c + 8) - bx(c), 3 * dpr);
+    if (it.bassIn) { g.fillStyle = '#ffd60a'; g.fillRect(bx(it.bassIn) - dpr / 2, 0, dpr, H); } }
+  if (it.bpm) { const bx = bar => d.timeAtBeat(it.down + bar * 4) / d.dur() * W;
     if (it.introBars) { g.fillStyle = '#3ddc84'; g.fillRect(bx(it.introBars), 0, dpr, H); } if (it.outroBar < it.nBars) { g.fillStyle = '#ff5a5a'; g.fillRect(bx(it.outroBar), 0, dpr, H); } }
   if (d.loop) { g.fillStyle = 'rgba(61,220,132,.5)'; g.fillRect(d.loop[0] / d.dur() * W, 0, Math.max(2 * dpr, (d.loop[1] - d.loop[0]) / d.dur() * W), H); }
   d.cues().forEach((t, i) => { if (t == null) return; g.fillStyle = CUECOL[i]; g.fillRect(t / d.dur() * W - dpr, 0, 2 * dpr, H * .45); });

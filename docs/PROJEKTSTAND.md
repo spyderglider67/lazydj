@@ -1,6 +1,6 @@
 # Projektstand Abi-DJ – Übergabe für neue Sitzungen
 
-**Stand:** 04.11.2026 · **Eigentümer:** Robert Martens · **Aktueller Zweig:** `dj-auswahl` (0.9.0-beta, basiert auf `fernbedienung`)
+**Stand:** 04.11.2026 · **Eigentümer:** Robert Martens · **Aktueller Zweig:** `dj-auswahl` (0.10.0-beta, basiert auf `fernbedienung`)
 **Ziel:** KI-gestützte DJ-App für das 40-jährige Abi-Jubiläum (Abi 1986) in 2026, später für beliebige Partys.
 
 ## So geht es in einer neuen Sitzung weiter
@@ -14,8 +14,8 @@
 | `v0.6.0` (Tag) | Projektstruktur, Test-Suite, Skill profi-dj |
 | `v0.7.0` (Tag, = `main`) | Automix-Dramaturgie, Repertoire-Abgleich |
 | `fernbedienung` (Zweig) | + DJ-Fernbedienung fürs Handy, Übergangsstil inkl. Cut, Windows-Paket v0.8.1 (Windows-Test positiv) |
-| `dj-auswahl` (Zweig) | + Bekanntheit (Deezer), Hit-Pool zur Hauptzeit, Ausschlüsse, ⭐/⛔, Set-Protokoll – Paket v0.9 |
-Nach erfolgreichem Test: `dj-auswahl` (enthält `fernbedienung`) nach `main` übernehmen und `v0.9.0` taggen.
+| `dj-auswahl` (Zweig) | + Bekanntheit (Deezer), Hit-Pool, Ausschlüsse, ⭐/⛔, Set-Protokoll (v0.9) + Struktur-Analyse & Mix-Punkte (v0.10) – Paket v0.10 |
+Nach erfolgreichem Test: `dj-auswahl` (enthält `fernbedienung`) nach `main` übernehmen und `v0.10.0` taggen.
 
 ## Was die App kann (Kurzfassung)
 Zwei Decks mit Keylock (WSOLA), EQ/Filter/Gain/Echo, Loops & 8 Hot Cues, Quantize · Hintergrund-Analyse (BPM, Beatgrid, Downbeat,
@@ -42,5 +42,6 @@ macOS & Windows.
 - Claude-Shell kann Git nutzen, aber keine Programme auf dem Mac starten; Git-Sperrdateien ggf. nach Commit aufräumen.
 
 ## Nächster Schritt
-Nutzer testet v0.9 auf Windows: ⚙ Setup → „Test-Abfrage“, dann „Bekanntheit abrufen“, danach 2 h Automix und **Set-Protokoll (CSV) an Claude**.
-Mit dem Protokoll: Regeln nachjustieren, dann **Stufe 2 (Mix-Punkte: raus nach 2:30–3:30, rein bei Bass/Gesang)** umsetzen (siehe OFFENE-PUNKTE.md 1c).
+Nutzer testet v0.10 auf Windows: Bekanntheit abrufen, **Struktur-Nachanalyse** über Nacht durchlaufen lassen (Fortschritt oben), dann 2 h Automix
+und **Set-Protokoll (CSV) an Claude**. Darin prüfen: Exoten zur Hauptzeit, Spieldauern, Ausstieg/Einstieg (s), Übergangsarten.
+Danach: Feinjustierung, 👍/👎 für Übergänge auf der Fernbedienung, Beatgrid-Korrektur, Party-Profil.
