@@ -66,6 +66,7 @@
 - [ ] Apple-Music-Songs über Music.app abspielen (Prototyp existierte, nicht übernommen)
 
 ## 5. Technik & Aufräumen
+- [ ] Test „Atempause spätestens alle 50 Min.“ (dramaturgie.test.js) ist gelegentlich rot (Zufallsanteil, einmal 57 Min.) – Simulation mit festem Zufalls-Startwert machen
 - [ ] `_backup_*`-Ordner löschen (Git versioniert jetzt)
 - [ ] Remote-Repository (GitHub/GitLab) als externe Sicherung
 - [ ] Mac-App bauen und testen (`npm run dist`)
