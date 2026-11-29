@@ -62,7 +62,7 @@ function makeEnv(opts = {}) {
 /* Engine allein (ohne DOM) */
 function loadEngine(opts = {}) {
   const env = makeEnv(opts);
-  env.load(['engine.js'], 'this.E={D,initAudio,planTransition,commitMix,finishMix,engineTick,transitionType,chooseTransition,getMix:()=>mix,getWL:()=>WL,setQ:v=>quantize=v};');
+  env.load(['engine.js'], 'this.E={D,initAudio,planTransition,commitMix,finishMix,engineTick,transitionType,chooseTransition,trackParam,paramAt,deckView,xfView,takeOverMix,xfGains,getXf:()=>xf,getMix:()=>mix,getWL:()=>WL,setQ:v=>quantize=v};');
   return env;
 }
 

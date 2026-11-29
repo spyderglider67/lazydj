@@ -19,10 +19,10 @@ Effekte A/B = Kanal 5/6, Browser/Mixer = Kanal 7. Deck C/D (DECK-Taste) wird auf
 | Jog oben | CC 2/34 bzw. 3/35, Touch Note 54/55 | Scratch (VINYL) / Bend | Schnellsuche |
 | Browser | CC 64 / Note 65 | Auswahl / in Automix-Liste | blättern / Ansicht |
 | LOAD A/B | Note 70/71 (Kanal 7) | Song laden | – |
-| EQ HI/MID/LOW | CC 7/8, 11/12, 15/16 (Kanal 7) | EQ A/B | – |
+| EQ HI/MID/LOW | CC 7/8, 11/12, 15/16 (Kanal 7) | EQ A/B (Soft-Takeover nach Automix-Übergang) | – |
 | FILTER | CC 27/28 | Filter A/B | – |
 | GAIN | CC 3/4 | Gain A/B | – |
-| Kanalfader / Crossfader | CC 19/21, CC 31 | Fader | – |
+| Kanalfader / Crossfader | CC 19/21, CC 31 | Fader (Soft-Takeover nach Automix-Übergang) | – |
 | Kopfhörer CUE | Note 84/85 | Vorhören A/B | – |
 | HEADPHONES MIX/VOL | CC 1/2 (Kanal 7) | Kopfhörer | – |
 | FUNCTION | Note 101 | AUTOMIX | Übergang jetzt |

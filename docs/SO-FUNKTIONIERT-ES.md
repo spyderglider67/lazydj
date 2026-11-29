@@ -88,6 +88,10 @@ Steht der Übergang fest, plant die Engine alle Fader-, EQ- und Filterbewegungen
 (AudioParam-Automation). Sie laufen sample-genau ab, nicht über ungenaue Timer. Während eines Blends hält eine
 Phasenkorrektur beide Songs im Takt; danach kehrt das Tempo unmerklich zum Original zurück.
 
+**Sichtbar:** Jeder Zeitplan wird mitprotokolliert (Automationsspur). Daraus zeigt die Oberfläche in jedem Bild, wo Crossfader,
+EQ- und Filter-Regler gerade „stehen“ (grün leuchtend). Greifst du ein, übernimmt die App genau diesen Stand – der Klang springt nicht.
+Pult-Regler ohne Motor holst du per Soft-Takeover ab.
+
 Jeder gespielte Song wird im **Set-Protokoll** festgehalten (Spieldauer, Übergang, Ein-/Ausstieg, Bekanntheit) –
 automatisch gesichert und als CSV exportierbar.
 

@@ -38,7 +38,7 @@ const deckFns = n => {
   defFn(`${n}.eqLo`, `Kanal ${n}: EQ LOW`, 'abs', v => setKnob(n, 'lo', v));
   defFn(`${n}.filter`, `Kanal ${n}: FILTER`, 'abs', v => setKnob(n, 'flt', v));
   defFn(`${n}.gain`, `Kanal ${n}: GAIN`, 'abs', v => setKnob(n, 'gain', v));
-  defFn(`${n}.fader`, `Kanal ${n}: Kanalfader`, 'abs', v => { manualTouch(); D[n].fader = v; D[n].applyKnobs(); $('#f' + n).value = Math.round(v * 1000); });
+  defFn(`${n}.fader`, `Kanal ${n}: Kanalfader`, 'abs', v => { if (!hwPick(n + '.fader', v, D[n].fader, `Kanalfader ${n}`)) return; manualTouch(); D[n].fader = v; D[n].applyKnobs(); $('#f' + n).value = Math.round(v * 1000); });
   defFn(`${n}.pfl`, `Kanal ${n}: Kopfhörer-CUE (Vorhören)`, 'btn', () => togglePfl(n));
   defFn(`${n}.load`, `Deck ${n}: Ausgewählten Song laden`, 'btn', () => { const it = selItem(); if (it) loadDeck(n, it); });
   defFn(`${n}.fxOn`, `Deck ${n}: Echo an/aus`, 'btn', () => clickBtn(`[data-fx=${n}]`));
@@ -48,7 +48,7 @@ const deckFns = n => {
   defFn(`${n}.fxBeats`, `Deck ${n}: Echo-Zeit weiterschalten`, 'btn', () => { const T = [.25, .5, .75, 1, 2], f = d().fx; f.beats = T[(T.indexOf(f.beats) + 1) % T.length] || .75; d().applyFx(); toast(`Deck ${n}: Echo ${fmtBeats(f.beats)} Beat`); });
 };
 deckFns('A'); deckFns('B');
-defFn('xfader', 'Crossfader', 'abs', v => { manualTouch(); xf = v; applyXf(); $('#xf').value = Math.round(v * 1000); });
+defFn('xfader', 'Crossfader', 'abs', v => { if (!hwPick('xf', v, xfView(), 'Crossfader')) return; manualTouch(); xf = v; applyXf(); $('#xf').value = Math.round(v * 1000); });
 defFn('master', 'Master-Lautstärke', 'abs', v => { masterV = v; if (master) master.gain.setTargetAtTime((v / .8) ** 2, ctx.currentTime, .02); const k = $('.mknob .knob'); k && k._upd && k._upd(); });
 defFn('phonesMix', 'Kopfhörer: Mix Cue ↔ Master', 'abs', v => { phonesMix = v; applyPhones(); });
 defFn('phonesVol', 'Kopfhörer: Lautstärke', 'abs', v => { phonesVol = v; applyPhones(); });
@@ -61,9 +61,22 @@ defFn('mixNow', 'Übergang jetzt', 'btn', () => $('#mixNow').click());
 defFn('quantize', 'Quantize an/aus', 'btn', () => $('#qBtn').click());
 
 function clickBtn(sel) { const b = $(sel); if (b) b.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
-function setKnob(n, k, v) { manualTouch(); D[n].k[k] = v; D[n].applyKnobs(); const el = $(`.strip[data-d=${n}] .knob[data-k=${k}]`); el && el._upd && el._upd(); }
+function setKnob(n, k, v) { if (k !== 'gain' && !hwPick(n + '.' + k, v, shownK(D[n], k), `${{ hi: 'HIGH', mid: 'MID', lo: 'LOW', flt: 'FILTER' }[k]} ${n}`)) return; manualTouch(); D[n].k[k] = v; D[n].applyKnobs(); const el = $(`.strip[data-d=${n}] .knob[data-k=${k}]`); el && el._upd && el._upd(); }
 function togglePfl(n) { const d = D[n]; d.pfl = !d.pfl; d.applyKnobs(); if (!outMode.four && d.pfl) toast('Vorhören braucht den 4-Kanal-Ausgang des Pults – siehe ⚙ Setup'); }
 function setPitchRange(n) { const r = D[n].range * 100, el = $('#p' + n); if (el) { el.min = -r; el.max = r; } }
+/* Soft-Takeover für Crossfader, Kanalfader, EQ, Filter: Der Automix bewegt die Regler nur auf dem Bildschirm (DDJ-ERGO hat keine
+   Motor-Fader). Danach übernimmt ein Pult-Regler erst, wenn er die angezeigte Stellung erreicht oder kreuzt – kein Lautstärkesprung. */
+const hwPicks = {}; let pickHint = 0;
+function hwPick(key, v, cur, label) {
+  const p = hwPicks[key]; if (!p) return true;                  // nie vom Automix bewegt → direkt
+  if (Math.abs(v - cur) < .04 || (p.last != null && (p.last - cur) * (v - cur) <= 0)) { delete hwPicks[key]; return true; }
+  p.last = v; const now = Date.now();
+  if (now - pickHint > 2500) { pickHint = now; toast(`${label} am Pult abholen: ${v < cur ? 'nach oben/rechts' : 'nach unten/links'} bis zur angezeigten Stellung bewegen`); }
+  return false;
+}
+function releasePicks() {                 // Automix übernimmt einen Übergang: alle Pult-Regler müssen neu abgeholt werden
+  hwPicks.xf = { last: null }; for (const n of ['A', 'B']) for (const k of ['hi', 'mid', 'lo', 'flt', 'fader']) hwPicks[n + '.' + k] = { last: null };
+}
 const tempoPick = { A: false, B: false };
 function hwTempo(n, v) {                      // Soft-Takeover: erst übernehmen, wenn der Fader die aktuelle Position kreuzt
   const d = D[n]; if (!d.buf) return;

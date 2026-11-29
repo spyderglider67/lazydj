@@ -15,6 +15,7 @@
 | `v0.7.0` (Tag, = `main`) | Automix-Dramaturgie, Repertoire-Abgleich |
 | `fernbedienung` (Zweig) | + DJ-Fernbedienung fürs Handy, Übergangsstil inkl. Cut, Windows-Paket v0.8.1 (Windows-Test positiv) |
 | `dj-auswahl` (Zweig) | + Bekanntheit (Deezer), Hit-Pool, Ausschlüsse, ⭐/⛔, Set-Protokoll (v0.9) + Struktur-Analyse & Mix-Punkte (v0.10) + Versionen/kürzere Spielzeiten/Abwechslung (v0.11) – Paket v0.11 |
+| `feature/automix-sichtbar` (Zweig, auf `feature/genres`) | + Crossfader/Regler zeigen den Automix live, Übernahme ohne Pegelsprung, Soft-Takeover am Pult – Paket v0.13.0-beta |
 | `feature/genres` (Zweig) | + Genre-Erkennung (alle Formate + Deezer), 12 Familien, Genre-Chips (bevorzugen/nur), Genre-Sprung → Echo/Cut – Paket v0.12.0-beta |
 Erledigt 29.11.2026: `dj-auswahl` (inkl. `fernbedienung`) nach `main` übernommen, Tag `v0.11.0`. Nebenzweige gelöscht (Inhalt in `main`).
 
@@ -46,7 +47,7 @@ macOS & Windows.
 - Claude-Shell kann Git nutzen, aber keine Programme auf dem Mac starten; Git-Sperrdateien ggf. nach Commit aufräumen.
 
 ## Erinnerungen für Claude
-- Nutzer **an die Wunschliste erinnern** (OFFENE-PUNKTE 3c), sobald eine passende Gelegenheit kommt – v. a. „Automix sichtbar machen“
+- Wunschliste 3c umgesetzt (Genres v0.12-beta, Automix sichtbar v0.13-beta) – offen nur noch der Vorschlag Import-Bericht/Aufräumen; nach Windows-Test beide Zweige nach `main` übernehmen (Freigabe!)
   (z. B. bei Arbeiten an Oberfläche, Mixer, Fernbedienung oder vor dem nächsten Windows-Paket).
 
 ## Nächster Schritt

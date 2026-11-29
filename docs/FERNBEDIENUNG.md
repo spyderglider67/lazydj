@@ -20,7 +20,7 @@ Neuen Schlüssel erzwingen: Datei `dj-token` im App-Datenordner löschen (macOS:
 | 📱 Wünsche | Gäste-Wünsche annehmen, vorziehen, verwerfen |
 
 ## Verhalten
-- Live-Regler (Crossfader, Filter, Bass weg, Echo-Out) zählen als manuelles Mixen: ein laufender Automix-Übergang wird abgebrochen.
+- Der Crossfader zeigt live, wo der Automix gerade steht. Live-Regler (Crossfader, Filter, Bass weg, Echo-Out) zählen als manuelles Mixen: ein laufender Automix-Übergang wird **ab der aktuellen Stellung übernommen** (ohne Pegelsprung), der Automix geht aus.
 - „Übergang jetzt“ und der gewählte Stil funktionieren mit und ohne Automix; der Stil gilt für genau einen Übergang.
 - Ist ein gewählter Blend technisch nicht möglich (Tempo > 8 % auseinander), nimmt die App automatisch Echo-Out.
 - Echo-Out auf dem spielenden Deck bei aktivem Automix: danach startet der nächste Song der Liste.

@@ -41,6 +41,64 @@ function routeOutput() {
 async function setOutputDevice(id) { if (!ctx || !ctx.setSinkId) return false; await ctx.setSinkId(id || ''); return routeOutput(); }
 function applyPhones() { if (!ctx) return; const t = ctx.currentTime, v = phonesVol * phonesVol * 1.4;
   phonesMixG.gain.setTargetAtTime(v * Math.cos(phonesMix * Math.PI / 2), t, .02); phonesMstG.gain.setTargetAtTime(v * Math.sin(phonesMix * Math.PI / 2), t, .02); }
+/* ----- Automationsspur: merkt sich alle AudioParam-Zeitpläne, damit die Oberfläche den Automix live zeigen kann ----- */
+function trackParam(p) {
+  if (!p || p._ev) return p; p._ev = []; p._base = p.value;
+  const wrap = (name, rec) => { const orig = p[name]; if (typeof orig !== 'function') return; p[name] = function (...a) { rec(...a); return orig.apply(p, a); }; };
+  const add = e => { const ev = p._ev; let i = ev.length; while (i > 0 && ev[i - 1].t > e.t) i--; ev.splice(i, 0, e); };
+  wrap('setValueAtTime', (v, t) => add({ k: 'set', v, t }));
+  wrap('linearRampToValueAtTime', (v, t) => add({ k: 'lin', v, t }));
+  wrap('exponentialRampToValueAtTime', (v, t) => add({ k: 'exp', v, t }));
+  wrap('setTargetAtTime', (v, t, tc) => add({ k: 'tgt', v, t, tc: Math.max(1e-4, tc || 0) }));
+  wrap('cancelScheduledValues', t => { p._ev = p._ev.filter(e => e.t < t); });
+  const hold = p.cancelAndHoldAtTime; if (typeof hold === 'function') p.cancelAndHoldAtTime = function (t) { const v = paramAt(p, t); p._ev = p._ev.filter(e => e.t < t); add({ k: 'set', v, t }); return hold.call(p, t); };
+  return p;
+}
+function paramAt(p, t) {                  // Wert eines AudioParams zur Zeit t (Web-Audio-Regeln: set, linear, exponentiell, Ziel)
+  if (!p || !p._ev) return p ? p.value : 0;
+  let v = p._base, vt = 0, tg = null;
+  const at = time => tg ? tg.v + (v - tg.v) * Math.exp(-(time - tg.t) / tg.tc) : v;
+  for (const e of p._ev) {
+    if (e.t > t) {
+      if (e.k === 'lin' || e.k === 'exp') { const v0 = at(vt), f = (t - vt) / Math.max(1e-9, e.t - vt);
+        return e.k === 'lin' ? v0 + (e.v - v0) * f : (v0 > 0 && e.v > 0 ? v0 * Math.pow(e.v / v0, f) : v0); }
+      return at(t);
+    }
+    if (e.k === 'tgt') { v = at(e.t); vt = e.t; tg = e; continue; }
+    if (e.k === 'lin' || e.k === 'exp') { v = e.v; vt = e.t; tg = null; continue; }
+    v = e.v; vt = e.t; tg = null;
+  }
+  return at(t);
+}
+function compactParam(p, t) {             // alte Einträge zusammenfassen (Speicher), Verlauf ab t bleibt exakt
+  if (!p || !p._ev || p._ev.length < 24) return; const old = p._ev.filter(e => e.t <= t); if (old.length < 8) return;
+  const v = paramAt(p, t), last = old[old.length - 1], keep = p._ev.filter(e => e.t > t);
+  p._ev = [{ k: 'set', v, t }].concat(last.k === 'tgt' ? [{ ...last, t }] : [], keep); p._base = v;
+}
+const dbKnob = db => db < 0 ? clamp(.5 * (1 + db / 26), 0, .5) : clamp(.5 + db / 12, .5, 1);   // Umkehrung von knobDb
+function deckView(d, t) {                 // was der Automix gerade „am Regler dreht“ – in Reglerstellungen 0…1
+  if (!d.lo || !ctx) return null; t = t ?? ctx.currentTime;
+  const hp = paramAt(d.hp.frequency, t), lp = paramAt(d.lp.frequency, t);
+  const flt = hp > 20.5 ? clamp(.5 + .5 * Math.log(hp / 20) / Math.log(300), .5, 1) : lp < 19900 ? clamp(.5 - .5 * Math.log(20000 / lp) / Math.log(80), 0, .5) : .5;   // Umkehrung von applyKnobs
+  const started = d.playing && t >= d.t0 - .01;
+  return { lo: dbKnob(paramAt(d.lo.gain, t)), mid: dbKnob(paramAt(d.mid.gain, t)), hi: dbKnob(paramAt(d.hi.gain, t)), flt: Math.abs(flt - .5) < .025 ? .5 : flt,
+    vol: clamp(paramAt(d.auto.gain, t), 0, 1), echo: clamp(paramAt(d.send.gain, t), 0, 1), audible: started ? clamp(paramAt(d.auto.gain, t), 0, 1) : 0 };
+}
+function xfView(t) {                      // virtueller Crossfader: läuft während des Übergangs von der alten zur neuen Seite
+  if (!mix || !ctx) return xf;
+  const a = deckView(D.A, t), b = deckView(D.B, t); if (!a || !b) return xf;
+  return clamp(.5 + .5 * (b.audible - a.audible), 0, 1);
+}
+function takeOverMix() {                  // Anfassen während des Übergangs: Stand übernehmen – Klang bleibt gleich, Regler stehen wie gezeigt
+  if (!mix || !ctx) return false;
+  const t = ctx.currentTime, v = xfView(t), xg = xfGains(v);
+  [D.A, D.B].forEach((d, i) => { const w = deckView(d, t); if (!w) return;
+    d.k.lo = w.lo; d.k.mid = w.mid; d.k.hi = w.hi; d.k.flt = w.flt;
+    const g = d.playing && t >= d.t0 - .01 ? w.vol : (w.vol > 0 ? 1 : 0);    // noch nicht gestartet: Lautstärke wie geplant
+    if (xg[i] > .001) d.fader = d.fader * Math.sqrt(clamp(g / xg[i], 0, 1));   // Lautstärke = Fader² × Crossfader – so bleibt der Pegel exakt
+    d.resetAuto(); });
+  xf = v; applyXf(); mix = null; return true;
+}
 class Deck {
   constructor(n) { this.n = n; this.item = null; this.buf = null; this.src = null; this.node = null; this.playing = false; this.off = 0; this.t0 = 0; this.rate = 1; this.baseRate = 1;
     this.k = { hi: .5, mid: .5, lo: .5, flt: .5 }; this.fader = 1; this.wave = null; this.over = null; this.rateTarget = null; this.loading = false;
@@ -61,6 +119,7 @@ class Deck {
     this.lo.connect(this.mid); this.mid.connect(this.hi); this.hi.connect(this.lp); this.lp.connect(this.hp);
     this.hp.connect(this.auto); this.auto.connect(this.fad); this.fad.connect(this.xfg); this.xfg.connect(master); this.fad.connect(this.an);
     this.hp.connect(this.send); this.send.connect(this.dl); this.dl.connect(this.fb); this.fb.connect(this.dl); this.dl.connect(this.fad);
+    for (const p of this.params()) trackParam(p);
     this.applyKnobs(true);
   }
   attachWorklet() {
@@ -322,6 +381,7 @@ function planTransition(cur, nx, force, style, opts) {
 function commitMix(p) {
   const cur = D[p.from], nx = D[p.to], t0 = p.t0, Dd = p.D, bl = p.bl, now = ctx.currentTime;
   nx.resetAuto(); nx.rate = nx.baseRate = p.r; nx.rateTarget = null;
+  xf = .5; applyXf();                               // Mitte: die laufende Seite bleibt gleich laut, die neue regelt der Automix (sichtbar über xfView)
   const loDb = knobDb(cur.k.lo), nLo = knobDb(nx.k.lo), nHi = knobDb(nx.k.hi);
   if (p.type === 'riser') {                         // Filter-Sweep + Echo-Anstieg auf A, dann Drop von B auf die Eins
     const tDrop = t0 + Dd; nx.auto.gain.setValueAtTime(1, now); nx.off = p.inOff; nx.startOff = p.inOff; nx.play(tDrop);
@@ -361,6 +421,7 @@ function finishMix() {
   const cur = D[mix.from], nx = D[mix.to];
   cur.pause(); cur.resetAuto(); nx.resetAuto();
   if (Math.abs(nx.rate - 1) > .0005) nx.rateTarget = 1;
+  xf = nx.n === 'A' ? 0 : 1; applyXf();               // Crossfader bleibt sichtbar auf der neuen Seite (alte Seite ist gestoppt)
   const done = mix; mix = null; return done;
 }
 function cancelMix() { if (!mix) return; D.A.holdAuto(); D.B.holdAuto(); mix = null; }
@@ -369,7 +430,8 @@ function engineTick() {
   if (!ctx) return;
   const now = ctx.currentTime, pn = performance.now(), dt = lastJog ? (pn - lastJog) / 1000 : .016; lastJog = pn;
   D.A.jogTick(dt); D.B.jogTick(dt);
-  if (now - lastFx > .5) { lastFx = now; D.A.fx.on && D.A.applyFx(); D.B.fx.on && D.B.applyFx(); }
+  if (now - lastFx > .5) { for (const d of [D.A, D.B]) if (d.lo) for (const p of d.params()) compactParam(p, now - 2);
+    lastFx = now; D.A.fx.on && D.A.applyFx(); D.B.fx.on && D.B.applyFx(); }
   for (const d of [D.A, D.B]) if (d.node && d.playing && !d.loop && d.buf && d.pos() >= d.buf.duration - .005) { d.playing = false; d.off = d.buf.duration; d.post(false); }
   if (mix && (mix.type === 'blend' || mix.type === 'filter') && now > mix.t0 + .2 && now < mix.tEnd - .2 && now - mix.lastCorr > .25) {   // Phasenkorrektur
     mix.lastCorr = now; const a = D[mix.from], b = D[mix.to];

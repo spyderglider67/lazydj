@@ -52,18 +52,40 @@ function setupKnob(el, get, set, def = .5) {
 }
 $$('.strip .knob').forEach(el => {
   const d = D[el.dataset.d], k = el.dataset.k;
-  setupKnob(el, () => d.k[k], v => { manualTouch(); d.k[k] = v; d.applyKnobs(); });
+  setupKnob(el, () => shownK(d, k), v => { manualTouch(); d.k[k] = v; d.applyKnobs(); });
 });
 setupKnob($('.mknob .knob'), () => masterV, v => { masterV = v; if (master) master.gain.setTargetAtTime((v / .8) ** 2, ctx.currentTime, .02); }, .8);
 
 /* ---------- Manuelles Eingreifen ---------- */
 function setAuto(v, msg) {
   auto = v; $('#autoBtn').classList.toggle('on', v); if (msg) toast(msg);
-  if (v) { initAudio(); for (const d of [D.A, D.B]) if (d.loop) d.setLoop(null); if (!autoT0) autoT0 = djNow(); xf = .5; $('#xf').value = 500; applyXf(); refill(); }
+  if (v) { initAudio(); for (const d of [D.A, D.B]) if (d.loop) d.setLoop(null); if (!autoT0) autoT0 = djNow();
+    xf = D.A.playing && !D.B.playing ? 0 : D.B.playing && !D.A.playing ? 1 : .5; $('#xf').value = Math.round(xf * 1000); applyXf(); refill(); }   // Crossfader auf die laufende Seite
   else nextPlan = null;
   renderQueue();
 }
-function manualTouch() { if (mix) { cancelMix(); setAuto(false, 'Manuell übernommen – Übergang abgebrochen, Automix aus'); } }
+function manualTouch() { if (mix) { takeOverMix(); syncMixerUi(); setAuto(false, 'Übernommen ab aktueller Stellung – Automix aus'); } }
+/* ---------- Automix sichtbar: Regler und Crossfader zeigen, was der Automix gerade tut ---------- */
+function shownK(d, k) {                   // angezeigte Reglerstellung: während eines Übergangs die Automation, sonst die eigene
+  if (!mix || k === 'gain' || (mix.from !== d.n && mix.to !== d.n)) return d.k[k];
+  const w = deckView(d); return w && w[k] != null ? w[k] : d.k[k];
+}
+function syncMixerUi() {                  // nach Übernahme/Änderung: Fader, Regler und Crossfader auf den echten Stand
+  for (const n of ['A', 'B']) { const f = $('#f' + n); if (f) f.value = Math.round(D[n].fader * 1000); $$(`.strip[data-d=${n}] .knob`).forEach(el => el._upd && el._upd()); }
+  const x = $('#xf'); if (x) x.value = Math.round(xf * 1000);
+}
+let mixUiOn = false;
+function drawAutomation() {               // pro Bild: bewegte Regler mit Leuchtrand, Crossfader läuft mit, Echo-Knopf blinkt
+  const on = !!mix; if (!on && !mixUiOn) return; mixUiOn = on;
+  for (const n of ['A', 'B']) {
+    const d = D[n], w = on ? deckView(d) : null;
+    $$(`.strip[data-d=${n}] .knob`).forEach(el => { const k = el.dataset.k; if (!el._upd) return; el._upd();
+      el.classList.toggle('auto', !!(on && k !== 'gain' && Math.abs(shownK(d, k) - d.k[k]) > .02)); });
+    const fx = $('#fx' + n); if (fx) fx.classList.toggle('auto', !!(w && w.echo > .05));
+    const vf = $('#f' + n); if (vf) vf.classList.toggle('auto', !!(w && (mix.from === n || mix.to === n) && d.playing && w.vol < .98));
+  }
+  const x = $('#xf'); if (x) { x.value = Math.round(xfView() * 1000); x.parentElement && x.parentElement.classList.toggle('auto', on); }
+}
 function manualTransport(d) { manualTouch(); if (auto && (d.playing || curDeck())) setAuto(false, 'Manuelle Steuerung – Automix aus'); }
 
 $('#autoBtn').onclick = () => setAuto(!auto, !auto ? 'Automix an – die App übernimmt' : 'Automix aus');
@@ -120,7 +142,7 @@ $('#mixNow').onclick = () => {
   initAudio(); const cur = curDeck(); if (!cur || mix) return; const idle = D[other(cur.n)];
   if (!idle.buf) { toast('Erst einen Song auf das andere Deck laden'); return; }
   if (auto && queue[0] === idle.item) queue.shift();
-  const p = planTransition(cur, idle, true, nextStyle, { base: targetEn(), bKnown: known(idle.item) ?? 50, recent: recentMixTypes(), genreJump: genreJump(cur.item, idle.item) }); nextStyle = 'auto'; commitMix(p); releaseTempo(idle.n); onTrackStarted(idle.item); renderQueue();
+  const p = planTransition(cur, idle, true, nextStyle, { base: targetEn(), bKnown: known(idle.item) ?? 50, recent: recentMixTypes(), genreJump: genreJump(cur.item, idle.item) }); nextStyle = 'auto'; commitMix(p); releaseTempo(idle.n); if (typeof releasePicks === 'function') releasePicks(); onTrackStarted(idle.item); renderQueue();
 };
 async function loadDeck(n, it) {
   const d = D[n]; if (!it) return; if (d.playing) { toast(`Deck ${n} spielt gerade – erst stoppen`); return; }
@@ -663,7 +685,7 @@ function autoTick() {
   }
   if (!idle.buf) return;
   nextPlan = planTransition(cur, idle, false, nextStyle, { playWin: playWindow(cur.item, targetEn()), startOff: cur.startOff, base: targetEn(), bKnown: known(idle.item) ?? 50, recent: recentMixTypes(), genreJump: genreJump(cur.item, idle.item) });
-  if (nextPlan.t0 - now < 1.5) { queue.shift(); nextStyle = 'auto'; commitMix(nextPlan); releaseTempo(idle.n); const it = idle.item; nextPlan = null; onTrackStarted(it); }
+  if (nextPlan.t0 - now < 1.5) { queue.shift(); nextStyle = 'auto'; commitMix(nextPlan); releaseTempo(idle.n); if (typeof releasePicks === 'function') releasePicks(); const it = idle.item; nextPlan = null; onTrackStarted(it); }
 }
 setInterval(autoTick, 200);
 
@@ -748,7 +770,7 @@ function djSnapshot() {
   let next = null;
   if (!mix && nextPlan && D[nextPlan.to].item) next = { title: D[nextPlan.to].item.title, in: Math.max(0, nextPlan.t0 - now), label: nextPlan.label + (nextStyle !== 'auto' ? '' : '') };
   else if (!mix && queue[0]) next = { title: queue[0].title, label: nextStyle !== 'auto' ? STYLE_LABEL[nextStyle] : '' };
-  return { genres: genreCounts().filter(g => g.n > 0).map(g => ({ id: g.id, label: g.label, n: g.n })), gp: { mode: GP.mode, set: [...GP.set] }, auto, style: nextStyle, xf, master: masterV, mix: mix ? { label: mix.label, rem: Math.max(0, mix.tEnd - now) } : null, next,
+  return { genres: genreCounts().filter(g => g.n > 0).map(g => ({ id: g.id, label: g.label, n: g.n })), gp: { mode: GP.mode, set: [...GP.set] }, auto, style: nextStyle, xf: Math.round(xfView() * 1000) / 1000, master: masterV, mix: mix ? { label: mix.label, rem: Math.max(0, mix.tEnd - now) } : null, next,
     decks: { A: deck('A'), B: deck('B') },
     queue: queue.slice(0, 15).map(t => ({ id: t.id, title: t.title, artist: t.artist || '', bpm: t.bpm || 0, key: t.key || '', sing: !!(t.rep && t.rep.mitsingen), brk: !!t._breather, wish: wishOf.has(t.id) ? wishOf.get(t.id).names.slice(0, 2).join(', ') : '' })),
     wishes: wishes.map((w, i) => { const t = byId(w.id) || {}; return { i, title: t.title || '', artist: t.artist || '', votes: w.votes, names: w.names.slice(0, 3).join(', '), state: w.state, note: w.note }; }) };
@@ -899,6 +921,7 @@ function loop() {
     if (ctx) setVu(n, $('#vu' + n), d.playing ? peak(d.an) : 0);
   }
   if (ctx && masterAn) setVu('M', $('#vuM'), peak(masterAn));
+  drawAutomation();
   if (frame % 10 === 0) updStatus();
   requestAnimationFrame(loop);
 }
