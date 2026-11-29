@@ -8,6 +8,9 @@
 - Fachliche Entscheidungen (Übergänge, Songauswahl, Stimmung, Repertoire) nach dem Skill
   **`.claude/skills/profi-dj`** treffen – dort stehen Regeln, Gewichte und das Datenmodell.
 
+- **Versionierung** (`docs/VERSIONIERUNG.md`): neue Funktionen nur auf `feature/<name>`-Zweigen; `main` bleibt stabil;
+  Übernahme nach `main` + Tag erst nach grünen Tests und Freigabe durch den Nutzer.
+
 ## Technik
 - Electron, keine Build-Tools, keine npm-Abhängigkeiten zur Laufzeit (nur electron/electron-builder als devDependencies).
 - Renderer-Skripte sind klassische `<script>`-Dateien mit **gemeinsamem globalem Scope**:

@@ -1,0 +1,33 @@
+# Versionierung
+
+Abi-DJ wird lokal mit **Git** versioniert (Ordner `~/Desktop/abi-dj-app`). Jede funktionierende Version ist dauerhaft gesichert.
+
+## Regeln
+| Was | Wo |
+|---|---|
+| **Stabile, getestete Version** | Zweig `main` + Tag `vX.Y.Z` (z. B. `v0.11.0`) |
+| **Neue Funktion / Experiment** | eigener Zweig `feature/<name>` (z. B. `feature/automix-sichtbar`) |
+| **Übernahme nach `main`** | erst wenn `npm test` grün ist **und** der Nutzer die Version auf Windows getestet und freigegeben hat |
+| **Windows-Paket** | wird aus einem Tag gebaut: `Abi-DJ-Windows-vX.Y.Z.zip` |
+
+Versionsnummern: `0.MINOR.PATCH` – neue Funktionen erhöhen MINOR (0.12.0), reine Fehlerbehebungen PATCH (0.11.1).
+Test-Versionen auf Feature-Zweigen tragen den Zusatz `-beta` (z. B. `0.12.0-beta`).
+
+## Stabile Versionen
+| Tag | Datum | Inhalt |
+|---|---|---|
+| `v0.6.0` | 03.11.2026 | Projektstruktur, Test-Suite, Skill profi-dj |
+| `v0.7.0` | 03.11.2026 | Automix-Dramaturgie, Repertoire-Abgleich |
+| `v0.11.0` | 29.11.2026 | **Stand nach Windows-Tests:** Fernbedienung, Bekanntheit (Deezer), Hit-Pool, ⭐/⛔, Set-Protokoll, Struktur-Analyse, Mix-Punkte, keine Versionen-Wiederholung, Riser/Drop-Mix, Abwechslung |
+
+## Zurück zu einer stabilen Version (Notfall)
+```
+cd ~/Desktop/abi-dj-app
+git switch main                 # stabile Version
+git switch -c rettung v0.11.0   # oder: genau diese Version in einem neuen Zweig
+npm start
+```
+Anschauen, was sich seit einer Version geändert hat: `git log --oneline v0.11.0..HEAD`
+
+Bibliothek und Analyse liegen im App-Datenordner (nicht im Projekt) und bleiben beim Zurückspringen erhalten.
+Achtung: Eine neuere Version kann zusätzliche Felder in der Bibliothek speichern – ältere Versionen ignorieren diese.

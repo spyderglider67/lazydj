@@ -1,6 +1,6 @@
 # Projektstand Abi-DJ – Übergabe für neue Sitzungen
 
-**Stand:** 04.11.2026 · **Eigentümer:** Robert Martens · **Aktueller Zweig:** `dj-auswahl` (0.11.0-beta, basiert auf `fernbedienung`)
+**Stand:** 04.11.2026 · **Eigentümer:** Robert Martens · **Aktueller Zweig:** `main` = stabile Version **v0.11.0** (Tag) – neue Funktionen auf `feature/…`-Zweigen (siehe VERSIONIERUNG.md)
 **Ziel:** KI-gestützte DJ-App für das 40-jährige Abi-Jubiläum (Abi 1986) in 2026, später für beliebige Partys.
 
 ## So geht es in einer neuen Sitzung weiter
@@ -15,7 +15,7 @@
 | `v0.7.0` (Tag, = `main`) | Automix-Dramaturgie, Repertoire-Abgleich |
 | `fernbedienung` (Zweig) | + DJ-Fernbedienung fürs Handy, Übergangsstil inkl. Cut, Windows-Paket v0.8.1 (Windows-Test positiv) |
 | `dj-auswahl` (Zweig) | + Bekanntheit (Deezer), Hit-Pool, Ausschlüsse, ⭐/⛔, Set-Protokoll (v0.9) + Struktur-Analyse & Mix-Punkte (v0.10) + Versionen/kürzere Spielzeiten/Abwechslung (v0.11) – Paket v0.11 |
-Nach erfolgreichem Test: `dj-auswahl` (enthält `fernbedienung`) nach `main` übernehmen und `v0.11.0` taggen.
+Erledigt 29.11.2026: `dj-auswahl` (inkl. `fernbedienung`) nach `main` übernommen, Tag `v0.11.0`. Nebenzweige gelöscht (Inhalt in `main`).
 
 ## Was die App kann (Kurzfassung)
 Zwei Decks mit Keylock (WSOLA), EQ/Filter/Gain/Echo, Loops & 8 Hot Cues, Quantize · Hintergrund-Analyse (BPM, Beatgrid, Downbeat,

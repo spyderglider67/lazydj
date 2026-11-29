@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.11 (Zweig `dj-auswahl`) – Feedback aus dem Windows-Test
+## 0.11.0 – stabile Version (29.11.2026) · Feedback aus dem Windows-Test
 - **Keine Versionen desselben Songs:** Remix, Maxi, Remaster, Live, Unplugged, Neuauflage („Recall“) und Cover mit gleichem Titel gelten als ein Song – im Automix, in der Liste, bei Wünschen („lief schon – andere Version“) und Vorschlägen
 - **Früher aussteigen:** Fenster Hauptzeit 2:15–3:15, Party 2:30–3:45, ruhig 3:00–4:30, Hymnen 3:20–5:20, Wünsche 2:50–4:40 – jetzt auch ohne Struktur-Analyse; passt ein langer Blend nicht ins Fenster, wird er gekürzt statt später auszusteigen
 - **Abwechslung:** neue Übergänge **Riser** (Filter-Sweep + Echo, dann Drop am Bass-Einsatz) und **Drop-Mix** (direkt in den Refrain); Blend 8/16/32 je nach Situation; Wiederholungs-Strafe (nie 3× dieselbe Art) – auch auf der Fernbedienung wählbar
