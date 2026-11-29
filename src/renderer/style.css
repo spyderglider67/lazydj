@@ -14,9 +14,9 @@ input[type=search],select{background:#101217;color:var(--tx);border:1px solid va
 .vu-m{width:8px;height:30px;background:#0a0b0e;border-radius:2px;position:relative;overflow:hidden}.vu-m i{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,var(--ok),var(--wa) 70%,var(--er));height:0}
 .automix{font-weight:800;letter-spacing:.08em;padding:7px 16px}.automix.on{background:linear-gradient(#45f09a,#1fb866);color:#03200f;border-color:#45f09a;box-shadow:0 0 12px #3ddc8466}
 /* Wellenformen */
-.waves{position:relative;background:#07080a;border-bottom:1px solid #000;padding:4px 0}
-canvas.zoom{display:block;width:100%;height:92px}canvas.zoom.B{margin-top:3px}
-.zctl{position:absolute;right:6px;top:6px;display:flex;flex-direction:column;gap:3px}.zctl button{padding:0 6px;font-size:13px;line-height:18px;opacity:.7}
+.waves{position:relative;background:#07080a;border-bottom:1px solid #000;padding:4px 6px;display:grid;grid-template-columns:1fr 1fr;gap:6px}   /* Wellenformen nebeneinander: links Deck A, rechts Deck B */
+canvas.zoom{display:block;width:100%;height:96px;min-width:0;border-radius:4px}canvas.zoom.A{border-bottom:2px solid var(--A)}canvas.zoom.B{border-bottom:2px solid var(--B)}
+.zctl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:3px;z-index:2}.zctl button{padding:0 5px;font-size:12px;line-height:16px;opacity:.75}
 /* Decks */
 .decks{display:grid;grid-template-columns:1fr 420px 1fr;gap:6px;padding:6px;background:var(--bg)}
 .deck{background:linear-gradient(#191c22,#121418);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;display:grid;grid-template-columns:1fr 46px;gap:8px;min-width:0}

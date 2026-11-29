@@ -798,7 +798,7 @@ $('#djCopy').onclick = async () => { try { await navigator.clipboard.writeText(d
 $('#gBig').onclick = () => $('#bigqr').hidden = false; $('#bigqr').onclick = () => $('#bigqr').hidden = true;
 
 /* ---------- Zeichnen: Wellenformen, Übersicht, Anzeigen ---------- */
-let zoomSec = 8, dpr = window.devicePixelRatio || 1;
+let zoomSec = 6, dpr = window.devicePixelRatio || 1;
 $('#zin').onclick = () => zoomSec = Math.max(3, zoomSec / 1.4); $('#zout').onclick = () => zoomSec = Math.min(30, zoomSec * 1.4);
 function sizeCanvases() { dpr = window.devicePixelRatio || 1; for (const c of $$('canvas')) { c.width = Math.max(10, c.clientWidth * dpr); c.height = Math.max(10, c.clientHeight * dpr); } }
 window.addEventListener('resize', sizeCanvases);

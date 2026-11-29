@@ -7,6 +7,7 @@
 - **Genre-Chips** im Automix-Bereich und auf der Fernbedienung: Tippen = bevorzugen (ca. 3 von 4 Songs, mehrere kombinierbar), Halten/Rechtsklick = nur dieses Genre; wirkt sofort, Wünsche bleiben
 - Großer Genre-Sprung → eher Echo-Out oder Cut statt langem Blend
 - **Kopfleiste:** Stimmung, Publikum (Jahrgang), „Wünsche auto“ und die Genre-Chips sitzen jetzt oben statt eingequetscht unter dem Bibliotheks-Menü; bei Fensterbreite < 1600 px bekommen die Genres eine eigene Zeile (Mausrad blättert)
+- **Wellenformen nebeneinander** (links Deck A, rechts Deck B, Zoom-Knöpfe in der Mitte) – spart ca. 90 px Höhe für Bibliothek und Suche
 - Knopf „🏷 Tags & Genre neu einlesen“ (⚙ Setup) mit Ergebnis-Meldung
 - **Nur Originalversionen im Automix:** Remix, Extended/Maxi/12", Club-Mix, Live/Unplugged, Akustik, Instrumental, Mashup, Neuaufnahme werden übersprungen (erkannt an Titel-Zusatz, Album, „A vs. B“); Radio Edit, Single/Album Version, Remastered und „feat.“ gelten als Original. ⭐ und Wünsche laufen trotzdem; Schalter unter ⚙ Setup; Versions-Chip in der Bibliothek
 - Genre-Spalte in der Bibliothek, Genre-Chip in der Automix-Liste
