@@ -253,7 +253,7 @@ function renderLib() {
   libView = L.slice(0, 4000).map(t => t.id);
   const rows = L.slice(0, 4000).map(t => `<tr data-id="${t.id}" class="${D.A.item === t ? 'playA' : D.B.item === t ? 'playB' : ''}${t.status !== 'ok' ? ' dim' : ''}${t.id === selId ? ' sel' : ''}">
     <td class="act">${t.status === 'ok' ? `<button data-ld="A:${t.id}">A</button> <button data-ld="B:${t.id}">B</button> <button data-qa="${t.id}">＋</button>` : ''}</td>
-    <td>${esc(t.title)}</td><td>${esc(t.artist || '')}</td><td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td><td>${t.key || ''}</td>
+    <td>${esc(t.title)}${versionOf(t) ? ` <span class="chip mu" title="Keine Originalversion – Automix spielt sie nur mit ⭐ oder als Wunsch">${esc(versionOf(t))}</span>` : ''}</td><td>${esc(t.artist || '')}</td><td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td><td>${t.key || ''}</td>
     <td>${t.en ? `<span class="en"><i style="width:${t.en * 10}%"></i></span>` : ''}</td><td class="num">${t.dur ? fmt(t.dur) : ''}</td><td class="num">${t.year || ''}</td><td title="${esc([t.genre, t.dzg].filter(Boolean).join(' · '))}">${genreFamily(t) === 'other' ? '<span class="hint">–</span>' : GENRE_LABEL[genreFamily(t)]}</td><td>${popCell(t)}</td><td class="act"><button data-fav="${t.id}" class="mk${t.fav ? ' on' : ''}" title="⭐ Party-Hit: bevorzugt spielen">⭐</button><button data-ban="${t.id}" class="mk${t.ban ? ' on' : ''}" title="⛔ nie automatisch spielen">⛔</button></td><td>${statusChip(t)}</td></tr>`).join('');
   $('#libTbl').innerHTML = `<table><thead><tr><th style="width:96px"></th>${th('title', 'Titel')}${th('artist', 'Interpret')}${th('bpm', 'BPM')}${th('key', 'Key')}${th('en', 'Energie')}${th('dur', 'Länge')}${th('year', 'Jahr')}<th>Genre</th>${th('pop', 'Bekanntheit')}<th></th>${th('status', 'Status')}</tr></thead><tbody>${rows}</tbody></table>`
     + (lib.length ? '' : '<div class="hint" style="padding:20px">Noch keine Songs – „＋ Ordner“ wählen oder Dateien hierher ziehen. Die Analyse (BPM, Beatgrid, Tonart, Intro/Outro) läuft automatisch im Hintergrund.</div>');
@@ -344,6 +344,29 @@ function sameWork(a, b) {
   const A = artTokens(a.artist), B = artTokens(b.artist); if (!A.size || !B.size) return true;
   for (const w of A) if (B.has(w)) return true; return false;                  // kurzer Titel („Hello“): nur bei gleichem Interpreten
 }
+/* ---------- Originalversion? „Remix“, „Extended“, „Live“ … ≠ Original; „Radio Edit“, „Remastered“, „feat.“ = Original ---------- */
+const ORIGINAL_OK = /\b(radio|single|album|original|short|7"?|7 inch)\s+(edit|mix|version|cut)\b|\bremaster(ed)?\b|\b(feat|ft|featuring|with)\b/gi;
+const VERSION_TAGS = [
+  ['Remix', /\b(remix(es|ed)?|rmx|re-?mix|rework(ed)?|bootleg|flip|vip mix)\b/i], ['Mashup', /\b(mash-?up|megamix|medley)\b/i],
+  ['Extended', /\b(extended|maxi|12 ?inch|long version|full length)\b|\b12"/i], ['Club-Mix', /\b(club|dub|dance|disco|house|techno|trance|edm|tech)\s+(mix|version|edit)\b/i],
+  ['Mix', /\b[a-z0-9.'&]+(\s[a-z0-9.'&]+)?\s(mix|edit|version)\b/i],
+  ['Live', /\b(live|unplugged|in concert|mtv)\b/i], ['Akustik', /\b(acoustic|akustik|stripped|piano version|orchestral|symphonic)\b/i],
+  ['Instrumental', /\b(instrumental|karaoke|a ?cappella|acapella)\b/i], ['Neuaufnahme', /\b(re-?recorded|neuaufnahme|recall|reloaded|2\.0|2k\d\d|taylor'?s version|sped up|slowed)\b/i],
+  ['Demo', /\b(demo|reprise|rehearsal|outtake)\b/i]];
+function versionOf(t) {                  // '' = Original, sonst Art der Version (aus Titel-Zusatz, Album oder „A vs. B“)
+  if (t._vo != null && t._voK === t.title + '|' + t.album + '|' + t.artist) return t._vo;
+  const title = String(t.title || ''), m = title.match(/[([{].*?[)\]}]|\s[-–—]\s.*$/g) || [];   // nur Zusätze in Klammern oder nach „ - “
+  const extra = m.join(' ').replace(ORIGINAL_OK, ' '), album = String(t.album || '').replace(ORIGINAL_OK, ' ');
+  let v = '';
+  for (const [name, re] of VERSION_TAGS) if (re.test(extra)) { v = name; break; }
+  if (!v && !/greatest|best of|hits|collection|essential/i.test(album)) {               // Album verrät Live-/Remix-/Akustik-Alben
+    if (/^live$|\blive (at|in|aus|from|on|im|vom)\b|[([]live[)\]]|\bunplugged\b|\bin concert\b/i.test(album)) v = 'Live';
+    else for (const [name, re] of VERSION_TAGS) if (['Remix', 'Mashup', 'Extended', 'Akustik', 'Instrumental'].includes(name) && re.test(album)) { v = name; break; }
+  }
+  if (!v && /\s(vs\.?|versus)\s/i.test(String(t.artist || ''))) v = 'Remix';
+  t._vo = v; t._voK = t.title + '|' + t.album + '|' + t.artist; return v;
+}
+const ORIG = { only: true };              // ⚙ Setup: „Automix spielt nur Originalversionen“ (⭐ und Wünsche bleiben erlaubt)
 function workIndex(items) { const m = new Map(); for (const t of items) { if (!t) continue; const k = workKey(t); if (!m.has(k)) m.set(k, []); m.get(k).push(t); } return m; }
 const workUsed = (t, idx) => { const a = idx.get(workKey(t)); return !!(a && a.some(u => sameWork(u, t))); };
 function usedWorks() { return workIndex([...history.map(h => byId(h.id)), ...queue, D.A.item, D.B.item]); }
@@ -509,6 +532,7 @@ const DEFAULT_EXCL = 'Weihnacht, Christmas, Xmas, Advent, Kinderlied, Kinder, H�
 function excluded(t) {                  // nie automatisch: gesperrt, falsches Genre/Stichwort, zu lang/kurz
   if (t.ban) return 'gesperrt';
   if (t.dur && (t.dur > POP.maxDur || t.dur < POP.minDur)) return 'Länge';
+  if (ORIG.only && !t.fav && versionOf(t)) return 'Version: ' + versionOf(t);
   if (!exclRe) exclRe = exclusionRe();
   if (exclRe && exclRe.test(`${t.genre || ''} ${t.dzg || ''} ${t.title || ''} ${t.album || ''}`)) return 'Stichwort/Genre';
   return '';
@@ -698,7 +722,7 @@ function suggestions(n = 8) {
   const tgt = targetEn(), ref = cur || queue[0];
   const L = [];
   for (const t of lib) {
-    if (t.status !== 'ok' || played.has(t.id) || inQ.has(t.id) || pend.has(t.id) || t === cur || workUsed(t, usedW)) continue;
+    if (t.status !== 'ok' || played.has(t.id) || inQ.has(t.id) || pend.has(t.id) || t === cur || workUsed(t, usedW) || (ORIG.only && !t.fav && versionOf(t))) continue;
     let s = transitionCost(ref, t) + Math.abs((t.en || 5) - tgt) * .8 + Math.random() * .4;
     if (ref && ref.genre && t.genre) s += ref.genre.toLowerCase() === t.genre.toLowerCase() ? -.6 : .6;
     if (ref && ref.year && t.year) s += Math.min(1.5, Math.abs(ref.year - t.year) / 8);
@@ -913,6 +937,9 @@ async function listOutputs(auto) {
 }
 function setupSelUi() {
   try { const w = localStorage.getItem('abidj-excl'); $('#exclWords').value = w != null ? w : DEFAULT_EXCL; } catch (e) { $('#exclWords').value = DEFAULT_EXCL; }
+  try { ORIG.only = localStorage.getItem('abidj-orig') !== '0'; } catch (e) {}
+  if ($('#origOnly')) { $('#origOnly').checked = ORIG.only; $('#origOnly').onchange = () => { ORIG.only = $('#origOnly').checked; try { localStorage.setItem('abidj-orig', ORIG.only ? '1' : '0'); } catch (e) {}
+    sugCache.key = ''; if (auto) { queue = queue.filter(q => wishOf.has(q.id)); refill(); renderQueue(); } toast(ORIG.only ? 'Automix: nur Originalversionen' : 'Automix: auch Remixe & Versionen'); }; }
   $('#exclWords').onchange = () => { try { localStorage.setItem('abidj-excl', $('#exclWords').value); } catch (e) {} exclRe = null; if (auto) { queue = queue.filter(q => wishOf.has(q.id)); refill(); renderQueue(); } };
   if ($('#retagBtn')) $('#retagBtn').onclick = () => retagLibrary(true);
   $('#popBtn').onclick = () => popFetchAll(false); $('#popTest').onclick = popTest;

@@ -16,6 +16,7 @@
 | Set-Protokoll | `app.js` · `logCsv()`, `saveLogSoon()` | pro Song: gespielt (s), Übergang, Einstieg, Bekanntheit, Rolle, Wunsch; Auto-Sicherung in userData/set-protokolle |
 | Wünsche | `app.js` · `planWish()` | beste Position in den nächsten 4; Schwelle 3,2 + Wartezeit; nach 4 Songs trotzdem; Veto ✕ |
 | Genre (v0.12) | `app.js` · `GENRE_FAMILIES`, `familyOf()`, `genreFamily()`, `GP`, `setGenre()`, `genreJump()`; `engine.js` · `chooseTransition` (`o.genreJump`) | Tag → Repertoire → Deezer-Album-Genre (`dzg`) → 12 Familien; bevorzugen: Bonus 2,2 bis 3 von 4 der letzten 4 Songs, danach Malus 1,2 (Ausnahme); nur: Kandidaten gefiltert (Pool < 8 → gemischt + Hinweis); Genre-Sprung → Echo +1,2, Cut +0,6, lange Blends abgewertet |
+| Originalversionen | `app.js` · `versionOf()`, `VERSION_TAGS`, `ORIGINAL_OK`, `ORIG.only`, `excluded()` | Profi-Regel: auf Jubiläums-/Ü40-Partys immer die bekannte Originalversion; Remix/Extended/Live nur per ⭐ oder Wunsch. Radio Edit/Remaster/feat. = Original |
 | Gäste-Vorschläge | `app.js` · `suggestions()` | `transitionCost` + Energie, Genre/Jahrzehnt-Nähe, ein Song pro Interpret |
 | Repertoire | `src/data/repertoire.csv` (= `assets/repertoire.csv`), `app.js` · `matchRep()`, `annotateAll()` | Songs werden über Titel/Interpret zugeordnet → `t.rep` (Rolle, Mitsingen, Jahr, Sprache); Ansicht 🎯 zeigt fehlende Kern-Hits |
 

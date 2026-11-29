@@ -3,7 +3,7 @@ const { check, done, makeEnv, loadEngine } = require('./helpers');
 const fam = t => t && t.startsWith('blend') ? 'blend' : t;
 async function automix(songs, setup, minutes) {
   const env = makeEnv({ quiet: true, worklet: false, api: { readFile: async () => ({ dur: 230 }) } }), ctx = env.ctx;
-  const T = env.load(['analyzer.js', 'engine.js', 'app.js', 'midi.js'], 'this.T={lib:()=>lib,history:()=>history,setAuto,autoTick,addItem,byId,sameWork,planWish,wishes:()=>wishes,onGuestRequest};').T;
+  const T = env.load(['analyzer.js', 'engine.js', 'app.js', 'midi.js'], 'this.T={lib:()=>lib,history:()=>history,setAuto,autoTick,addItem,byId,sameWork,versionOf,planWish,wishes:()=>wishes,onGuestRequest};').T;
   await new Promise(r => setTimeout(r, 30));
   songs.forEach((s, i) => T.addItem({ id: i + 1, path: '/m/' + i, size: 1, mtime: 1, ...setup(i, s), status: 'ok', title: s.title, artist: s.artist }));   // direkt „analysiert“
   T.setAuto(true);
@@ -19,6 +19,8 @@ const base = (i, extra) => ({ av: 2, bpm: 120 + (i % 7), firstBeat: .1, down: 0,
   const r1 = await automix(songs, i => base(i), 100);
   let dup = 0; for (let i = 0; i < r1.h.length; i++) for (let j = 0; j < i; j++) if (r1.T.sameWork(r1.h[i].it, r1.h[j].it)) dup++;
   check('Nie zwei Versionen desselben Songs an einem Abend', dup === 0, `(${r1.h.length} Songs, ${dup} Doppelte)`);
+  const vers = r1.h.filter(x => r1.T.versionOf(x.it));
+  check('Automix spielt nur Originalversionen (kein Remix/Maxi), Remaster zählt als Original', !vers.length && r1.h.length > 15, `(${vers.length} Versionen: ${vers.slice(0, 3).map(x => x.it.title).join(', ')})`);
   const played = r1.h[1].it, other = r1.T.lib().find(t => t !== played && r1.T.sameWork(t, played));
   r1.T.onGuestRequest({ id: other.id, name: 'Gast' }); const w = r1.T.wishes().find(x => x.id === other.id);
   check('Wunsch nach anderer Version: „lief schon“', w && w.state === 'gespielt' && /andere Version/.test(w.note), `(${w && w.note})`);
