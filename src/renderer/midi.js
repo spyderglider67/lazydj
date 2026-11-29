@@ -61,7 +61,7 @@ defFn('mixNow', 'Übergang jetzt', 'btn', () => $('#mixNow').click());
 defFn('quantize', 'Quantize an/aus', 'btn', () => $('#qBtn').click());
 
 function clickBtn(sel) { const b = $(sel); if (b) b.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
-function setKnob(n, k, v) { if (k !== 'gain' && !hwPick(n + '.' + k, v, shownK(D[n], k), `${{ hi: 'HIGH', mid: 'MID', lo: 'LOW', flt: 'FILTER' }[k]} ${n}`)) return; manualTouch(); D[n].k[k] = v; D[n].applyKnobs(); const el = $(`.strip[data-d=${n}] .knob[data-k=${k}]`); el && el._upd && el._upd(); }
+function setKnob(n, k, v) { if (k !== 'gain' && !hwPick(n + '.' + k, v, shownK(D[n], k), `${{ hi: 'HIGH', mid: 'MID', lo: 'LOW', flt: 'FILTER' }[k]} ${n}`)) return; manualTouch(); D[n].k[k] = v; D[n].applyKnobs(); const el = $(`.mixer .knob[data-d=${n}][data-k=${k}]`); el && el._upd && el._upd(); }
 function togglePfl(n) { const d = D[n]; d.pfl = !d.pfl; d.applyKnobs(); if (!outMode.four && d.pfl) toast('Vorhören braucht den 4-Kanal-Ausgang des Pults – siehe ⚙ Setup'); }
 function setPitchRange(n) { const r = D[n].range * 100, el = $('#p' + n); if (el) { el.min = -r; el.max = r; } }
 /* Soft-Takeover für Crossfader, Kanalfader, EQ, Filter: Der Automix bewegt die Regler nur auf dem Bildschirm (DDJ-ERGO hat keine

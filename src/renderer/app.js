@@ -32,11 +32,12 @@ function deckHTML(n) {
 }
 function stripHTML(n) {
   const k = (key, l, cls = '') => `<div class="kn ${cls}"><div class="knob" data-k="${key}" data-d="${n}"></div><label>${l}</label></div>`;
-  return `<div class="kcol">${k('gain', 'GAIN', 'flt')}${k('hi', 'HIGH')}${k('mid', 'MID')}${k('lo', 'LOW')}${k('flt', 'FILTER', 'flt')}</div>
+  return `<div class="kcol">${k('gain', 'GAIN', 'flt')}${k('hi', 'HIGH')}${k('mid', 'MID')}${k('lo', 'LOW')}</div>
   <div class="fcol"><div class="fwrap"><div class="vu"><i id="vu${n}"></i></div><input type="range" class="vfader" id="f${n}" min="0" max="1000" value="1000"></div>
   <button class="pfl" data-pfl="${n}" id="pfl${n}" title="Vorhören auf Kopfhörer (CUE/PFL)">🎧 CUE</button></div>`;
 }
 for (const n of ['A', 'B']) { $('#deck' + n).innerHTML = deckHTML(n); $(`.strip[data-d=${n}]`).innerHTML = stripHTML(n); }
+$('#cfilt').innerHTML = ['A', 'B'].map(n => `<div class="kn flt"><div class="knob" data-k="flt" data-d="${n}" title="Filter ${n}: links Tiefpass, rechts Hochpass, Doppelklick = Mitte"></div><label>FILTER ${n}</label></div>`).join('');   // Filter beider Decks oben in der Mitte
 
 /* ---------- Drehregler ---------- */
 function setupKnob(el, get, set, def = .5) {
@@ -50,7 +51,7 @@ function setupKnob(el, get, set, def = .5) {
   el.addEventListener('dblclick', () => { set(def); upd(); });
   el.addEventListener('wheel', e => { e.preventDefault(); set(clamp(get() - e.deltaY / 1200, 0, 1)); upd(); }, { passive: false });
 }
-$$('.strip .knob').forEach(el => {
+$$('.mixer .knob[data-d]').forEach(el => {
   const d = D[el.dataset.d], k = el.dataset.k;
   setupKnob(el, () => shownK(d, k), v => { manualTouch(); d.k[k] = v; d.applyKnobs(); });
 });
@@ -71,7 +72,7 @@ function shownK(d, k) {                   // angezeigte Reglerstellung: während
   const w = deckView(d); return w && w[k] != null ? w[k] : d.k[k];
 }
 function syncMixerUi() {                  // nach Übernahme/Änderung: Fader, Regler und Crossfader auf den echten Stand
-  for (const n of ['A', 'B']) { const f = $('#f' + n); if (f) f.value = Math.round(D[n].fader * 1000); $$(`.strip[data-d=${n}] .knob`).forEach(el => el._upd && el._upd()); }
+  for (const n of ['A', 'B']) { const f = $('#f' + n); if (f) f.value = Math.round(D[n].fader * 1000); $$(`.mixer .knob[data-d=${n}]`).forEach(el => el._upd && el._upd()); }
   const x = $('#xf'); if (x) x.value = Math.round(xf * 1000);
 }
 let mixUiOn = false;
@@ -79,7 +80,7 @@ function drawAutomation() {               // pro Bild: bewegte Regler mit Leucht
   const on = !!mix; if (!on && !mixUiOn) return; mixUiOn = on;
   for (const n of ['A', 'B']) {
     const d = D[n], w = on ? deckView(d) : null;
-    $$(`.strip[data-d=${n}] .knob`).forEach(el => { const k = el.dataset.k; if (!el._upd) return; el._upd();
+    $$(`.mixer .knob[data-d=${n}]`).forEach(el => { const k = el.dataset.k; if (!el._upd) return; el._upd();
       el.classList.toggle('auto', !!(on && k !== 'gain' && Math.abs(shownK(d, k) - d.k[k]) > .02)); });
     const fx = $('#fx' + n); if (fx) fx.classList.toggle('auto', !!(w && w.echo > .05));
     const vf = $('#f' + n); if (vf) vf.classList.toggle('auto', !!(w && (mix.from === n || mix.to === n) && d.playing && w.vol < .98));
@@ -775,7 +776,7 @@ function djSnapshot() {
     queue: queue.slice(0, 15).map(t => ({ id: t.id, title: t.title, artist: t.artist || '', bpm: t.bpm || 0, key: t.key || '', sing: !!(t.rep && t.rep.mitsingen), brk: !!t._breather, wish: wishOf.has(t.id) ? wishOf.get(t.id).names.slice(0, 2).join(', ') : '' })),
     wishes: wishes.map((w, i) => { const t = byId(w.id) || {}; return { i, title: t.title || '', artist: t.artist || '', votes: w.votes, names: w.names.slice(0, 3).join(', '), state: w.state, note: w.note }; }) };
 }
-function knobUpd(n, k) { const el = $(`.strip[data-d=${n}] .knob[data-k=${k}]`); el && el._upd && el._upd(); }
+function knobUpd(n, k) { const el = $(`.mixer .knob[data-d=${n}][data-k=${k}]`); el && el._upd && el._upd(); }
 function djCommand(m) {
   try {
     switch (m.c) {
