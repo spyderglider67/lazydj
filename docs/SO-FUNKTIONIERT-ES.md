@@ -1,6 +1,6 @@
 # So funktioniert Abi-DJ
 
-Verständliche Beschreibung von Aufbau, Arbeitsweise und verwendeten Bibliotheken (Stand v0.11).
+Verständliche Beschreibung von Aufbau, Arbeitsweise und verwendeten Bibliotheken (Stand v0.12-beta).
 Technische Details: [ARCHITEKTUR.md](ARCHITEKTUR.md) · Pult-Belegung: [MIDI-DDJ-ERGO.md](MIDI-DDJ-ERGO.md) · Fernbedienung: [FERNBEDIENUNG.md](FERNBEDIENUNG.md)
 
 ## Grundprinzip
@@ -14,7 +14,7 @@ Die App besteht aus zwei getrennten Teilen, die über eine schmale, abgesicherte
 ┌─ Hauptprozess (Node.js) ─ src/main ─────────────────────────┐
 │ main.js          Fenster, Dateidialoge, Bibliothek speichern │
 │ preload.js       sichere Brücke → window.api                 │
-│ tags.js          MP3-Tags lesen (Titel, Interpret, Jahr)     │
+│ tags.js          Tags lesen (MP3, M4A, FLAC, WAV …, Genre)   │
 │ popularity.js    Bekanntheit über Deezer abfragen            │
 │ guest-server.js  Mini-Webserver im WLAN (Gäste-Wünsche)      │
 │ dj-remote*.js    DJ-Fernbedienung (geschützter Link)         │
@@ -75,7 +75,8 @@ Etwa fünfmal pro Sekunde prüft die App:
 
 1. **Was kommt als Nächstes?** Jeder Kandidat bekommt Punkte nach Bekanntheit (zur Hauptzeit nur Hits, die größten Knaller
    für die Peak-Zeit aufheben), Ziel-Energie der Abendphase, Tempo- und Tonart-Passung, Blöcken nach Ära, Mitsing-Momenten,
-   Atempausen und Abwechslung. Ausgeschlossen sind bereits gespielte Songs **und andere Versionen davon** (Remix, Maxi,
+   Atempausen, Abwechslung und – falls gewählt – **Genre** (bevorzugt ≈ 3 von 4 Songs oder nur ein Genre;
+   Tag-Genre, sonst Repertoire, sonst Deezer-Album-Genre, vereinheitlicht auf 12 Familien). Ausgeschlossen sind bereits gespielte Songs **und andere Versionen davon** (Remix, Maxi,
    Remaster …), ⛔-Songs, Weihnachtslieder usw.
 2. **Wo raus, wo rein?** Ausstieg im Spielzeit-Fenster (Hauptzeit 2:15–3:15) an einer Phrasengrenze, gern nach dem Refrain.
    Einstieg so, dass der Bass des neuen Songs genau beim Bass-Swap einsetzt; lange Intros werden übersprungen.

@@ -229,6 +229,7 @@ function chooseTransition(a, b, curBpm, o) {
   } else {
     C.echo = 1.6 + (up <= -2 ? .6 : 0); C.riser = peak ? 1.4 : .6; C.cut = 1.0; C.drop = hasChorus && peak ? 1.1 : -9;
   }
+  if (o.genreJump) { C.echo = (C.echo ?? 0) + 1.2; C.cut = (C.cut ?? 0) + .6; if (C.blend32 > -9) C.blend32 -= 1; if (C.blend16 > -9) C.blend16 -= .6; }   // Stilbruch: lieber Echo-Out/Cut
   const rec = o.recent || [], h = ((a.id || 1) * 31 + (b.id || 7) * 17) % 97;
   let best = 'blend16', bs = -1e9, i = 0;
   for (const [k, v] of Object.entries(C)) {

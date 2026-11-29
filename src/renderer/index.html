@@ -52,6 +52,8 @@
       <select id="mood"><option value="evening">Abendverlauf (Warm-up → Peak)</option><option value="party">Party durchgehend</option><option value="peak">Peak-Time</option><option value="chill">Entspannt / Dinner</option></select>
       <label>Publikum: Jahrgang ca. <input type="number" id="birth" value="1967" min="1930" max="2015" style="width:70px" title="Geburtsjahr des Hauptpublikums – bestimmt die Kern-Ära (Jahrgang +12 bis +25)"></label>
       <label class="chk"><input type="checkbox" id="autoWish" checked> Wünsche automatisch einplanen</label>
+      <label>Genre <span class="hint">(Tippen: bevorzugen · Halten: nur)</span></label>
+      <div class="gchips" id="gChips"></div>
     </div>
   </nav>
   <div class="view act" id="v-lib">
@@ -82,7 +84,7 @@
         <div class="hint" id="outInfo"></div>
       </section>
       <section><h3>🎯 Songauswahl</h3>
-        <div class="row" style="margin:0"><button id="popBtn">🌐 Bekanntheit abrufen (Deezer)</button><button id="popTest" class="small">Test-Abfrage</button></div>
+        <div class="row" style="margin:0"><button id="popBtn">🌐 Bekanntheit & Genre abrufen (Deezer)</button><button id="popTest" class="small">Test-Abfrage</button></div>
         <div class="hint" id="popInfo"></div>
         <div class="hint">Kostenlos, nicht-kommerziell; gesendet werden nur Interpret und Titel. Ergebnis wird gespeichert – auf der Party ist kein Internet nötig.</div>
         <label style="flex-direction:column;align-items:stretch">Nie automatisch spielen (Genre/Titel enthält, Komma-getrennt):<input type="text" id="exclWords" style="width:100%"></label>

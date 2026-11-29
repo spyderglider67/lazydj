@@ -8,7 +8,8 @@ const CMDS = {
   qNext: { id: 'int' }, qEnd: { id: 'int' }, qUp: { i: 'int' }, qDel: { i: 'int' },
   wOk: { i: 'int' }, wNext: { i: 'int' }, wNo: { i: 'int' },
   xf: { v: 'num' }, master: { v: 'num' }, filter: { d: ['A', 'B'], v: 'num' }, lowKill: { d: ['A', 'B'], on: 'bool' },
-  play: { d: ['A', 'B'] }, echoOut: { d: ['A', 'B'] }, qBan: { i: 'int' }, ban: { d: ['A', 'B'] }
+  play: { d: ['A', 'B'] }, echoOut: { d: ['A', 'B'] }, qBan: { i: 'int' }, ban: { d: ['A', 'B'] },
+  genre: { g: ['all', 'pop', 'rock', 'metal', 'house', 'techno', 'disco', 'hiphop', 'rnb', 'schlager', 'ndw', 'latin', 'calm', 'other'], only: 'bool' }
 };
 function validate(m) {
   const spec = m && typeof m.c === 'string' && Object.prototype.hasOwnProperty.call(CMDS, m.c) ? CMDS[m.c] : null; if (!spec) return null;

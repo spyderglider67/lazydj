@@ -120,7 +120,7 @@ $('#mixNow').onclick = () => {
   initAudio(); const cur = curDeck(); if (!cur || mix) return; const idle = D[other(cur.n)];
   if (!idle.buf) { toast('Erst einen Song auf das andere Deck laden'); return; }
   if (auto && queue[0] === idle.item) queue.shift();
-  const p = planTransition(cur, idle, true, nextStyle, { base: targetEn(), bKnown: known(idle.item) ?? 50, recent: recentMixTypes() }); nextStyle = 'auto'; commitMix(p); releaseTempo(idle.n); onTrackStarted(idle.item); renderQueue();
+  const p = planTransition(cur, idle, true, nextStyle, { base: targetEn(), bKnown: known(idle.item) ?? 50, recent: recentMixTypes(), genreJump: genreJump(cur.item, idle.item) }); nextStyle = 'auto'; commitMix(p); releaseTempo(idle.n); onTrackStarted(idle.item); renderQueue();
 };
 async function loadDeck(n, it) {
   const d = D[n]; if (!it) return; if (d.playing) { toast(`Deck ${n} spielt gerade – erst stoppen`); return; }
@@ -135,7 +135,7 @@ function renderDeck(n) {
 }
 
 /* ---------- Bibliothek: Laden, Speichern, Import ---------- */
-const SAVE_KEYS = ['id', 'path', 'size', 'mtime', 'title', 'artist', 'year', 'genre', 'status', 'bpm', 'firstBeat', 'down', 'phr', 'nBars', 'introBars', 'outroBar', 'conf', 'key', 'en', 'dur', 'plays', 'last', 'cues', 'pop', 'popAt', 'fav', 'ban', 'av', 'bass', 'voc', 'rpt', 'bassIn', 'vocIn', 'chorus'];
+const SAVE_KEYS = ['id', 'path', 'size', 'mtime', 'title', 'artist', 'year', 'genre', 'status', 'bpm', 'firstBeat', 'down', 'phr', 'nBars', 'introBars', 'outroBar', 'conf', 'key', 'en', 'dur', 'plays', 'last', 'cues', 'pop', 'popAt', 'fav', 'ban', 'av', 'bass', 'voc', 'rpt', 'bassIn', 'vocIn', 'chorus', 'dzg', 'tagV', 'album'];
 let saveT = 0;
 function scheduleSave() {
   clearTimeout(saveT);
@@ -239,7 +239,7 @@ function updAnal() {
 
 /* ---------- Tabellen ---------- */
 let libT = 0;
-function renderLibSoon() { if (libT) return; libT = setTimeout(() => { libT = 0; renderLib(); pushLibGuests(); renderRep(); }, 600); }
+function renderLibSoon() { if (libT) return; libT = setTimeout(() => { libT = 0; renderLib(); pushLibGuests(); renderRep(); renderGenres(); }, 600); }
 function statusChip(t) {
   if (t.status === 'ok') { if (history.some(h => h.id === t.id)) return '<span class="chip mu">gespielt</span>'; return t.conf < 3 ? '<span class="chip wa" title="Kein klarer Beat – Übergang per Echo-Out">Beat unsicher</span>' : '<span class="chip ok">✓</span>'; }
   return { neu: '<span class="chip mu">wartet</span>', analysiere: '<span class="chip wa">analysiere…</span>', fehler: `<span class="chip er" title="${esc(t.err || '')}">Fehler</span>`, fehlt: '<span class="chip er">Datei fehlt</span>' }[t.status] || '';
@@ -254,8 +254,8 @@ function renderLib() {
   const rows = L.slice(0, 4000).map(t => `<tr data-id="${t.id}" class="${D.A.item === t ? 'playA' : D.B.item === t ? 'playB' : ''}${t.status !== 'ok' ? ' dim' : ''}${t.id === selId ? ' sel' : ''}">
     <td class="act">${t.status === 'ok' ? `<button data-ld="A:${t.id}">A</button> <button data-ld="B:${t.id}">B</button> <button data-qa="${t.id}">＋</button>` : ''}</td>
     <td>${esc(t.title)}</td><td>${esc(t.artist || '')}</td><td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td><td>${t.key || ''}</td>
-    <td>${t.en ? `<span class="en"><i style="width:${t.en * 10}%"></i></span>` : ''}</td><td class="num">${t.dur ? fmt(t.dur) : ''}</td><td class="num">${t.year || ''}</td><td>${popCell(t)}</td><td class="act"><button data-fav="${t.id}" class="mk${t.fav ? ' on' : ''}" title="⭐ Party-Hit: bevorzugt spielen">⭐</button><button data-ban="${t.id}" class="mk${t.ban ? ' on' : ''}" title="⛔ nie automatisch spielen">⛔</button></td><td>${statusChip(t)}</td></tr>`).join('');
-  $('#libTbl').innerHTML = `<table><thead><tr><th style="width:96px"></th>${th('title', 'Titel')}${th('artist', 'Interpret')}${th('bpm', 'BPM')}${th('key', 'Key')}${th('en', 'Energie')}${th('dur', 'Länge')}${th('year', 'Jahr')}${th('pop', 'Bekanntheit')}<th></th>${th('status', 'Status')}</tr></thead><tbody>${rows}</tbody></table>`
+    <td>${t.en ? `<span class="en"><i style="width:${t.en * 10}%"></i></span>` : ''}</td><td class="num">${t.dur ? fmt(t.dur) : ''}</td><td class="num">${t.year || ''}</td><td title="${esc([t.genre, t.dzg].filter(Boolean).join(' · '))}">${genreFamily(t) === 'other' ? '<span class="hint">–</span>' : GENRE_LABEL[genreFamily(t)]}</td><td>${popCell(t)}</td><td class="act"><button data-fav="${t.id}" class="mk${t.fav ? ' on' : ''}" title="⭐ Party-Hit: bevorzugt spielen">⭐</button><button data-ban="${t.id}" class="mk${t.ban ? ' on' : ''}" title="⛔ nie automatisch spielen">⛔</button></td><td>${statusChip(t)}</td></tr>`).join('');
+  $('#libTbl').innerHTML = `<table><thead><tr><th style="width:96px"></th>${th('title', 'Titel')}${th('artist', 'Interpret')}${th('bpm', 'BPM')}${th('key', 'Key')}${th('en', 'Energie')}${th('dur', 'Länge')}${th('year', 'Jahr')}<th>Genre</th>${th('pop', 'Bekanntheit')}<th></th>${th('status', 'Status')}</tr></thead><tbody>${rows}</tbody></table>`
     + (lib.length ? '' : '<div class="hint" style="padding:20px">Noch keine Songs – „＋ Ordner“ wählen oder Dateien hierher ziehen. Die Analyse (BPM, Beatgrid, Tonart, Intro/Outro) läuft automatisch im Hintergrund.</div>');
   $('#nLib').textContent = lib.length;
 }
@@ -276,7 +276,7 @@ function renderQueue() {
   const cur = curDeck(); let prev = cur && cur.item, h = '';
   queue.forEach((t, i) => {
     const tt = prev ? chooseTransition(prev, t, prev.bpm, { base: targetEn(), bKnown: known(t) ?? 50 }).label : '', w = wishOf.get(t.id);
-    const tags = `${t._breather ? '<span class="chip wa" title="Atempause">☕</span> ' : ''}${t.rep && t.rep.mitsingen ? '<span class="chip ok" title="Mitsing-Song">🎤</span> ' : ''}${songGroup(t) ? `<span class="chip mu">${groupLabel(songGroup(t))}</span>` : ''}`;
+    const tags = `<span class="chip mu" title="${esc(t.genre || t.dzg || '')}">${GENRE_LABEL[genreFamily(t)]}</span> ${t._breather ? '<span class="chip wa" title="Atempause">☕</span> ' : ''}${t.rep && t.rep.mitsingen ? '<span class="chip ok" title="Mitsing-Song">🎤</span> ' : ''}${songGroup(t) ? `<span class="chip mu">${groupLabel(songGroup(t))}</span>` : ''}`;
     h += `<tr><td class="num">${i + 1}</td><td>${esc(t.title)} ${tags}</td><td>${esc(t.artist || '')}</td><td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td><td>${t.key || ''}</td>
       <td><span class="en"><i style="width:${(t.en || 0) * 10}%"></i></span></td><td class="tnote">${esc(tt)}</td><td>${w ? '📱 ' + esc(w.names.slice(0, 2).join(', ')) : ''}</td>
       <td class="act"><button data-qu="${i}" title="nach oben">↑</button> <button data-qx="${i}" title="nur diesmal streichen">✕</button> <button data-qban="${i}" title="⛔ nie wieder automatisch">⛔</button></td></tr>`;
@@ -406,6 +406,85 @@ function djScore(t, st) {
   if (t.artist && st.arts.includes(t.artist)) s += DJ.artistLock;
   return s;
 }
+/* ---------- 🎼 Genres: Familien, bevorzugen, nur ---------- */
+// Reihenfolge = Priorität der Zuordnung (spezifisch vor allgemein)
+const GENRE_FAMILIES = [
+  ['schlager', 'Schlager & Party', /schlager|volksmusik|volkst|discofox|ballermann|apr[eè]s|oktoberfest|stimmungs|\bfox\b/i],
+  ['ndw', 'Deutsch & NDW', /\bndw\b|neue deutsche|deutsch|german|liedermacher|krautrock/i],
+  ['metal', 'Metal', /metal|thrash|doom|grindcore/i],
+  ['pop', 'Pop', /dance.?pop|pop.?dance|europop|electro.?pop|synth.?pop|new wave|teen pop|k.?pop/i],
+  ['techno', 'Techno & Trance', /techno|minimal|hard.?style|industrial|acid|rave|trance|psy/i],
+  ['house', 'Dance & House', /house|edm|euro.?dance|dance|electro|electronic|elektro|club|big room|garage|dubstep|drum.?(&|and|n).?bass|dnb|jungle|breakbeat|eurobeat/i],
+  ['disco', 'Disco & Italo', /disco|italo|hi.?nrg|boogie/i],
+  ['hiphop', 'Hip-Hop & Rap', /hip.?hop|\brap\b|trap|gangsta|grime/i],
+  ['rnb', 'Soul, Funk & R&B', /r ?& ?b|r ?n ?b|rnb|soul|funk|motown|gospel/i],
+  ['latin', 'Latin & Reggae', /latin|reggae|reggaeton|salsa|samba|bossa|dancehall|\bska\b|tango|afro|cumbia|kizomba|bachata/i],
+  ['rock', 'Rock', /rock|punk|grunge|alternative|indie|brit|emo|rockabilly|guitar/i],
+  ['calm', 'Ruhig: Jazz, Folk & Lounge', /ballad|easy|lounge|chill|ambient|jazz|blues|classical|klassik|swing|chanson|acoustic|singer.?songwriter|folk|country|soundtrack|film|musical|new age|instrumental|bluegrass|opera/i],
+  ['pop', 'Pop', /pop|top ?40|chart|vocal|adult contemporary|oldies/i]
+];
+const GENRE_LABEL = Object.fromEntries([...GENRE_FAMILIES.map(([id, l]) => [id, l]), ['other', 'Sonstige']]);
+const GENRE_IDS = [...new Set(GENRE_FAMILIES.map(f => f[0])), 'other'];
+const GENRE = { share: .75, bonusHigh: 2.2, bonusLow: -1.2, window: 4 };  // „deutlich, mit Ausnahmen“: ca. 3 von 4 Songs – ist das Soll erreicht, darf (soll) ein anderes Genre kommen
+function familyOf(g) { g = String(g || ''); if (!g.trim()) return null; for (const [id, , re] of GENRE_FAMILIES) if (re.test(g)) return id; return null; }
+function genreFamily(t) {
+  const k = `${t.genre}|${t.dzg}|${t.rep && t.rep.genre}`;
+  if (t._gf && t._gfK === k) return t._gf;
+  const f = familyOf(t.genre) || familyOf(t.rep && t.rep.genre) || familyOf(t.dzg) || 'other';
+  t._gf = f; t._gfK = k; return f;
+}
+const NEAR = new Set(['pop|rock', 'pop|disco', 'pop|house', 'pop|ndw', 'pop|rnb', 'pop|latin', 'pop|schlager', 'pop|hiphop', 'pop|calm', 'house|techno', 'house|disco', 'house|latin',
+  'disco|rnb', 'disco|schlager', 'rnb|hiphop', 'ndw|schlager', 'ndw|rock', 'rock|metal', 'rock|calm', 'calm|rnb']);
+function genreJump(a, b) { if (!a || !b) return false; const x = genreFamily(a), y = genreFamily(b); if (x === y || x === 'other' || y === 'other') return false; return !NEAR.has(`${x}|${y}`) && !NEAR.has(`${y}|${x}`); }
+const GP = { mode: null, set: new Set(), warned: false };              // Genre-Wahl im Automix
+function genreShare() {                                                 // Anteil des Wunsch-Genres in den letzten Songs (gespielt + geplant)
+  const seq = [...history.map(h => byId(h.id)), ...queue].filter(Boolean).slice(-GENRE.window);
+  return seq.length ? seq.filter(t => GP.set.has(genreFamily(t))).length / seq.length : 0;
+}
+function genreCounts() { const c = Object.fromEntries(GENRE_IDS.map(id => [id, 0])); for (const t of lib) if (t.status === 'ok' && !t.ban) c[genreFamily(t)]++; return GENRE_IDS.map(id => ({ id, label: GENRE_LABEL[id], n: c[id] })); }
+function setGenre(g, only) {
+  if (g === 'all' || !GENRE_IDS.includes(g)) { GP.mode = null; GP.set = new Set(); }
+  else if (only) { if (GP.mode === 'only' && GP.set.size === 1 && GP.set.has(g)) { GP.mode = null; GP.set = new Set(); } else { GP.mode = 'only'; GP.set = new Set([g]); } }
+  else { if (GP.mode === 'only') GP.set = new Set(); GP.set.has(g) ? GP.set.delete(g) : GP.set.add(g); GP.mode = GP.set.size ? 'prefer' : null; }
+  GP.warned = false;
+  try { localStorage.setItem('abidj-genre', JSON.stringify({ mode: GP.mode, set: [...GP.set] })); } catch (e) {}
+  renderGenres();
+  const names = [...GP.set].map(id => GENRE_LABEL[id]).join(' + ');
+  toast(GP.mode === 'only' ? `🎼 Nur noch: ${names}` : GP.mode === 'prefer' ? `🎼 Bevorzugt: ${names}` : '🎼 Alle Genres gemischt');
+  if (auto) { queue = queue.filter(q => wishOf.has(q.id)); refill(); renderQueue(); }
+  if (API.setDjState) API.setDjState(djSnapshot());
+}
+function renderGenres() {
+  const box = $('#gChips'); if (!box) return;
+  const list = genreCounts().filter(g => g.n > 0);
+  box.innerHTML = `<button class="gchip${!GP.mode ? ' on' : ''}" data-genre="all">Alle</button>` + list.map(g => {
+    const on = GP.set.has(g.id), only = on && GP.mode === 'only';
+    return `<button class="gchip${on ? ' on' : ''}${only ? ' only' : ''}" data-genre="${g.id}" title="Tippen: bevorzugen (ca. 3 von 4 Songs) · Gedrückt halten oder Rechtsklick: nur dieses Genre">${only ? '🔒 ' : ''}${esc(g.label)} <em>${g.n}</em></button>`;
+  }).join('');
+}
+(function genreUi() {
+  const box = $('#gChips'); if (!box || !box.addEventListener) return; let timer = null, longDone = false;
+  const target = e => e.target && e.target.closest ? e.target.closest('[data-genre]') : null;
+  box.addEventListener('pointerdown', e => { const b = target(e); if (!b) return; longDone = false; timer = setTimeout(() => { longDone = true; setGenre(b.dataset.genre, true); }, 550); });
+  const stop = () => clearTimeout(timer); box.addEventListener('pointerup', stop); box.addEventListener('pointerleave', stop);
+  box.addEventListener('click', e => { const b = target(e); if (!b || longDone) return; setGenre(b.dataset.genre, false); });
+  box.addEventListener('contextmenu', e => { const b = target(e); if (!b) return; e.preventDefault(); setGenre(b.dataset.genre, true); });
+})();
+
+/* ---------- Tags bestehender Songs nachlesen (Genre auch aus M4A/FLAC/WAV …) ---------- */
+let retagRunning = false;
+async function retagLibrary() {
+  if (retagRunning || !API.fileInfo) return; retagRunning = true; let n = 0;
+  for (const t of lib) {
+    if ((t.tagV || 0) >= 2 || !t.path) continue;
+    try { const f = await API.fileInfo(t.path);
+      if (f) { if (f.genre && !t.genre) t.genre = f.genre; if (f.year && !t.year) t.year = f.year; if (f.album && !t.album) t.album = f.album; if (f.artist && !t.artist) t.artist = f.artist; t._gf = null; } } catch (e) {}
+    t.tagV = 2;
+    if (++n % 200 === 0) { scheduleSave(); renderGenres(); await new Promise(r => setTimeout(r, 20)); }
+  }
+  retagRunning = false; if (n) { scheduleSave(); renderGenres(); renderLibSoon(); }
+}
+
 /* Bekanntheit 0–100: ⭐ = 100, Repertoire-Hit ≥ 80, sonst Deezer-Wert; unbekannt = null */
 function known(t) { if (t.fav) return 100; const r = t.rep ? 80 : 0; return t.pop != null ? Math.max(t.pop, r) : (t.rep ? 80 : null); }
 const POP = { peak: 60, warm: 35, unknownAs: 40, minPool: 40, weight: 1.5, favBonus: .8, maxDur: 540, minDur: 90,
@@ -420,21 +499,28 @@ function excluded(t) {                  // nie automatisch: gesperrt, falsches G
   if (t.ban) return 'gesperrt';
   if (t.dur && (t.dur > POP.maxDur || t.dur < POP.minDur)) return 'Länge';
   if (!exclRe) exclRe = exclusionRe();
-  if (exclRe && exclRe.test(`${t.genre || ''} ${t.title || ''} ${t.album || ''}`)) return 'Stichwort/Genre';
+  if (exclRe && exclRe.test(`${t.genre || ''} ${t.dzg || ''} ${t.title || ''} ${t.album || ''}`)) return 'Stichwort/Genre';
   return '';
 }
 function pickNext(prev, exclude) {
   const played = playedIds(), st = djState(); if (prev) st.prev = prev;
   const used = workIndex([...history.map(h => byId(h.id)), ...queue, D.A.item, D.B.item, ...[...exclude].map(byId)]);
   const cands = lib.filter(t => t.status === 'ok' && !played.has(t.id) && !exclude.has(t.id) && !excluded(t) && !workUsed(t, used));
+  let src = cands;
+  if (GP.mode === 'only' && GP.set.size) {                            // „nur dieses Genre“
+    const g = cands.filter(t => GP.set.has(genreFamily(t))); if (g.length) src = g; else if (!GP.warned) { GP.warned = true; toast('Keine passenden Songs mehr im gewählten Genre – spiele gemischt'); }
+  }
   let thr = st.base >= 7 ? POP.peak : POP.warm, pool;                // Hauptzeit: nur bekannte Songs
-  for (;;) { pool = cands.filter(t => t.fav || (known(t) ?? POP.unknownAs) >= thr); if (pool.length >= POP.minPool || thr <= 0) break; thr -= 10; }
+  const minPool = GP.mode === 'only' ? 8 : POP.minPool;
+  for (;;) { pool = src.filter(t => t.fav || (known(t) ?? POP.unknownAs) >= thr); if (pool.length >= minPool || thr <= 0) break; thr -= 10; }
+  const prefBonus = GP.mode === 'prefer' && GP.set.size ? (genreShare() < GENRE.share ? GENRE.bonusHigh : GENRE.bonusLow) : 0;
   let best = null, bs = 1e9;
   for (const t of pool) {
     let s = djScore(t, st); const k = known(t) ?? POP.unknownAs;
     if (st.base >= 7) s -= (k - 50) / 50 * POP.weight;                        // Hauptzeit: je bekannter, desto besser
     else s += Math.abs(k - 55) / 50 * POP.weight * .6 + (k >= POP.saveTop && !t.fav ? POP.saveTopPenalty : 0);   // Warm-up: bekannt, aber Knaller aufheben
     if (t.fav) s -= POP.favBonus;
+    if (prefBonus && GP.set.has(genreFamily(t))) s -= prefBonus;     // bevorzugtes Genre: ca. 3 von 4 Songs
     if (s < bs) { bs = s; best = t; }
   }
   if (best) best._breather = st.breather;
@@ -447,20 +533,21 @@ let popJob = null;
 async function popFetchAll(force) {
   if (!API.popLookup) { toast('Nur in der Desktop-App verfügbar'); return; }
   if (popJob) { popJob.stop = true; return; }
-  const todo = lib.filter(t => t.status === 'ok' && t.title && (force || t.pop == null) && !(t.popAt && !force && Date.now() - t.popAt < 30 * 864e5));
-  if (!todo.length) { toast('Alle Songs haben schon einen Bekanntheitswert'); return; }
+  const todo = lib.filter(t => t.status === 'ok' && t.title && (force || t.pop == null || t.dzg === undefined) && !(t.popAt && t.dzg !== undefined && !force && Date.now() - t.popAt < 30 * 864e5));
+  if (!todo.length) { toast('Alle Songs haben schon Bekanntheit und Genre'); return; }
   popJob = { stop: false, done: 0, found: 0, total: todo.length };
   $('#popBtn').textContent = '⏹ Abruf stoppen'; let errs = 0;
   for (const t of todo) {
     if (popJob.stop) break;
     const r = await API.popLookup(t.artist || '', t.title);
     popJob.done++;
-    if (r && r.found) { t.pop = r.pop; popJob.found++; } else if (r && r.error) { errs++; if (errs >= 5) { toast('Deezer antwortet nicht: ' + r.error); break; } } else t.pop = t.pop ?? null;
+    if (r && r.found) { t.pop = r.pop; t.dzg = r.dzGenre || ''; t._gf = null; popJob.found++; }
+    else if (r && !r.error) t.dzg = ''; else if (r && r.error) { errs++; if (errs >= 5) { toast('Deezer antwortet nicht: ' + r.error); break; } } else t.pop = t.pop ?? null;
     if (!(r && r.error)) t.popAt = Date.now();
     if (popJob.done % 25 === 0) { $('#popInfo').textContent = `${popJob.done} / ${popJob.total} abgefragt · ${popJob.found} gefunden`; scheduleSave(); renderLibSoon(); }
   }
   $('#popInfo').textContent = `Fertig: ${popJob.done} abgefragt · ${popJob.found} gefunden` + (popJob.stop ? ' (gestoppt)' : '');
-  popJob = null; $('#popBtn').textContent = '🌐 Bekanntheit abrufen (Deezer)'; scheduleSave(); renderLib(); if (auto) { queue = queue.filter(q => wishOf.has(q.id)); refill(); renderQueue(); }
+  popJob = null; $('#popBtn').textContent = '🌐 Bekanntheit & Genre abrufen (Deezer)'; scheduleSave(); renderLib(); if (auto) { queue = queue.filter(q => wishOf.has(q.id)); refill(); renderQueue(); }
 }
 async function popTest() {
   if (!API.popLookup) return; const it = selItem() || lib.find(t => t.status === 'ok' && t.artist) || { artist: 'a-ha', title: 'Take On Me' };
@@ -540,7 +627,7 @@ function autoTick() {
     nextPlan = null; return;
   }
   if (!idle.buf) return;
-  nextPlan = planTransition(cur, idle, false, nextStyle, { playWin: playWindow(cur.item, targetEn()), startOff: cur.startOff, base: targetEn(), bKnown: known(idle.item) ?? 50, recent: recentMixTypes() });
+  nextPlan = planTransition(cur, idle, false, nextStyle, { playWin: playWindow(cur.item, targetEn()), startOff: cur.startOff, base: targetEn(), bKnown: known(idle.item) ?? 50, recent: recentMixTypes(), genreJump: genreJump(cur.item, idle.item) });
   if (nextPlan.t0 - now < 1.5) { queue.shift(); nextStyle = 'auto'; commitMix(nextPlan); releaseTempo(idle.n); const it = idle.item; nextPlan = null; onTrackStarted(it); }
 }
 setInterval(autoTick, 200);
@@ -626,7 +713,7 @@ function djSnapshot() {
   let next = null;
   if (!mix && nextPlan && D[nextPlan.to].item) next = { title: D[nextPlan.to].item.title, in: Math.max(0, nextPlan.t0 - now), label: nextPlan.label + (nextStyle !== 'auto' ? '' : '') };
   else if (!mix && queue[0]) next = { title: queue[0].title, label: nextStyle !== 'auto' ? STYLE_LABEL[nextStyle] : '' };
-  return { auto, style: nextStyle, xf, master: masterV, mix: mix ? { label: mix.label, rem: Math.max(0, mix.tEnd - now) } : null, next,
+  return { genres: genreCounts().filter(g => g.n > 0).map(g => ({ id: g.id, label: g.label, n: g.n })), gp: { mode: GP.mode, set: [...GP.set] }, auto, style: nextStyle, xf, master: masterV, mix: mix ? { label: mix.label, rem: Math.max(0, mix.tEnd - now) } : null, next,
     decks: { A: deck('A'), B: deck('B') },
     queue: queue.slice(0, 15).map(t => ({ id: t.id, title: t.title, artist: t.artist || '', bpm: t.bpm || 0, key: t.key || '', sing: !!(t.rep && t.rep.mitsingen), brk: !!t._breather, wish: wishOf.has(t.id) ? wishOf.get(t.id).names.slice(0, 2).join(', ') : '' })),
     wishes: wishes.map((w, i) => { const t = byId(w.id) || {}; return { i, title: t.title || '', artist: t.artist || '', votes: w.votes, names: w.names.slice(0, 3).join(', '), state: w.state, note: w.note }; }) };
@@ -652,6 +739,7 @@ function djCommand(m) {
       case 'play': { const b = $(`[data-play=${m.d}]`); if (b) b.dispatchEvent(new MouseEvent('click', { bubbles: true })); break; }
       case 'qBan': queueBan(m.i); break;
       case 'ban': { const it = D[m.d] && D[m.d].item; if (it) { it.ban = true; it.fav = false; scheduleSave(); renderLibSoon(); toast('⛔ Fernbedienung: nie wieder automatisch – ' + it.title); } break; }
+      case 'genre': setGenre(m.g, !!m.only); break;
       case 'echoOut': manualTouch(); if (!echoOutNow(m.d)) toast('Echo-Out: Deck ' + m.d + ' spielt nicht'); break;
     }
   } catch (e) { console.warn('Fernbedienung', m, e); }
@@ -851,6 +939,8 @@ function renderMidiTable() {
   if (API.repertoire) { try { REP = parseRep(await API.repertoire()); } catch (e) {} }
   try { const b = localStorage.getItem('abidj-birth'); if (b) $('#birth').value = b; } catch (e) {}
   annotateAll();
+  try { const g = JSON.parse(localStorage.getItem('abidj-genre') || 'null'); if (g && g.set) { GP.mode = g.mode; GP.set = new Set(g.set.filter(x => GENRE_IDS.includes(x))); if (!GP.set.size) GP.mode = null; } } catch (e) {}
+  renderGenres(); setTimeout(retagLibrary, 3000);
   renderLib(); renderQueue(); renderWishes(); renderHist(); renderRep(); updAnal(); updStatus(); pushLibGuests();
   requestAnimationFrame(loop);
   await new Promise(r => setTimeout(r, 0));          // midi.js ist dann sicher geladen

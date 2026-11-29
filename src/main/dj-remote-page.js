@@ -32,7 +32,8 @@ nav button{flex:1;border:0;border-radius:0;background:none;padding:12px 4px;font
 <main>
  <section class="v act" id="v-now">
   <div class="card"><div class="next" id="next">–</div><button class="big" id="mixNow">⏭ Übergang jetzt</button>
-   <div class="chips" id="style"></div></div>
+   <div class="chips" id="style"></div>
+   <label class="l">GENRE · tippen: bevorzugen · halten: nur</label><div class="chips" id="genre"></div></div>
   <div id="decks"></div>
   <div class="card"><label class="l">CROSSFADER A ◄ ► B</label><input type="range" id="xf" min="0" max="1000">
    <label class="l">MASTER</label><input type="range" id="master" min="0" max="1000"></div>
@@ -57,6 +58,11 @@ $("#mixNow").onclick=()=>send("mixNow",{},"Übergang startet im nächsten Takt")
 for(const id of ["xf","master"]){const r=$("#"+id);r.addEventListener("pointerdown",()=>drag=id);r.addEventListener("pointerup",()=>drag=null);r.addEventListener("touchend",()=>drag=null);r.oninput=()=>sendT(id,{v:r.value/1000})}
 function renderStyle(){const box=$("#style");if(!box.children.length)for(const [v,l] of STYLES){const b=el("button","",l);b.dataset.s=v;b.onclick=()=>send("style",{v},"Nächster Übergang: "+l);box.append(b)}
   box.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.s===(S.style||"auto")))}
+function renderGenre(){const box=$("#genre");box.textContent="";const gp=S.gp||{},all=el("button","",(!gp.mode?"✓ ":"")+"Alle");all.classList.toggle("on",!gp.mode);all.onclick=()=>send("genre",{g:"all"});box.append(all);
+  for(const g of S.genres||[]){const on=(gp.set||[]).includes(g.id),only=on&&gp.mode==="only",b=el("button","",(only?"🔒 ":"")+g.label+" ("+g.n+")");b.classList.toggle("on",on);if(only)b.style.background="linear-gradient(#ffad5a,#d06a10)";
+    let t=null,long=false;b.addEventListener("pointerdown",()=>{long=false;t=setTimeout(()=>{long=true;send("genre",{g:g.id,only:true},"Nur noch: "+g.label)},550)});
+    b.addEventListener("pointerup",()=>clearTimeout(t));b.addEventListener("pointerleave",()=>clearTimeout(t));b.addEventListener("contextmenu",e=>e.preventDefault());
+    b.onclick=()=>{if(!long)send("genre",{g:g.id,only:false})};box.append(b)}}
 function deckCard(n){let c=$("#dk"+n);if(c)return c;c=el("div","card deck "+n);c.id="dk"+n;
   c.innerHTML='<div class="dt"></div><div class="da"></div><div class="bar"><i></i></div><div class="meta"><span class="bpm"></span><span class="rem"></span></div>'+
    '<div class="row"><button class="pl"></button><button class="eo sm">Echo-Out</button><button class="lk sm warn">Bass weg</button><button class="bn sm" style="flex:none">⛔</button></div><label class="l">FILTER '+n+' (links Tiefpass · rechts Hochpass)</label><input type="range" class="fl" min="0" max="1000">';
@@ -65,7 +71,7 @@ function deckCard(n){let c=$("#dk"+n);if(c)return c;c=el("div","card deck "+n);c
   const f=c.querySelector(".fl");f.addEventListener("pointerdown",()=>drag="fl"+n);f.addEventListener("pointerup",()=>drag=null);f.addEventListener("touchend",()=>drag=null);f.oninput=()=>sendT("filter",{d:n,v:f.value/1000});
   f.addEventListener("dblclick",()=>{f.value=500;send("filter",{d:n,v:.5})});$("#decks").append(c);return c}
 function render(){
-  $("#auto").classList.toggle("on",!!S.auto);renderStyle();
+  $("#auto").classList.toggle("on",!!S.auto);renderStyle();const gs=JSON.stringify([S.genres,S.gp]);if(gs!==render.g){render.g=gs;renderGenre()}
   const nx=$("#next");nx.textContent="";if(S.mix){nx.append("Übergang läuft · "+S.mix.label+" · noch "+fmt(S.mix.rem))}else if(S.next){nx.append("Als Nächstes: ");nx.append(el("b","",S.next.title));nx.append((S.next.in!=null?" · in "+fmt(S.next.in):"")+(S.next.label?" · "+S.next.label:""))}else nx.append(S.auto?"Automix bereitet vor …":"Automix aus – Übergang jetzt mixt ins andere Deck");
   for(const n of ["A","B"]){const d=(S.decks||{})[n]||{},c=deckCard(n);c.classList.toggle("live",!!d.playing);c.querySelector(".dt").textContent=(n+" · ")+(d.title||"leer");c.querySelector(".da").textContent=d.artist||"";
     c.querySelector(".bar i").style.width=(d.dur?100*d.pos/d.dur:0)+"%";c.querySelector(".bpm").textContent=d.bpm?d.bpm.toFixed(1)+" BPM":"";c.querySelector(".rem").textContent=d.loop?"⟳ LOOP":d.dur?"-"+fmt(d.dur-d.pos):"";

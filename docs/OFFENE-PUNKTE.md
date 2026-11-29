@@ -48,7 +48,7 @@
 - [ ] **Automix sichtbar machen** (gewünscht 29.11.2026): Crossfader läuft während des Übergangs mit, EQ-/Filter-Regler zeigen
   Bass-Swap/Riser live, Kanal-Pegel echt; Anfassen = Übernahme ab aktueller Stellung; Fernbedienung zeigt Crossfader mit;
   DDJ-ERGO (keine Motor-Fader): Pult-Regler erst übernehmen, wenn sie die aktuelle Stellung kreuzen (Soft-Takeover wie Tempo)
-- [ ] **Genre erkennen + bevorzugtes Genre im Automix** (gewünscht 29.11.2026):
+- [x] **Genre erkennen + bevorzugtes Genre im Automix** (gewünscht 29.11.2026) – umgesetzt in v0.12.0-beta (Zweig `feature/genres`), wartet auf Windows-Test & Freigabe:
   - Grundlage: Tags aus allen Formaten (M4A, FLAC, WAV – nicht nur MP3), Genre zusätzlich von Deezer (Album-Genre beim Bekanntheits-Abruf),
     Vereinheitlichung auf ca. 12 Genre-Familien (Subgenres wie „Deep House“ → Dance/House)
   - Bedienung: Genre-Chips mit Anzahl im Automix-Bereich und auf der Fernbedienung; Tipp = bevorzugen (mehrere kombinierbar),

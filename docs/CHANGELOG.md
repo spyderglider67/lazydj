@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.0-beta (Zweig `feature/genres`, 29.11.2026) – Genres
+- **Genre-Erkennung:** Tags aus allen Formaten (MP3 ID3v1/v2 inkl. Genre-Nummern, M4A/AAC, FLAC, OGG/Opus, WAV, AIFF); vorhandene Bibliothek wird im Hintergrund nachgelesen
+- **Genre von Deezer:** beim Abruf „Bekanntheit & Genre“ kommt das Album-Genre mit (zwischengespeichert, weiterhin nur Interpret+Titel übertragen)
+- **12 Genre-Familien:** Pop, Rock, Metal, Dance & House, Techno/Trance, Disco, Hip-Hop, R&B/Soul, Schlager, NDW/Deutsch, Latin/Reggae, Ruhig – plus Sonstige
+- **Genre-Chips** im Automix-Bereich und auf der Fernbedienung: Tippen = bevorzugen (ca. 3 von 4 Songs, mehrere kombinierbar), Halten/Rechtsklick = nur dieses Genre; wirkt sofort, Wünsche bleiben
+- Großer Genre-Sprung → eher Echo-Out oder Cut statt langem Blend
+- Genre-Spalte in der Bibliothek, Genre-Chip in der Automix-Liste
+- Tests: Tags aller Formate (11), Genres (16)
+
 ## 0.11.0 – stabile Version (29.11.2026) · Feedback aus dem Windows-Test
 - **Keine Versionen desselben Songs:** Remix, Maxi, Remaster, Live, Unplugged, Neuauflage („Recall“) und Cover mit gleichem Titel gelten als ein Song – im Automix, in der Liste, bei Wünschen („lief schon – andere Version“) und Vorschlägen
 - **Früher aussteigen:** Fenster Hauptzeit 2:15–3:15, Party 2:30–3:45, ruhig 3:00–4:30, Hymnen 3:20–5:20, Wünsche 2:50–4:40 – jetzt auch ohne Struktur-Analyse; passt ein langer Blend nicht ins Fenster, wird er gekürzt statt später auszusteigen

@@ -14,7 +14,7 @@ Neuen Schlüssel erzwingen: Datei `dj-token` im App-Datenordner löschen (macOS:
 ## Funktionen
 | Ansicht | Funktionen |
 |---|---|
-| 🎛 Jetzt | beide Decks live (Titel, Fortschritt, BPM, Restzeit), nächster Übergang mit Countdown, **⏭ Übergang jetzt**, **Stil des nächsten Übergangs** (Auto, Blend 16, Blend 32, Filter, Riser, Drop, Echo-Out, Cut), Play/Pause, **Echo-Out**, **Bass weg**, Filter, Crossfader, Master, Automix an/aus |
+| 🎛 Jetzt | beide Decks live (Titel, Fortschritt, BPM, Restzeit), nächster Übergang mit Countdown, **⏭ Übergang jetzt**, **Stil des nächsten Übergangs** (Auto, Blend 16, Blend 32, Filter, Riser, Drop, Echo-Out, Cut), Play/Pause, **Echo-Out**, **Bass weg**, Filter, Crossfader, Master, Automix an/aus, **Genre** (Tippen = bevorzugen, Halten = nur dieses, „Alle“ = aufheben) |
 | 🔁 Liste | Automix-Warteschlange: nach oben, streichen (Veto) |
 | 🔎 Suchen | ganze Bibliothek durchsuchen → **⏭ als Nächstes** oder **＋ ans Ende** |
 | 📱 Wünsche | Gäste-Wünsche annehmen, vorziehen, verwerfen |

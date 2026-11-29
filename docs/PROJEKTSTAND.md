@@ -1,6 +1,6 @@
 # Projektstand Abi-DJ – Übergabe für neue Sitzungen
 
-**Stand:** 04.11.2026 · **Eigentümer:** Robert Martens · **Aktueller Zweig:** `main` = stabile Version **v0.11.0** (Tag) – neue Funktionen auf `feature/…`-Zweigen (siehe VERSIONIERUNG.md)
+**Stand:** 04.11.2026 · **Eigentümer:** Robert Martens · **Aktueller Zweig:** `main` = stabile Version **v0.11.0** (Tag) – neue Funktionen auf `feature/…`-Zweigen (siehe VERSIONIERUNG.md) · in Arbeit: `feature/genres` = **v0.12.0-beta** (Genres, wartet auf Windows-Test/Freigabe)
 **Ziel:** KI-gestützte DJ-App für das 40-jährige Abi-Jubiläum (Abi 1986) in 2026, später für beliebige Partys.
 
 ## So geht es in einer neuen Sitzung weiter
@@ -15,6 +15,7 @@
 | `v0.7.0` (Tag, = `main`) | Automix-Dramaturgie, Repertoire-Abgleich |
 | `fernbedienung` (Zweig) | + DJ-Fernbedienung fürs Handy, Übergangsstil inkl. Cut, Windows-Paket v0.8.1 (Windows-Test positiv) |
 | `dj-auswahl` (Zweig) | + Bekanntheit (Deezer), Hit-Pool, Ausschlüsse, ⭐/⛔, Set-Protokoll (v0.9) + Struktur-Analyse & Mix-Punkte (v0.10) + Versionen/kürzere Spielzeiten/Abwechslung (v0.11) – Paket v0.11 |
+| `feature/genres` (Zweig) | + Genre-Erkennung (alle Formate + Deezer), 12 Familien, Genre-Chips (bevorzugen/nur), Genre-Sprung → Echo/Cut – Paket v0.12.0-beta |
 Erledigt 29.11.2026: `dj-auswahl` (inkl. `fernbedienung`) nach `main` übernommen, Tag `v0.11.0`. Nebenzweige gelöscht (Inhalt in `main`).
 
 ## Was die App kann (Kurzfassung)
@@ -31,6 +32,7 @@ macOS & Windows.
 - Songlänge zur Hauptzeit: Nutzer fand v0.10 noch zu lang → v0.11 **2:15–3:15**. Nie zwei Versionen desselben Songs (Nutzerwunsch). Übergänge sollen abwechslungsreich sein.
 - Firmen-Mac: keine USB-Datenträger erlaubt → **Einsatz und Tests auf dem privaten Windows-Laptop** (8 Jahre alt).
 - Skill `profi-dj` (Repo `.claude/skills/profi-dj` + Claude-Konto) ist Grundlage aller DJ-Entscheidungen.
+- Genre bevorzugen = „deutlich mit Ausnahmen“ (Nutzerwahl): ca. 3 von 4 Songs; „nur“ = 100 % (bei zu kleinem Pool gemischt mit Hinweis).
 - Netzwerk nur lokales WLAN; externe Dienste nur nach Rückfrage.
 
 ## Umgebung & Stolpersteine

@@ -115,3 +115,8 @@ canvas.zoom{cursor:grab;touch-action:none}canvas.zoom.grabbing{cursor:grabbing}
 
 .mk{padding:1px 4px;font-size:11px;opacity:.35;background:none;border-color:transparent}.mk.on{opacity:1;border-color:#4a5163;background:#252932}
 .setup{grid-template-columns:1fr 1fr 1fr}
+
+/* Genre-Chips */
+.gchips{display:flex;flex-wrap:wrap;gap:4px}.gchip{padding:3px 7px;font-size:11px;border-radius:12px;user-select:none;touch-action:manipulation}
+.gchip em{font-style:normal;color:var(--mu);font-size:10px}.gchip.on{background:linear-gradient(#45f09a,#1fb866);color:#03200f;border-color:#45f09a}.gchip.on em{color:#063}
+.gchip.only{background:linear-gradient(#ffad5a,#d06a10);color:#1a0d00;border-color:#ffad5a}

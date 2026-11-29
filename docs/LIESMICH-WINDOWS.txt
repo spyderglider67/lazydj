@@ -44,7 +44,9 @@ SCHRITT 4 – Einrichten in der App
    - Ausgabegerät wählen (z. B. die Pioneer-Soundkarte)
    - "4-Kanal-Modus" für Master + Kopfhörer getrennt
    - "Testton Kopfhörer" zum Prüfen
-3. NEU: "⚙ Setup" -> "Songauswahl": zuerst "Test-Abfrage", dann "Bekanntheit abrufen (Deezer)".
+3. "⚙ Setup" -> "Songauswahl": zuerst "Test-Abfrage", dann "Bekanntheit & Genre abrufen (Deezer)".
+   NEU in 0.12: auch schon abgefragte Songs bekommen dabei ihr Genre. Danach im Automix-Bereich
+   die Genre-Chips: Tippen = bevorzugen (ca. 3 von 4 Songs), Gedrueckthalten/Rechtsklick = nur dieses Genre.
    Dauert für 10.000 Songs ca. 20–30 Minuten (Internet nötig, nur einmal). Danach spielt der
    Automix zur Hauptzeit nur noch bekannte Hits. Mit ⭐ / ⛔ in der Bibliothek, Automix-Liste
    oder im Verlauf markierst du Party-Hits bzw. Songs, die nie automatisch laufen sollen.

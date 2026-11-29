@@ -20,15 +20,22 @@ function createPopularity(fetchFn = globalThis.fetch, opts = {}) {
   const gap = opts.gapMs ?? 125;                 // ~8 Anfragen/s (Deezer erlaubt ca. 50 pro 5 s)
   let last = 0, chain = Promise.resolve();
   const slot = () => (chain = chain.then(async () => { const w = last + gap - Date.now(); if (w > 0) await new Promise(r => setTimeout(r, w)); last = Date.now(); }));
-  async function query(q) {
+  async function getJson(url) {
     for (let attempt = 0; attempt < 4; attempt++) {
       await slot();
-      const res = await fetchFn('https://api.deezer.com/search?limit=10&q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } });
+      const res = await fetchFn(url, { headers: { 'Accept': 'application/json' } });
       const j = await res.json();
       if (j && j.error) { if (j.error.code === 4 || /quota/i.test(j.error.message || '')) { await new Promise(r => setTimeout(r, (opts.backoffMs ?? 2500) * (attempt + 1))); continue; } throw new Error('Deezer: ' + (j.error.message || 'Fehler')); }
-      return (j && j.data) || [];
+      return j || {};
     }
     throw new Error('Deezer: Anfrage-Limit erreicht');
+  }
+  const query = async q => (await getJson('https://api.deezer.com/search?limit=10&q=' + encodeURIComponent(q))).data || [];
+  const albums = new Map();                                     // Album-Genres zwischenspeichern (viele Songs teilen sich ein Album)
+  async function albumGenre(id) {
+    if (!Number.isInteger(id) || id <= 0) return '';
+    if (!albums.has(id)) albums.set(id, getJson('https://api.deezer.com/album/' + id).then(j => ((j.genres && j.genres.data) || []).map(g => String(g.name || '')).filter(Boolean).join(', ')).catch(() => ''));
+    return albums.get(id);
   }
   async function lookup(artist, title) {
     artist = String(artist || '').slice(0, 120); title = String(title || '').slice(0, 160);
@@ -37,7 +44,8 @@ function createPopularity(fetchFn = globalThis.fetch, opts = {}) {
     let best = a ? pickBest(await query(`artist:"${a}" track:"${t}"`), artist, title) : null;
     if (!best) best = pickBest(await query(`${a} ${t}`.trim()), artist, title);
     if (!best) return { found: false };
-    return { found: true, rank: best.rank || 0, pop: Math.max(0, Math.min(100, Math.round((best.rank || 0) / 10000))),
+    const dzGenre = opts.genre === false ? '' : await albumGenre(best.album && best.album.id);
+    return { found: true, dzGenre, rank: best.rank || 0, pop: Math.max(0, Math.min(100, Math.round((best.rank || 0) / 10000))),
       dzTitle: best.title, dzArtist: best.artist && best.artist.name, dzId: best.id, duration: best.duration };
   }
   return { lookup };
