@@ -44,6 +44,13 @@
 - [ ] **Webcam-Tanzflächen-Sensor**: Bewegungsanalyse (Füllgrad/Intensität) lokal in niedriger Auflösung, Score pro Song → Automix reagiert und lernt; keine Bildspeicherung, keine Gesichts-/Emotionserkennung, Anzeige „Kamera aktiv“ + Aus-Schalter; Gäste informieren (DSGVO)
 - [ ] Universelle Wunsch-Suche über iTunes Search API (Deezer als Reserve) – zurückgestellt, erst eigene Bibliothek
 
+## 3c. Wunschliste (vom Nutzer gemerkt – bei passender Gelegenheit daran erinnern)
+- [ ] **Automix sichtbar machen** (gewünscht 29.11.2026): Crossfader läuft während des Übergangs mit, EQ-/Filter-Regler zeigen
+  Bass-Swap/Riser live, Kanal-Pegel echt; Anfassen = Übernahme ab aktueller Stellung; Fernbedienung zeigt Crossfader mit;
+  DDJ-ERGO (keine Motor-Fader): Pult-Regler erst übernehmen, wenn sie die aktuelle Stellung kreuzen (Soft-Takeover wie Tempo)
+- [ ] Vorgeschlagen: Import-Bericht „neu / unverändert / aktualisiert“, doppelte Dateien an mehreren Orten zusammenführen,
+  Aufräumen von Einträgen mit fehlender Datei
+
 ## 4. Zurückgestellt
 - [ ] Apple-Music-Songs über Music.app abspielen (Prototyp existierte, nicht übernommen)
 

@@ -43,6 +43,10 @@ macOS & Windows.
 - Test-Attrappen: Songs per `addItem` mit `status:'ok'` und `av:2` anlegen, sonst überschreibt die Hintergrund-Analyse die Testwerte.
 - Claude-Shell kann Git nutzen, aber keine Programme auf dem Mac starten; Git-Sperrdateien ggf. nach Commit aufräumen.
 
+## Erinnerungen für Claude
+- Nutzer **an die Wunschliste erinnern** (OFFENE-PUNKTE 3c), sobald eine passende Gelegenheit kommt – v. a. „Automix sichtbar machen“
+  (z. B. bei Arbeiten an Oberfläche, Mixer, Fernbedienung oder vor dem nächsten Windows-Paket).
+
 ## Nächster Schritt
 Nutzer testet **v0.11** auf Windows (Versionen, kürzere Spielzeiten, Abwechslung) – bitte **Set-Protokoll exportieren** und schicken.
 Danach: Feinjustierung nach Protokoll, 👍/👎 für Übergänge, Beatgrid-Korrektur, Party-Profil.
