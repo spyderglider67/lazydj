@@ -126,6 +126,10 @@ const EN = new Map(Object.entries({
 }));
 
 const EN_PAT = [
+  [/^(\d+) nur in iCloud$/, '$1 only in iCloud'], [/^(\d+) nicht lesbar$/, '$1 not readable'],
+  [/^☁ (\d+) Dateien liegen nur in iCloud \(nicht auf diesem Rechner\) und wurden übersprungen\.$/, '☁ $1 files are only in iCloud (not on this computer) and were skipped.'],
+  [/^Abhilfe: im Finder den Musikordner rechtsklicken/, 'Fix: in Finder right-click the music folder → “Download Now” (or turn off “Optimise Mac Storage” in the iCloud settings), wait until everything is downloaded, then import again – unchanged files are skipped.'],
+  [/^⚠ (\d+) Dateien reagierten nicht \(Zeitlimit\) und wurden übersprungen\.$/, '⚠ $1 files did not respond (time limit) and were skipped.'],
   [/^Ordner wird durchsucht … (\d+) Audiodateien in (\d+) Ordnern$/, 'Searching folder … $1 audio files in $2 folders'],
   [/^Neue und geänderte Songs einlesen … (\d+) von (\d+)$/, 'Reading new and changed songs … $1 of $2'],
   [/^(\d+) neu$/, '$1 new'], [/^(\d+) aktualisiert$/, '$1 updated'], [/^(\d+) unverändert$/, '$1 unchanged'],

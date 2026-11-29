@@ -166,9 +166,12 @@ function scheduleSave() {
   saveT = setTimeout(() => { if (!API.libSave) return; API.libSave(lib.map(it => { const o = {}; for (const k of SAVE_KEYS) if (it[k] !== undefined) o[k] = it[k]; if (o.status === 'analysiere') o.status = 'neu'; return o; })).catch(() => {}); }, 1500);
 }
 function addItem(o) { lib.push(o); libMap.set(o.id, o); pathMap.set(o.path, o); nid = Math.max(nid, o.id); }
-function mergeInfos(infos, st = { neu: 0, upd: 0, same: 0 }) {   // in die Bibliothek übernehmen, zählt neu/aktualisiert/unverändert
+function mergeInfos(infos, st = { neu: 0, upd: 0, same: 0, cloud: 0, err: 0 }) {   // in die Bibliothek übernehmen, zählt neu/aktualisiert/unverändert
   for (const f of infos) {
-    if (!f || !f.path) continue; const ex = pathMap.get(f.path);
+    if (!f || !f.path) continue;
+    if (f.cloud) { st.cloud = (st.cloud || 0) + 1; continue; }                 // nur in iCloud – erst laden lassen
+    if (f.error) { st.err = (st.err || 0) + 1; continue; }                     // hing beim Lesen (Zeitlimit)
+    const ex = pathMap.get(f.path);
     if (ex) { if (ex.size !== f.size || ex.mtime !== f.mtime) { Object.assign(ex, f, { status: 'neu' }); st.upd++; } else st.same++; continue; }
     addItem({ ...f, id: nid + 1, status: 'neu', plays: 0 }); st.neu++;
   }
@@ -181,7 +184,7 @@ function addInfos(infos) {
 }
 /* ---------- Ordner-Import mit Fortschritt: durchsuchen → nur neue/geänderte Dateien lesen → Bericht ---------- */
 let IMP = null;                          // laufender Import { phase, stop }
-const IMP_BATCH = 40;
+const IMP_BATCH = 8;                     // kleine Pakete = flüssiger Fortschritt
 function impShow(txt, frac) {
   const b = $('#impBox'); if (!b) return; b.hidden = !txt; $('#impTxt').textContent = txt || '';
   $('#impBar').style.width = frac == null ? '100%' : Math.round(frac * 100) + '%'; $('#impBar').classList.toggle('busy', frac == null);
@@ -193,18 +196,22 @@ async function importFolder() {
   IMP = { phase: 'scan', stop: false };
   let r = null; try { r = await API.pickFolder(); } catch (e) { toast('Import fehlgeschlagen: ' + (e.message || e)); }
   if (!r || !r.report) { IMP = null; impShow(''); return; }                     // Dialog abgebrochen
-  const files = Array.isArray(r) ? r : r.files, st = { neu: 0, upd: 0, same: 0 }, todo = [];
-  for (const f of files) { const ex = pathMap.get(f.path); if (ex && ex.size === f.size && ex.mtime === f.mtime) st.same++; else todo.push(f); }   // Unverändertes nicht neu lesen
-  IMP.phase = 'tags';
+  const files = Array.isArray(r) ? r : r.files, st = { neu: 0, upd: 0, same: 0, cloud: 0, err: 0 }, todo = [];
+  for (const f of files) { const ex = pathMap.get(f.path);
+    if (ex && ex.size === f.size && ex.mtime === f.mtime) st.same++;            // Unverändertes nicht neu lesen
+    else if (f.cloud) st.cloud++;                                               // nur in iCloud: Lesen würde den Download erzwingen
+    else todo.push(f); }
+  IMP.phase = 'tags'; const t0 = Date.now();
   for (let i = 0; i < todo.length && !IMP.stop && !r.report.cancelled; i += IMP_BATCH) {
-    impShow(`Neue und geänderte Songs einlesen … ${i} von ${todo.length}` + (st.same ? ` · ${st.same} unverändert` : ''), todo.length ? i / todo.length : 1);
+    const el = (Date.now() - t0) / 1000, eta = i > 16 && el > 5 ? ` · noch ca. ${Math.max(1, Math.ceil(el / i * (todo.length - i) / 60))} Min` : '';
+    impShow(`Neue und geänderte Songs einlesen … ${i} von ${todo.length}` + eta + (st.same ? ` · ${st.same} unverändert` : '') + (st.cloud ? ` · ${st.cloud} nur in iCloud` : ''), todo.length ? i / todo.length : 1);
     const paths = todo.slice(i, i + IMP_BATCH).map(f => f.path);
     const infos = API.readInfos ? await API.readInfos(paths) : await Promise.all(paths.map(p => API.fileInfo(p)));
     mergeInfos(infos, st); if (i % (IMP_BATCH * 10) === 0) renderLibSoon();
   }
   const stopped = IMP.stop || r.report.cancelled; IMP = null;
   annotateAll(); scheduleSave(); renderLibSoon(); kickAnalysis();
-  const sum = `${st.neu} neu · ${st.upd} aktualisiert · ${st.same} unverändert`;
+  const sum = `${st.neu} neu · ${st.upd} aktualisiert · ${st.same} unverändert` + (st.cloud ? ` · ${st.cloud} nur in iCloud` : '') + (st.err ? ` · ${st.err} nicht lesbar` : '');
   impShow((stopped ? 'Import abgebrochen: ' : 'Import fertig: ') + sum + (st.neu + st.upd ? ' – Analyse läuft im Hintergrund' : ''), 1);
   setTimeout(() => { if (!IMP) impShow(''); }, 12000);
   if (!stopped) importReport(r.report, st.neu + st.upd, st);
@@ -217,6 +224,8 @@ function importReport(rep, n, st) {
   const ext = Object.entries(rep.byExt || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v}× .${k}`).join(', ');
   let msg = `Import-Bericht\n\n${n} Audiodateien übernommen` + (rep.folders ? ` aus ${rep.folders} Ordnern (inkl. Unterordnern).` : '.')
     + (st ? `\n${st.neu} neu · ${st.upd} aktualisiert · ${st.same} unverändert` : '') + (ext ? `\nGefunden: ${ext}` : '');
+  if (st && st.cloud) msg += `\n\n☁ ${st.cloud} Dateien liegen nur in iCloud (nicht auf diesem Rechner) und wurden übersprungen.\nAbhilfe: im Finder den Musikordner rechtsklicken → „Jetzt laden“ (oder in den iCloud-Einstellungen „Mac-Speicher optimieren“ ausschalten), warten bis alles geladen ist, dann erneut importieren – Unverändertes wird übersprungen.`;
+  if (st && st.err) msg += `\n\n⚠ ${st.err} Dateien reagierten nicht (Zeitlimit) und wurden übersprungen.`;
   if (rep.drm) msg += `\n\n⚠ ${rep.drm} Dateien im Format .m4p übersprungen: Das sind kopiergeschützte Apple-Music-Dateien (DRM). Sie lassen sich nur in der Musik-App abspielen – keine DJ-Software kann sie analysieren oder mixen.\n\nNutzbar sind DRM-freie Dateien: im iTunes Store gekaufte Songs (.m4a), MP3s (z. B. Amazon, Beatport, Bandcamp) oder eigene CDs.`;
   if (rep.unreadableCount) msg += `\n\n⚠ ${rep.unreadableCount} Ordner nicht lesbar (fehlende Berechtigung), z. B.:\n${(rep.unreadable || []).join('\n')}\n\nAbhilfe: Systemeinstellungen → Datenschutz & Sicherheit → Dateien und Ordner (bzw. Festplattenvollzugriff) → „Terminal“ erlauben.`;
   if (rep.other && !rep.drm && !n) msg += `\n\nKeine unterstützten Audiodateien gefunden (MP3, M4A, AAC, WAV, FLAC, OGG, AIFF).`;

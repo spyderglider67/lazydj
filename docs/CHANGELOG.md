@@ -5,6 +5,8 @@
 - **Fortschritt in der Bibliotheks-Leiste:** „Ordner wird durchsucht … N Audiodateien in M Ordnern“, dann „Neue und geänderte Songs einlesen … x von y“ mit Balken und **✕ Abbrechen** (bereits eingelesene Songs bleiben)
 - **Nur Neues lesen:** unveränderte Dateien (gleicher Pfad, Größe, Datum) werden übersprungen – erneutes Importieren eines großen Ordners geht schnell
 - **Bericht:** „x neu · y aktualisiert · z unverändert“ in der Leiste und im Import-Bericht
+- **iCloud:** Dateien, die nur in iCloud liegen („Mac-Speicher optimieren“), werden erkannt und übersprungen statt einzeln heruntergeladen (das machte den Import extrem langsam); Bericht mit Abhilfe „Jetzt laden“
+- **Kein Hängen mehr:** Tags werden in einem eigenen Thread mit Zeitlimit (15 s pro Datei) gelesen; Restzeit-Schätzung in der Anzeige
 - Tests: Import (Durchsuchen, Abbrechen, nur Neues lesen, Bericht)
 
 ## 0.14.0-beta (Zweig `feature/lazydj`, 29.11.2026) – LazyDJ: neuer Name, Englisch, zum Weitergeben
