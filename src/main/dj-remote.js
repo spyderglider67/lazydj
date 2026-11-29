@@ -39,7 +39,7 @@ function createDjRemote(onCommand, token) {
   function handle(req, res, u, lib) {
     if (u.pathname !== '/dj' && !u.pathname.startsWith('/dj/')) return false;
     const a = auth(req, u);
-    if (a !== 'ok') { if (u.pathname === '/dj') { res.writeHead(a === 'locked' ? 429 : 401, { 'Content-Type': 'text/html; charset=utf-8' }); res.end('<meta name="viewport" content="width=device-width"><h3 style="font-family:sans-serif">DJ-Link ungültig. Bitte den QR-Code „DJ-Fernbedienung“ in der App neu scannen.</h3>'); } else json(res, a === 'locked' ? 429 : 401, { error: a === 'locked' ? 'Zu viele Fehlversuche – 10 Min. gesperrt' : 'Nicht berechtigt' }); return true; }
+    if (a !== 'ok') { if (u.pathname === '/dj') { res.writeHead(a === 'locked' ? 429 : 401, { 'Content-Type': 'text/html; charset=utf-8' }); res.end('<meta name="viewport" content="width=device-width"><h3 style="font-family:sans-serif">DJ-Link ungültig. Bitte den QR-Code „DJ-Fernbedienung“ in der App neu scannen.<br><br>Invalid DJ link. Please scan the “DJ remote” QR code in the app again.</h3>'); } else json(res, a === 'locked' ? 429 : 401, { error: a === 'locked' ? 'Zu viele Fehlversuche – 10 Min. gesperrt / Too many attempts – locked for 10 min' : 'Nicht berechtigt / Not authorized' }); return true; }
     if (req.method === 'GET' && u.pathname === '/dj') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(DJ_HTML); return true; }
     if (req.method === 'GET' && u.pathname === '/dj/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });

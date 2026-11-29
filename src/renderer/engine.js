@@ -1,4 +1,4 @@
-/* ===== Abi-DJ Audio-Engine: Decks, Mixer, automatische Übergänge ===== */
+/* ===== LazyDJ Audio-Engine: Decks, Mixer, automatische Übergänge ===== */
 let ctx = null, master = null, mix = null, xf = .5, limiter = null, cueBus = null, phonesMixG = null, phonesMstG = null, phonesOut = null, outMode = { four: false, phonesCh: 2 }, phonesMix = .25, phonesVol = .8;
 const D = {};
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

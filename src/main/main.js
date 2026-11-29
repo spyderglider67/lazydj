@@ -8,6 +8,11 @@ const { createPopularity } = require('./popularity');
 const popularity = createPopularity();
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+app.setName('LazyDJ');
+{ // Datenordner: Wer schon „Abi-DJ“ benutzt hat, behält Bibliothek, Einstellungen und Set-Protokolle (alter Ordner wird weiterverwendet)
+  const legacy = path.join(app.getPath('appData'), 'abi-dj');
+  app.setPath('userData', fs.existsSync(path.join(legacy, 'library.json')) ? legacy : path.join(app.getPath('appData'), 'LazyDJ'));
+}
 const AUDIO = /\.(mp3|m4a|aac|wav|flac|ogg|aif|aiff)$/i;
 let mainWin = null;
 function djToken() {                     // bleibt über Neustarts gleich, damit der DJ-Link auf dem Handy gültig bleibt
@@ -75,7 +80,7 @@ ipcMain.on('set-dj-state', (_e, s) => guestServer().setDjState(s));
 
 function createWindow() {
   mainWin = new BrowserWindow({
-    width: 1500, height: 940, minWidth: 1180, minHeight: 760, backgroundColor: '#0b0c10', title: 'Abi-DJ',
+    width: 1500, height: 940, minWidth: 1180, minHeight: 760, backgroundColor: '#0b0c10', title: 'LazyDJ',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
   });
   mainWin.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));

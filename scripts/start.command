@@ -3,7 +3,7 @@ cd "$(dirname "$0")/.."
 if ! command -v node >/dev/null; then echo "Node.js fehlt. Bitte von https://nodejs.org installieren (LTS) und erneut starten."; read -p "Enter zum Beenden"; exit 1; fi
 # Electron gilt erst als installiert, wenn path.txt existiert (sonst: „Electron failed to install correctly“)
 if [ ! -f node_modules/electron/path.txt ]; then
-  echo "Installiere Abi-DJ (einmalig)…"
+  echo "Installiere LazyDJ (einmalig) / Installing LazyDJ (first start)…"
   rm -rf node_modules package-lock.json
   # Neuere Node-Versionen (z. B. 26) brechen die Electron-Installation ab → mit Node 22 installieren
   NODEV=$(node -p "process.versions.node.split('.')[0]")

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.0-beta (Zweig `feature/lazydj`, 29.11.2026) – LazyDJ: neuer Name, Englisch, zum Weitergeben
+- **Neuer Name „LazyDJ“** (Fenster, Logo, Paket, Gäste-Seite, Fernbedienung, Startskripte); bestehende Bibliothek, Einstellungen und Set-Protokolle werden aus dem alten Datenordner `abi-dj` weiterverwendet
+- **Deutsch/Englisch umschaltbar:** Start in der Systemsprache, Knopf neben dem Logo und ⚙ Setup; Übersetzung über `i18n.js` (Wörterbuch + Muster, auch Meldungen, Übergangs-Beschreibungen, MIDI-Funktionen, CSV-Kopf); Songtitel werden nie übersetzt
+- **Gäste-Seite** folgt der Handysprache (umschaltbar), **Anlass** frei eintragbar (statt fest „40 Jahre Abi“); **DJ-Fernbedienung** folgt der App-Sprache
+- **Doku für andere:** englische README (Startseite) + README.de, `docs/en/` (Windows-Installation, Funktionsweise, Fernbedienung, DDJ-ERGO), Startskripte zweisprachig, persönliche Hinweise entfernt
+- Tests: Sprache (Beispiele, Vollständigkeit aller deutschen Anzeigetexte, Gäste-Seite, Fernbedienung)
+
 ## 0.13.0 – stabile Version (29.11.2026) · Automix sichtbar (enthält 0.12 Genres)
 - **Crossfader läuft mit:** während eines Übergangs wandert er sichtbar von der alten zur neuen Seite und bleibt danach dort stehen (grün = Automix bewegt)
 - **Regler zeigen die Automation:** LOW-Regler beim Bass-Swap, HIGH beim Einblenden, FILTER beim Filter-Blend/Riser, Echo-Knopf beim Echo-Out – bewegte Regler leuchten grün; Kanal-Pegel (VU) zeigen den echten Pegel

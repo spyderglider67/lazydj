@@ -1,4 +1,4 @@
-/* Abi-DJ Deck-Player (AudioWorklet)
+/* LazyDJ Deck-Player (AudioWorklet)
    Position ist eine reine Funktion der Zeit: p(t) = off + (t - t0) * rate, gefaltet in den Loop.
    Keylock aus: Resampling (Tonhöhe ändert sich mit dem Tempo).
    Keylock an:  WSOLA-Time-Stretch (Tempo ändert sich, Tonhöhe bleibt). */

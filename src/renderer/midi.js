@@ -1,4 +1,4 @@
-/* ===== Abi-DJ: DJ-Controller per MIDI (fertige Belegung Pioneer DDJ-ERGO + MIDI-Learn) ===== */
+/* ===== LazyDJ: DJ-Controller per MIDI (fertige Belegung Pioneer DDJ-ERGO + MIDI-Learn) ===== */
 const MIDI = { hist: [], lsbPend: {}, jog7: {}, logT: 0, access: null, inputs: [], outputs: [], preset: null, custom: {}, learn: null, last: '', msb: {}, leds: {}, ledTimer: 0, onLog: null };
 
 /* ---------- Funktionen, die ein Controller auslösen kann ---------- */

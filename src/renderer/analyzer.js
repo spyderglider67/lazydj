@@ -1,4 +1,4 @@
-/* Abi-DJ Analyse – läuft als Web Worker (und in Node für Tests).
+/* LazyDJ Analyse – läuft als Web Worker (und in Node für Tests).
    Eingabe: Mono-Signal (Float32Array) + Samplerate (idealerweise ~11–12 kHz).
    Ausgabe: BPM, Beatgrid, Downbeat, Phrasen, Intro/Outro, Tonart (Camelot), Energie, Beat-Zuverlässigkeit. */
 function fft(re, im) {

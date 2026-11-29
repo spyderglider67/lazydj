@@ -1,7 +1,7 @@
 {
-  "name": "abi-dj",
-  "version": "0.13.0",
-  "description": "Abi-DJ – DJ-Mixer & Player mit Auto-Mix",
+  "name": "lazydj",
+  "version": "0.14.0-beta",
+  "description": "LazyDJ – DJ mixer & player with a smart automix that plays the party for you",
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
@@ -14,8 +14,8 @@
     "electron-builder": "^25.0.0"
   },
   "build": {
-    "appId": "com.abidj.app",
-    "productName": "Abi-DJ",
+    "appId": "com.lazydj.app",
+    "productName": "LazyDJ",
     "files": [
       "src/**/*",
       "package.json"

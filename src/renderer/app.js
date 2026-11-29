@@ -1,9 +1,9 @@
-/* ===== Abi-DJ: Oberfläche, Bibliothek, Automix, Wünsche ===== */
+/* ===== LazyDJ: Oberfläche, Bibliothek, Automix, Wünsche ===== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = s => { s = Math.max(0, s || 0); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
 const hhmm = t => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-function toast(m) { const e = $('#toast'); e.textContent = m; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 3200); }
+function toast(m) { const e = $('#toast'); e.textContent = tx(m); e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 3200); }
 const API = window.api || {};
 
 let nextStyle = 'auto';               // vom DJ (Fernbedienung) gewählter Stil für den nächsten Übergang
@@ -152,6 +152,7 @@ async function loadDeck(n, it) {
 }
 function renderDeck(n) {
   const d = D[n], t = d.item;
+  for (const k of ['#t', '#a']) $(k + n).setAttribute('translate', t ? 'no' : 'yes');   // Songtitel nie übersetzen
   $('#t' + n).textContent = t ? t.title : 'Kein Track'; $('#a' + n).textContent = t ? (t.artist || '') + (t.year ? ` · ${t.year}` : '') : 'Song aus der Bibliothek laden';
   $('#k' + n).textContent = t && t.key ? t.key : '—'; $('#e' + n).textContent = t && t.en ? 'E ' + t.en : 'E –';
   $('#c' + n).textContent = t && t.conf ? (t.conf >= 3 ? '♩ sicher' : '♩ unsicher') : '♩ –';
@@ -188,7 +189,7 @@ function importReport(rep, n) {
   if (rep.drm) msg += `\n\n⚠ ${rep.drm} Dateien im Format .m4p übersprungen: Das sind kopiergeschützte Apple-Music-Dateien (DRM). Sie lassen sich nur in der Musik-App abspielen – keine DJ-Software kann sie analysieren oder mixen.\n\nNutzbar sind DRM-freie Dateien: im iTunes Store gekaufte Songs (.m4a), MP3s (z. B. Amazon, Beatport, Bandcamp) oder eigene CDs.`;
   if (rep.unreadableCount) msg += `\n\n⚠ ${rep.unreadableCount} Ordner nicht lesbar (fehlende Berechtigung), z. B.:\n${(rep.unreadable || []).join('\n')}\n\nAbhilfe: Systemeinstellungen → Datenschutz & Sicherheit → Dateien und Ordner (bzw. Festplattenvollzugriff) → „Terminal“ erlauben.`;
   if (rep.other && !rep.drm && !n) msg += `\n\nKeine unterstützten Audiodateien gefunden (MP3, M4A, AAC, WAV, FLAC, OGG, AIFF).`;
-  alert(msg);
+  alert(tx(msg));
 }
 document.addEventListener('dragover', e => e.preventDefault());
 document.addEventListener('drop', async e => {
@@ -276,7 +277,7 @@ function renderLib() {
   libView = L.slice(0, 4000).map(t => t.id);
   const rows = L.slice(0, 4000).map(t => `<tr data-id="${t.id}" class="${D.A.item === t ? 'playA' : D.B.item === t ? 'playB' : ''}${t.status !== 'ok' ? ' dim' : ''}${t.id === selId ? ' sel' : ''}">
     <td class="act">${t.status === 'ok' ? `<button data-ld="A:${t.id}">A</button> <button data-ld="B:${t.id}">B</button> <button data-qa="${t.id}">＋</button>` : ''}</td>
-    <td>${esc(t.title)}${versionOf(t) ? ` <span class="chip mu" title="Keine Originalversion – Automix spielt sie nur mit ⭐ oder als Wunsch">${esc(versionOf(t))}</span>` : ''}</td><td>${esc(t.artist || '')}</td><td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td><td>${t.key || ''}</td>
+    <td><span translate="no">${esc(t.title)}</span>${versionOf(t) ? ` <span class="chip mu" title="Keine Originalversion – Automix spielt sie nur mit ⭐ oder als Wunsch">${esc(versionOf(t))}</span>` : ''}</td><td><span translate="no">${esc(t.artist || '')}</span></td><td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td><td>${t.key || ''}</td>
     <td>${t.en ? `<span class="en"><i style="width:${t.en * 10}%"></i></span>` : ''}</td><td class="num">${t.dur ? fmt(t.dur) : ''}</td><td class="num">${t.year || ''}</td><td title="${esc([t.genre, t.dzg].filter(Boolean).join(' · '))}">${genreFamily(t) === 'other' ? '<span class="hint">–</span>' : GENRE_LABEL[genreFamily(t)]}</td><td>${popCell(t)}</td><td class="act"><button data-fav="${t.id}" class="mk${t.fav ? ' on' : ''}" title="⭐ Party-Hit: bevorzugt spielen">⭐</button><button data-ban="${t.id}" class="mk${t.ban ? ' on' : ''}" title="⛔ nie automatisch spielen">⛔</button></td><td>${statusChip(t)}</td></tr>`).join('');
   $('#libTbl').innerHTML = `<table><thead><tr><th style="width:96px"></th>${th('title', 'Titel')}${th('artist', 'Interpret')}${th('bpm', 'BPM')}${th('key', 'Key')}${th('en', 'Energie')}${th('dur', 'Länge')}${th('year', 'Jahr')}<th>Genre</th>${th('pop', 'Bekanntheit')}<th></th>${th('status', 'Status')}</tr></thead><tbody>${rows}</tbody></table>`
     + (lib.length ? '' : '<div class="hint" style="padding:20px">Noch keine Songs – „＋ Ordner“ wählen oder Dateien hierher ziehen. Die Analyse (BPM, Beatgrid, Tonart, Intro/Outro) läuft automatisch im Hintergrund.</div>');
@@ -300,7 +301,7 @@ function renderQueue() {
   queue.forEach((t, i) => {
     const tt = prev ? chooseTransition(prev, t, prev.bpm, { base: targetEn(), bKnown: known(t) ?? 50 }).label : '', w = wishOf.get(t.id);
     const tags = `<span class="chip mu" title="${esc(t.genre || t.dzg || '')}">${GENRE_LABEL[genreFamily(t)]}</span> ${t._breather ? '<span class="chip wa" title="Atempause">☕</span> ' : ''}${t.rep && t.rep.mitsingen ? '<span class="chip ok" title="Mitsing-Song">🎤</span> ' : ''}${songGroup(t) ? `<span class="chip mu">${groupLabel(songGroup(t))}</span>` : ''}`;
-    h += `<tr><td class="num">${i + 1}</td><td>${esc(t.title)} ${tags}</td><td>${esc(t.artist || '')}</td><td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td><td>${t.key || ''}</td>
+    h += `<tr><td class="num">${i + 1}</td><td><span translate="no">${esc(t.title)}</span> ${tags}</td><td><span translate="no">${esc(t.artist || '')}</span></td><td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td><td>${t.key || ''}</td>
       <td><span class="en"><i style="width:${(t.en || 0) * 10}%"></i></span></td><td class="tnote">${esc(tt)}</td><td>${w ? '📱 ' + esc(w.names.slice(0, 2).join(', ')) : ''}</td>
       <td class="act"><button data-qu="${i}" title="nach oben">↑</button> <button data-qx="${i}" title="nur diesmal streichen">✕</button> <button data-qban="${i}" title="⛔ nie wieder automatisch">⛔</button></td></tr>`;
     prev = t;
@@ -329,7 +330,7 @@ function renderRep() {
   $('#nRep').textContent = miss; $('#repInfo').textContent = REP.length ? `${REP.length} Songs im Repertoire · Kern-Ära ${k0}–${k1} · davon fehlen ${miss}` : 'Repertoire nicht geladen';
   const RL = { empfang: 'Empfang', warmup: 'Warm-up', floorfiller: 'Floorfiller', peak: 'Peak', hymne: 'Hymne', pause: 'Atempause', abschluss: 'Abschluss' };
   $('#repTbl').innerHTML = `<table><thead><tr><th>Jahr</th><th>Interpret</th><th>Titel</th><th>Rolle</th><th>Energie</th><th>🎤</th><th>Status</th></tr></thead><tbody>${L.map(({ r, ok, kern }) =>
-    `<tr class="${ok ? '' : 'dim'}"><td class="num">${r.jahr || ''}</td><td>${esc(r.interpret)}</td><td>${esc(r.titel)}</td><td>${RL[r.rolle] || esc(r.rolle)}</td><td><span class="en"><i style="width:${(r.energie || 0) * 10}%"></i></span></td><td>${r.mitsingen ? '🎤' : ''}</td>
+    `<tr class="${ok ? '' : 'dim'}"><td class="num">${r.jahr || ''}</td><td><span translate="no">${esc(r.interpret)}</span></td><td><span translate="no">${esc(r.titel)}</span></td><td>${RL[r.rolle] || esc(r.rolle)}</td><td><span class="en"><i style="width:${(r.energie || 0) * 10}%"></i></span></td><td>${r.mitsingen ? '🎤' : ''}</td>
      <td>${ok ? '<span class="chip ok">vorhanden</span>' : `<span class="chip ${kern ? 'wa' : 'mu'}">fehlt${kern ? ' · Kern-Ära' : ''}</span>`}</td></tr>`).join('')}</tbody></table>`;
 }
 $('#repFilter').onchange = renderRep;
@@ -339,7 +340,7 @@ $('#mood').onchange = () => { if (auto) { queue = queue.filter(q => wishOf.has(q
 function renderHist() {
   $('#hTbl').innerHTML = `<div class="tools"><button id="logExport">📄 Set-Protokoll exportieren</button><button id="logOpen">📂 Gespeicherte Protokolle</button><span class="hint">wird bei jedem Songwechsel automatisch gesichert</span></div>
     <table><thead><tr><th>Zeit</th><th>Titel</th><th>Interpret</th><th>Gespielt</th><th>Übergang</th><th>Bekanntheit</th><th>Wunsch</th><th></th></tr></thead><tbody>${history.map((h, i) => ({ h, i })).reverse().map(({ h, i }) => { const t = byId(h.id) || {};
-    return `<tr><td class="num">${hhmm(h.t)}</td><td>${esc(t.title)}</td><td>${esc(t.artist || '')}</td><td class="num">${h.played ? fmt(h.played) : '…'}</td><td class="hint">${esc(h.mix || '')}</td><td>${popCell(t)}</td><td>${h.wish ? '📱' : ''}</td>
+    return `<tr><td class="num">${hhmm(h.t)}</td><td><span translate="no">${esc(t.title)}</span></td><td><span translate="no">${esc(t.artist || '')}</span></td><td class="num">${h.played ? fmt(h.played) : '…'}</td><td class="hint">${esc(h.mix || '')}</td><td>${popCell(t)}</td><td>${h.wish ? '📱' : ''}</td>
       <td class="act"><button data-ban="${t.id}" class="mk${t.ban ? ' on' : ''}" title="⛔ nie wieder automatisch">⛔</button></td></tr>`; }).join('')}</tbody></table>`;
   $('#logExport').onclick = exportLog; $('#logOpen').onclick = () => API.openLogs && API.openLogs();
   $('#nH').textContent = history.length;
@@ -616,7 +617,7 @@ async function popTest() {
 /* ---------- 📄 Set-Protokoll ---------- */
 const csvCell = v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 function logCsv() {
-  const head = ['Nr', 'Startzeit', 'Gespielt (mm:ss)', 'Titel', 'Interpret', 'Jahr', 'Genre', 'BPM', 'Key', 'Energie', 'Bekanntheit', 'Rolle (Repertoire)', 'Mitsingen', 'Übergang rein', 'Einstieg im Song (s)', 'Ausstieg im Song (s)', 'Wunsch', 'Automix', 'Phase-Ziel-Energie', '⭐', '⛔'];
+  const head = ['Nr', 'Startzeit', 'Gespielt (mm:ss)', 'Titel', 'Interpret', 'Jahr', 'Genre', 'BPM', 'Key', 'Energie', 'Bekanntheit', 'Rolle (Repertoire)', 'Mitsingen', 'Übergang rein', 'Einstieg im Song (s)', 'Ausstieg im Song (s)', 'Wunsch', 'Automix', 'Phase-Ziel-Energie', '⭐', '⛔'].map(tx);   // Spaltenköpfe in der App-Sprache
   const rows = history.map((h, i) => { const t = byId(h.id) || {}; return [i + 1, new Date(h.t).toLocaleTimeString('de-DE'), h.played ? fmt(h.played) : '', t.title, t.artist, t.year || (t.rep && t.rep.jahr) || '', t.genre || '', t.bpm ? t.bpm.toFixed(1) : '', t.key || '', t.en || '', known(t) ?? '', t.rep ? t.rep.rolle : '', t.rep && t.rep.mitsingen ? 'j' : '', h.mix || '', h.inOff != null ? h.inOff.toFixed(1) : '', h.outAt != null ? h.outAt.toFixed(1) : '', h.wish ? 'j' : '', h.auto ? 'j' : '', h.tgt != null ? h.tgt.toFixed(1) : '', t.fav ? 'j' : '', t.ban ? 'j' : '']; });
   return [head, ...rows].map(r => r.map(csvCell).join(';')).join('\r\n');
 }
@@ -730,7 +731,7 @@ function renderWishes() {
   const L = wishes.map((w, i) => ({ w, i })).sort((a, b) => (order[a.w.state] - order[b.w.state]) || (b.w.votes - a.w.votes));
   $('#wTbl').innerHTML = `<table><thead><tr><th>Song</th><th>Interpret</th><th>👍</th><th>Von</th><th>Status</th><th>Hinweis</th><th></th></tr></thead><tbody>${L.map(({ w, i }) => { const t = byId(w.id) || {};
     const acts = w.state === 'gespielt' ? '' : `<button data-wok="${i}" title="einplanen">✓</button> <button data-wnx="${i}" title="als Nächstes">⏭</button> <button data-wno="${i}" title="verwerfen (Veto)">✕</button>`;
-    return `<tr><td>${esc(t.title)}</td><td>${esc(t.artist || '')}</td><td class="num">${w.votes}</td><td>${esc(w.names.slice(0, 3).join(', '))}</td>
+    return `<tr><td><span translate="no">${esc(t.title)}</span></td><td><span translate="no">${esc(t.artist || '')}</span></td><td class="num">${w.votes}</td><td>${esc(w.names.slice(0, 3).join(', '))}</td>
       <td><span class="chip ${chip[w.state]}">${w.state}</span></td><td class="hint">${esc(w.note)}</td><td class="act">${acts}</td></tr>`; }).join('')}</tbody></table>`
     + (wishes.length ? '' : '<div class="hint" style="padding:16px">Noch keine Wünsche. Wunschsystem starten und den QR-Code zeigen.</div>');
   $('#nW').textContent = wishes.filter(w => w.state === 'vorschlag' || w.state === 'zurück' || w.state === 'neu').length;
@@ -759,7 +760,7 @@ function suggestions(n = 8) {
 }
 function pushNow() {
   if (!API.setNow) return; const c = curDeck();
-  API.setNow({ now: c && c.item ? label(c.item) : '', next: queue.slice(0, 3).map(t => t.title),
+  API.setNow({ event: ($('#eventName') && $('#eventName').value) || '', now: c && c.item ? label(c.item) : '', next: queue.slice(0, 3).map(t => t.title),
     sug: suggestions().map(t => ({ id: t.id, title: t.title, artist: t.artist || '', year: t.year })) });
 }
 setInterval(pushNow, 20000);
@@ -770,12 +771,12 @@ function djSnapshot() {
   const now = ctx ? ctx.currentTime : 0;
   const deck = n => { const d = D[n], t = d.item; return t ? { title: t.title, artist: t.artist || '', bpm: d.bpm(), pos: d.pos(), dur: d.dur(), playing: d.playing, loop: !!d.loop, flt: d.k.flt, lowKill: d.k.lo < .05 } : { flt: d.k.flt }; };
   let next = null;
-  if (!mix && nextPlan && D[nextPlan.to].item) next = { title: D[nextPlan.to].item.title, in: Math.max(0, nextPlan.t0 - now), label: nextPlan.label + (nextStyle !== 'auto' ? '' : '') };
-  else if (!mix && queue[0]) next = { title: queue[0].title, label: nextStyle !== 'auto' ? STYLE_LABEL[nextStyle] : '' };
-  return { genres: genreCounts().filter(g => g.n > 0).map(g => ({ id: g.id, label: g.label, n: g.n })), gp: { mode: GP.mode, set: [...GP.set] }, auto, style: nextStyle, xf: Math.round(xfView() * 1000) / 1000, master: masterV, mix: mix ? { label: mix.label, rem: Math.max(0, mix.tEnd - now) } : null, next,
+  if (!mix && nextPlan && D[nextPlan.to].item) next = { title: D[nextPlan.to].item.title, in: Math.max(0, nextPlan.t0 - now), label: tx(nextPlan.label) };
+  else if (!mix && queue[0]) next = { title: queue[0].title, label: nextStyle !== 'auto' ? tx(STYLE_LABEL[nextStyle]) : '' };
+  return { lang: I18N.lang, genres: genreCounts().filter(g => g.n > 0).map(g => ({ id: g.id, label: tx(g.label), n: g.n })), gp: { mode: GP.mode, set: [...GP.set] }, auto, style: nextStyle, xf: Math.round(xfView() * 1000) / 1000, master: masterV, mix: mix ? { label: tx(mix.label), rem: Math.max(0, mix.tEnd - now) } : null, next,
     decks: { A: deck('A'), B: deck('B') },
     queue: queue.slice(0, 15).map(t => ({ id: t.id, title: t.title, artist: t.artist || '', bpm: t.bpm || 0, key: t.key || '', sing: !!(t.rep && t.rep.mitsingen), brk: !!t._breather, wish: wishOf.has(t.id) ? wishOf.get(t.id).names.slice(0, 2).join(', ') : '' })),
-    wishes: wishes.map((w, i) => { const t = byId(w.id) || {}; return { i, title: t.title || '', artist: t.artist || '', votes: w.votes, names: w.names.slice(0, 3).join(', '), state: w.state, note: w.note }; }) };
+    wishes: wishes.map((w, i) => { const t = byId(w.id) || {}; return { i, title: t.title || '', artist: t.artist || '', votes: w.votes, names: w.names.slice(0, 3).join(', '), state: w.state, stateText: tx(w.state), note: tx(w.note) }; }) };
 }
 function knobUpd(n, k) { const el = $(`.mixer .knob[data-d=${n}][data-k=${k}]`); el && el._upd && el._upd(); }
 function djCommand(m) {
@@ -854,7 +855,7 @@ function waveColor(l, m, h, a) { const s = l + m + h + 1e-6; return `rgba(${Math
 function drawZoom(n) {
   const c = $('#z' + n), g = c.getContext('2d'), W = c.width, H = c.height, d = D[n], col = n === 'A' ? '#2f9bff' : '#ff8a1f';
   g.fillStyle = '#07080a'; g.fillRect(0, 0, W, H);
-  if (!d.wave) { g.fillStyle = '#39404d'; g.font = `${12 * dpr}px sans-serif`; g.fillText(d.loading ? `Deck ${n}: lädt …` : `Deck ${n} leer`, 12 * dpr, H / 2 + 4 * dpr); g.fillStyle = col; g.fillRect(W / 2 - dpr, 0, 2 * dpr, H); return; }
+  if (!d.wave) { g.fillStyle = '#39404d'; g.font = `${12 * dpr}px sans-serif`; g.fillText(tx(d.loading ? `Deck ${n}: lädt …` : `Deck ${n} leer`), 12 * dpr, H / 2 + 4 * dpr); g.fillStyle = col; g.fillRect(W / 2 - dpr, 0, 2 * dpr, H); return; }
   const p = d.pos(), span = zoomSec * d.rate, t0 = p - span / 2, R = d.wave.R, mid = H / 2, it = d.item;
   const reg = mixRegion(n);
   if (reg) { const x0 = (reg[0] - t0) / span * W, x1 = (reg[1] - t0) / span * W; g.fillStyle = 'rgba(255,201,74,.10)'; g.fillRect(x0, 0, Math.max(2, x1 - x0), H); }
@@ -872,7 +873,7 @@ function drawZoom(n) {
       else if (rel % 4 === 0) { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x, 0, dpr, H); }
       else { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x, 0, dpr, 7 * dpr); g.fillRect(x, H - 7 * dpr, dpr, 7 * dpr); }
     }
-    const mark = (bar, c2, txt) => { const x = (d.timeAtBeat(it.down + bar * 4) - t0) / span * W; if (x < 0 || x > W) return; g.fillStyle = c2; g.fillRect(x - dpr, 0, 2 * dpr, H); g.font = `bold ${10 * dpr}px sans-serif`; g.fillText(txt, x + 3 * dpr, 11 * dpr); };
+    const mark = (bar, c2, txt) => { const x = (d.timeAtBeat(it.down + bar * 4) - t0) / span * W; if (x < 0 || x > W) return; g.fillStyle = c2; g.fillRect(x - dpr, 0, 2 * dpr, H); g.font = `bold ${10 * dpr}px sans-serif`; g.fillText(tx(txt), x + 3 * dpr, 11 * dpr); };
     if (it.introBars) mark(it.introBars, '#3ddc84', 'INTRO-ENDE'); if (it.outroBar < it.nBars) mark(it.outroBar, '#ff5a5a', 'OUTRO');
   }
   const X = t => (t - t0) / span * W;
@@ -981,7 +982,7 @@ function setupAudioUi() {
   $('#outRefresh').onclick = () => listOutputs(false);
   $('#cueTest').onclick = () => { initAudio(); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.2, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .6); o.connect(g); g.connect(cueBus); o.start(); o.stop(ctx.currentTime + .6); };
   $('#midiPreset').onchange = () => { MIDI.preset = $('#midiPreset').value || null; saveCustom(); buildMap(); renderMidiTable(); };
-  $('#midiReset').onclick = () => { if (confirm('Alle eigenen MIDI-Zuordnungen löschen?')) { MIDI.custom = {}; saveCustom(); buildMap(); renderMidiTable(); } };
+  $('#midiReset').onclick = () => { if (confirm(tx('Alle eigenen MIDI-Zuordnungen löschen?'))) { MIDI.custom = {}; saveCustom(); buildMap(); renderMidiTable(); } };
   MIDI.onLog = m => { const e = $('#midiLog'); if (e) e.textContent = 'MIDI-Monitor (neueste oben):\n' + m; };
   if (navigator.mediaDevices) navigator.mediaDevices.addEventListener('devicechange', () => listOutputs(true));
   listOutputs(true);
@@ -999,7 +1000,13 @@ function renderMidiTable() {
 }
 
 /* ---------- Start ---------- */
+function onLangChange() { renderGenres(); updStatus(); if (API.setDjState) API.setDjState(djSnapshot()); pushNow(); }
+$('#langBtn').onclick = () => setLang(I18N.lang === 'en' ? 'de' : 'en');
+$('#langSel').onchange = () => setLang($('#langSel').value);
 (async function start() {
+  initLang();
+  try { $('#eventName').value = localStorage.getItem('abidj-event') || ''; } catch (e) {}
+  $('#eventName').onchange = () => { try { localStorage.setItem('abidj-event', $('#eventName').value); } catch (e) {} pushNow(); };
   initAudio(); epoch = Date.now() - ctx.currentTime * 1000; masterAn = ctx.createAnalyser(); masterAn.fftSize = 512; master.connect(masterAn);
   master.gain.value = 1; sizeCanvases();
   if (API.libLoad) { try { for (const o of await API.libLoad()) addItem(o); } catch (e) {} }

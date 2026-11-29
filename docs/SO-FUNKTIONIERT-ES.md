@@ -1,11 +1,11 @@
-# So funktioniert Abi-DJ
+# So funktioniert LazyDJ
 
-Verständliche Beschreibung von Aufbau, Arbeitsweise und verwendeten Bibliotheken (Stand v0.12-beta).
+Verständliche Beschreibung von Aufbau, Arbeitsweise und verwendeten Bibliotheken (Stand v0.14).
 Technische Details: [ARCHITEKTUR.md](ARCHITEKTUR.md) · Pult-Belegung: [MIDI-DDJ-ERGO.md](MIDI-DDJ-ERGO.md) · Fernbedienung: [FERNBEDIENUNG.md](FERNBEDIENUNG.md)
 
 ## Grundprinzip
 
-Abi-DJ ist eine **Electron-App**. Electron bündelt einen eingebauten Chromium-Browser (für Oberfläche und Audio) mit Node.js
+LazyDJ ist eine **Electron-App**. Electron bündelt einen eingebauten Chromium-Browser (für Oberfläche und Audio) mit Node.js
 (für Dateien und Netzwerk). Dadurch läuft dieselbe App auf macOS und Windows.
 
 Die App besteht aus zwei getrennten Teilen, die über eine schmale, abgesicherte Schnittstelle miteinander sprechen:
@@ -22,6 +22,7 @@ Die App besteht aus zwei getrennten Teilen, die über eine schmale, abgesicherte
 └──────────────────────────────────────────────────────────────┘
               ▲  IPC-Nachrichten (nur freigegebene Befehle)  ▼
 ┌─ Oberfläche (Chromium) ─ src/renderer ──────────────────────┐
+│ i18n.js          Sprache Deutsch/Englisch                    │
 │ analyzer.js      Song-Analyse (läuft im Hintergrund-Worker)  │
 │ deck-worklet.js  Abspiel-Engine mit Keylock (Audio-Thread)   │
 │ engine.js        Decks, Mixer, Effekte, Übergänge planen     │

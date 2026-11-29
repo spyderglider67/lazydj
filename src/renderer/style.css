@@ -4,7 +4,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:12px/1.35 -apple-system,
 button{background:linear-gradient(#2a2e38,#20232b);color:var(--tx);border:1px solid #343947;border-radius:5px;padding:5px 10px;cursor:pointer;font:inherit}
 button:hover{border-color:#4a5163}button.pri{background:linear-gradient(#ff9a3a,#e07510);color:#1a0d00;border-color:#ff9a3a;font-weight:700}
 button.small{padding:3px 8px;font-size:11px}
-input[type=search],select{background:#101217;color:var(--tx);border:1px solid var(--bd);border-radius:5px;padding:5px 8px;font:inherit}
+input[type=search],input[type=text],select{background:#101217;color:var(--tx);border:1px solid var(--bd);border-radius:5px;padding:5px 8px;font:inherit}
 /* Kopfzeile */
 .top{display:flex;align-items:center;gap:14px;padding:6px 12px;background:linear-gradient(#1a1d23,#121418);border-bottom:1px solid #000}
 .logo{font-weight:800;letter-spacing:.12em;font-size:15px}.logo span{color:var(--B)}
@@ -165,3 +165,6 @@ input.pf{height:118px}
 .fcol{padding-top:2px}.fcol .vfader,.fcol .vu{height:128px}
 .mcenter{gap:6px}.automix-info{padding:5px 6px}
 .xfader{padding:0 30px}
+
+/* Sprachumschalter neben dem Logo */
+.langbtn{padding:2px 6px;font-size:10px;font-weight:800;letter-spacing:.06em;margin-left:-8px;opacity:.8}

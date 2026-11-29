@@ -1,6 +1,6 @@
 # DJ-Fernbedienung (Handy)
 
-Steuert Abi-DJ vom Handy aus – z. B. von der Tanzfläche oder der Bar. Läuft über den Wunsch-Server im lokalen WLAN.
+Steuert LazyDJ vom Handy aus – z. B. von der Tanzfläche oder der Bar. Läuft über den Wunsch-Server im lokalen WLAN.
 
 ## Einrichten
 1. In der App: **📱 Wünsche → Wunschsystem starten**
@@ -9,7 +9,7 @@ Steuert Abi-DJ vom Handy aus – z. B. von der Tanzfläche oder der Bar. Läuft 
 
 **Wichtig:** Der DJ-Link enthält einen geheimen Schlüssel. Nicht an Gäste weitergeben (Gäste nutzen den normalen Wunsch-QR).
 Nach 20 Fehlversuchen von einem Gerät wird dieses für 10 Minuten gesperrt.
-Neuen Schlüssel erzwingen: Datei `dj-token` im App-Datenordner löschen (macOS: `~/Library/Application Support/abi-dj/`).
+Neuen Schlüssel erzwingen: Datei `dj-token` im App-Datenordner löschen (macOS: `~/Library/Application Support/LazyDJ/`, Windows: `%APPDATA%\LazyDJ\`; bestehende Installationen nutzen weiter den Ordner `abi-dj`). Die Fernbedienung zeigt die Sprache der App.
 
 ## Funktionen
 | Ansicht | Funktionen |

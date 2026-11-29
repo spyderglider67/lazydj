@@ -1,0 +1,92 @@
+LAZYDJ - INSTALLATION ON WINDOWS
+================================
+
+What you need
+-------------
+- Windows 10 or 11 (64 bit)
+- Internet connection (only for the first start, approx. 150 MB download)
+- Optional: Pioneer DDJ-ERGO-V/-K with the Windows driver from Pioneer DJ
+
+
+STEP 1 - Install Node.js (once)
+-------------------------------
+1. Open https://nodejs.org
+2. Download the "LTS" version (Windows Installer, .msi)
+3. Run the installer and keep all defaults ("Next" ... "Install")
+4. Close any open command prompts afterwards
+
+
+STEP 2 - Unzip LazyDJ
+---------------------
+1. Right-click the ZIP file -> "Extract All...", e.g. to  C:\Users\<Name>\Desktop
+2. IMPORTANT: never start it from inside the ZIP, always unzip first.
+
+
+STEP 3 - Start
+--------------
+1. In the extracted folder double-click  start.bat
+2. If Windows says "Windows protected your PC":
+   "More info" -> "Run anyway"
+3. The first start downloads Electron (1-3 minutes). Then the "LazyDJ" window opens.
+4. From then on a double-click on start.bat is all you need.
+   The app follows the Windows language (German or English); switch with the button next to the logo.
+
+
+STEP 4 - Set up in the app
+--------------------------
+1. "Library" -> "+ Folder" -> choose your music folder (subfolders included).
+   Analysis (BPM, beat grid, key, intro/outro, chorus) runs in the background, progress at the top.
+   Only DRM-free files (MP3, M4A, WAV, FLAC, OGG, AIFF). Apple Music files (.m4p) are copy-protected and skipped.
+   8,000 songs take about 2-4 hours: keep the laptop plugged in and switch off sleep mode.
+2. "Setup":
+   - choose the output device (e.g. the Pioneer sound card)
+   - "4-channel mode" for separate master and headphones
+   - "Headphone test tone" to check
+3. "Setup" -> "Song selection": first "Test query", then "Fetch popularity & genre (Deezer)".
+   About 20-30 minutes for 10,000 songs (internet needed once). Afterwards the automix plays well-known hits at peak time
+   and the genre chips at the top show your genres.
+   Mark party hits with the star and songs that must never play automatically with the no-entry sign.
+4. Top bar: choose the mood and enter the typical birth year of your audience.
+5. "Repertoire" shows which party classics are still missing in your collection.
+6. Requests: "Requests" -> "Start request system". Windows Firewall asks -> allow "Private networks".
+   Guests must be on the same Wi-Fi.
+7. DJ remote (phone): after starting the request system, "DJ remote" -> scan the QR code with YOUR phone only.
+
+
+DJ CONTROLLER (Pioneer DDJ-ERGO)
+--------------------------------
+- Install the Windows driver from the Pioneer DJ support site first (search "DDJ-ERGO driver").
+- Connect via USB and switch on, THEN start LazyDJ.
+- Close VirtualDJ, rekordbox or other DJ software - only one program can use the controller on Windows.
+- "Setup" must show "Connected: PIONEER DDJ-ERGO".
+- Headphone pre-listening needs 4 output channels ("Setup" shows how many the device has).
+- The MIDI monitor in "Setup" shows what the controller sends; every function can be re-mapped with "Learn".
+
+
+TROUBLESHOOTING
+---------------
+"Node.js is missing"
+    -> repeat step 1, then double-click start.bat again.
+
+"Electron download failed" / "Electron failed to install correctly"
+    -> usually a company network or VPN blocks the download. Use a private Wi-Fi or phone hotspot,
+       disconnect VPN, delete the folder  node_modules  and run start.bat again.
+
+A red bar at the top of the window
+    -> an error message of the app. Take a screenshot and report it.
+
+Controller not detected
+    -> try another USB cable/port (no passive hub), check the Pioneer driver, close other DJ software, restart LazyDJ.
+
+No sound
+    -> "Setup" -> choose the right output device, check the MASTER knob at the top right.
+
+
+OPTIONAL - Install as a real Windows app
+----------------------------------------
+Type  cmd  into the Explorer address bar of the LazyDJ folder, press Enter, then:
+    npm run dist:win
+The folder  dist  then contains a setup program (LazyDJ Setup ....exe).
+
+
+Note: playing music in public may require a licence (e.g. GEMA in Germany) - please check with the organiser or venue.

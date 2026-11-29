@@ -44,6 +44,10 @@
 - [ ] **Webcam-Tanzflächen-Sensor**: Bewegungsanalyse (Füllgrad/Intensität) lokal in niedriger Auflösung, Score pro Song → Automix reagiert und lernt; keine Bildspeicherung, keine Gesichts-/Emotionserkennung, Anzeige „Kamera aktiv“ + Aus-Schalter; Gäste informieren (DSGVO)
 - [ ] Universelle Wunsch-Suche über iTunes Search API (Deezer als Reserve) – zurückgestellt, erst eigene Bibliothek
 
+## 3d. Als Nächstes (nach LazyDJ-Freigabe)
+- [ ] **Webcam-Tanzflächen-Sensor** Stufe 1 (Messung + Anzeige, Zweig `feature/tanzflaeche`) – Nutzer hat die Idee am 29.11.2026 aufgegriffen; Konzept siehe 3b
+- [ ] Privates GitHub-Repo anlegen (macht der Nutzer mit eigenem Konto) – Anleitung im Chat vom 29.11.2026
+
 ## 3c. Wunschliste (vom Nutzer gemerkt – bei passender Gelegenheit daran erinnern)
 - [x] **Automix sichtbar machen** (gewünscht 29.11.2026) – umgesetzt, in **v0.13.0**: Crossfader läuft während des Übergangs mit, EQ-/Filter-Regler zeigen
   Bass-Swap/Riser live, Kanal-Pegel echt; Anfassen = Übernahme ab aktueller Stellung; Fernbedienung zeigt Crossfader mit;

@@ -2,6 +2,7 @@
 *.bat text eol=crlf
 *.cmd text eol=crlf
 docs/LIESMICH-WINDOWS.txt text eol=crlf
+docs/en/INSTALL-WINDOWS.txt text eol=crlf
 # macOS/Linux-Skripte immer mit LF
 *.command text eol=lf
 *.sh text eol=lf

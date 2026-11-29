@@ -43,6 +43,7 @@ function makeEnv(opts = {}) {
       this.dataset = {}; const m = sel.match(/^\[data-(\w+)=([^\]]+)\]$/); if (m) this.dataset[m[1]] = m[2]; const h = sel.match(/^#hc([AB])(\d)$/); if (h) this.dataset.hc = h[1] + ':' + h[2];
       this.width = 800; this.height = 90; this.clientWidth = 800; this.clientHeight = 90; }
     addEventListener() {} click() { this.onclick && this.onclick({ target: this }); } getContext() { return g2d; } getBoundingClientRect() { return { left: 0, width: 800 }; }
+    setAttribute(k, v) { (this.attrs = this.attrs || {})[k] = String(v); } getAttribute(k) { return this.attrs && k in this.attrs ? this.attrs[k] : null; } hasAttribute(k) { return !!(this.attrs && k in this.attrs); }
     closest(s) { return s === 'button' ? this : null; } setPointerCapture() {} scrollIntoView() {} dispatchEvent(e) { e.target = this; for (const h of clickH) h(e); return true; }
   }
   const els = {}, $ = s => els[s] || (els[s] = new El(s));
@@ -56,7 +57,7 @@ function makeEnv(opts = {}) {
   if (opts.worklet !== false) sb.AudioWorkletNode = function () { const p = new W.Proc(); return { connect() {}, port: { postMessage: m => p.port.onmessage({ data: m }) }, proc: p }; };
   sb.api = Object.assign({ libLoad: async () => [], libSave: async () => true, readFile: async () => ({}), setLibrary() {}, setNow(i) { sb.__now = i; }, onGuestRequest(cb) { sb.__guest = cb; }, fileInfo: async () => null }, opts.api || {});
   vm.createContext(sb);
-  return { sb, ctx, $, W, load(files, expose) { vm.runInContext(files.map(src).join('\n;\n') + ';' + (expose || ''), sb); return sb; } };
+  return { sb, ctx, $, W, load(files, expose) { if (files.includes('app.js') && !files.includes('i18n.js')) files = ['i18n.js', ...files]; vm.runInContext(files.map(src).join('\n;\n') + ';' + (expose || ''), sb); return sb; } };
 }
 
 /* Engine allein (ohne DOM) */

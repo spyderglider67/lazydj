@@ -1,4 +1,4 @@
-# Pioneer DDJ-ERGO – Belegung in Abi-DJ
+# Pioneer DDJ-ERGO – Belegung in LazyDJ
 
 Quelle: „List of MIDI Messages“ im DDJ-ERGO-V-Handbuch (S. 24–27). Deck A = Kanal 1, Deck B = Kanal 2,
 Effekte A/B = Kanal 5/6, Browser/Mixer = Kanal 7. Deck C/D (DECK-Taste) wird auf A/B gespiegelt.

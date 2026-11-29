@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src 'self' file: data:; style-src 'self' file: 'unsafe-inline'; script-src 'self' file:; worker-src 'self' file: blob:; media-src 'self' file: blob:">
-<title>Abi-DJ</title>
+<title>LazyDJ</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <div class="logo">ABI<span>·</span>DJ</div>
+  <div class="logo">LAZY<span>·</span>DJ</div>
+  <button id="langBtn" class="langbtn" title="Switch to English">EN</button>
   <div class="anal" id="anal"><div class="bar"><i id="analBar"></i></div><span id="analTxt">Bibliothek leer</span></div>
   <div class="tset" title="Automix-Einstellungen – wirken sofort">
     <label title="Stimmung / Abendverlauf">🎚 <select id="mood"><option value="evening">Abendverlauf</option><option value="party">Party durchgehend</option><option value="peak">Peak-Time</option><option value="chill">Entspannt / Dinner</option></select></label>
@@ -64,7 +65,7 @@
     <div class="tbl" id="qTbl"></div>
   </div>
   <div class="view" id="v-wish">
-    <div class="tools"><button id="gStart" class="pri">Wunschsystem starten</button><button id="gBig" hidden>QR groß anzeigen</button><button id="gDj" hidden title="Fernbedienung für dich als DJ – nicht an Gäste weitergeben">🎛 DJ-Fernbedienung</button><span class="hint" id="gUrl"></span></div>
+    <div class="tools"><button id="gStart" class="pri">Wunschsystem starten</button><button id="gBig" hidden>QR groß anzeigen</button><button id="gDj" hidden title="Fernbedienung für dich als DJ – nicht an Gäste weitergeben">🎛 DJ-Fernbedienung</button><input id="eventName" type="text" maxlength="80" placeholder="Anlass für die Gäste-Seite, z. B. „40 Jahre Abi“" title="Erscheint als Überschrift auf der Gäste-Seite (leer = allgemeiner Text)" style="width:260px"><span class="hint" id="gUrl"></span></div>
     <div class="wishwrap"><img id="gImg" alt="" hidden><div class="tbl" id="wTbl"></div></div>
   </div>
   <div class="view" id="v-hist"><div class="tbl" id="hTbl"></div></div>
@@ -80,6 +81,7 @@
         <label class="chk"><input type="checkbox" id="four"> 4-Kanal-Modus (Master + Kopfhörer getrennt, z. B. DDJ-ERGO)</label>
         <label>Kanäle <select id="phCh"><option value="2">Master 1/2 · Kopfhörer 3/4</option><option value="0">Master 3/4 · Kopfhörer 1/2</option></select> <button id="cueTest" class="small">Testton Kopfhörer</button></label>
         <div class="hint" id="outInfo"></div>
+        <label>Sprache / Language <select id="langSel"><option value="de">Deutsch</option><option value="en">English</option></select></label>
       </section>
       <section><h3>🎯 Songauswahl</h3>
         <div class="row" style="margin:0"><button id="popBtn">🌐 Bekanntheit & Genre abrufen (Deezer)</button><button id="popTest" class="small">Test-Abfrage</button></div>
@@ -106,6 +108,7 @@
   <img id="djImg" alt=""><div class="bq-u" id="djUrl" style="font-size:1.6vh;word-break:break-all;padding:0 4vw"></div>
   <div style="margin-top:1vh"><button id="djCopy">Link kopieren</button></div><div class="bq-h">Handy im selben WLAN · Code scannen · Link als Lesezeichen speichern · zum Schließen klicken</div></div>
 <div id="toast"></div>
+<script src="i18n.js"></script>
 <script src="errors.js"></script>
 <script src="analyzer.js"></script>
 <script src="engine.js"></script>
