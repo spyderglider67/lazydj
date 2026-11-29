@@ -166,26 +166,57 @@ function scheduleSave() {
   saveT = setTimeout(() => { if (!API.libSave) return; API.libSave(lib.map(it => { const o = {}; for (const k of SAVE_KEYS) if (it[k] !== undefined) o[k] = it[k]; if (o.status === 'analysiere') o.status = 'neu'; return o; })).catch(() => {}); }, 1500);
 }
 function addItem(o) { lib.push(o); libMap.set(o.id, o); pathMap.set(o.path, o); nid = Math.max(nid, o.id); }
-function addInfos(infos) {
-  let n = 0;
+function mergeInfos(infos, st = { neu: 0, upd: 0, same: 0 }) {   // in die Bibliothek übernehmen, zählt neu/aktualisiert/unverändert
   for (const f of infos) {
     if (!f || !f.path) continue; const ex = pathMap.get(f.path);
-    if (ex) { if (ex.size !== f.size || ex.mtime !== f.mtime) { Object.assign(ex, f, { status: 'neu' }); n++; } continue; }
-    addItem({ ...f, id: nid + 1, status: 'neu', plays: 0 }); n++;
+    if (ex) { if (ex.size !== f.size || ex.mtime !== f.mtime) { Object.assign(ex, f, { status: 'neu' }); st.upd++; } else st.same++; continue; }
+    addItem({ ...f, id: nid + 1, status: 'neu', plays: 0 }); st.neu++;
   }
+  return st;
+}
+function addInfos(infos) {
+  const st = mergeInfos(infos), n = st.neu + st.upd;
   annotateAll(); toast(n ? `${n} Songs hinzugefügt – Analyse läuft im Hintergrund` : 'Keine neuen Songs gefunden');
   scheduleSave(); renderLibSoon(); kickAnalysis();
 }
+/* ---------- Ordner-Import mit Fortschritt: durchsuchen → nur neue/geänderte Dateien lesen → Bericht ---------- */
+let IMP = null;                          // laufender Import { phase, stop }
+const IMP_BATCH = 40;
+function impShow(txt, frac) {
+  const b = $('#impBox'); if (!b) return; b.hidden = !txt; $('#impTxt').textContent = txt || '';
+  $('#impBar').style.width = frac == null ? '100%' : Math.round(frac * 100) + '%'; $('#impBar').classList.toggle('busy', frac == null);
+  $('#impStop').hidden = !IMP;
+}
+if (API.onImportProgress) API.onImportProgress(p => { if (IMP && IMP.phase === 'scan' && !IMP.stop) impShow(`Ordner wird durchsucht … ${p.files || 0} Audiodateien in ${p.folders || 0} Ordnern`, null); });
+async function importFolder() {
+  if (!API.pickFolder || IMP) return;
+  IMP = { phase: 'scan', stop: false };
+  let r = null; try { r = await API.pickFolder(); } catch (e) { toast('Import fehlgeschlagen: ' + (e.message || e)); }
+  if (!r || !r.report) { IMP = null; impShow(''); return; }                     // Dialog abgebrochen
+  const files = Array.isArray(r) ? r : r.files, st = { neu: 0, upd: 0, same: 0 }, todo = [];
+  for (const f of files) { const ex = pathMap.get(f.path); if (ex && ex.size === f.size && ex.mtime === f.mtime) st.same++; else todo.push(f); }   // Unverändertes nicht neu lesen
+  IMP.phase = 'tags';
+  for (let i = 0; i < todo.length && !IMP.stop && !r.report.cancelled; i += IMP_BATCH) {
+    impShow(`Neue und geänderte Songs einlesen … ${i} von ${todo.length}` + (st.same ? ` · ${st.same} unverändert` : ''), todo.length ? i / todo.length : 1);
+    const paths = todo.slice(i, i + IMP_BATCH).map(f => f.path);
+    const infos = API.readInfos ? await API.readInfos(paths) : await Promise.all(paths.map(p => API.fileInfo(p)));
+    mergeInfos(infos, st); if (i % (IMP_BATCH * 10) === 0) renderLibSoon();
+  }
+  const stopped = IMP.stop || r.report.cancelled; IMP = null;
+  annotateAll(); scheduleSave(); renderLibSoon(); kickAnalysis();
+  const sum = `${st.neu} neu · ${st.upd} aktualisiert · ${st.same} unverändert`;
+  impShow((stopped ? 'Import abgebrochen: ' : 'Import fertig: ') + sum + (st.neu + st.upd ? ' – Analyse läuft im Hintergrund' : ''), 1);
+  setTimeout(() => { if (!IMP) impShow(''); }, 12000);
+  if (!stopped) importReport(r.report, st.neu + st.upd, st);
+}
+$('#impStop').onclick = () => { if (!IMP) return; IMP.stop = true; if (API.importCancel) API.importCancel(); impShow('Import wird abgebrochen …', null); };
 $('#addFiles').onclick = async () => { if (!API.pickFiles) return; const f = await API.pickFiles(); addInfos(f);
   if (f.drm) importReport({ drm: f.drm, byExt: { m4p: f.drm }, folders: 0, other: 0, unreadableCount: 0 }, f.length); };
-$('#addFolder').onclick = async () => {
-  if (!API.pickFolder) return; toast('Ordner wird eingelesen …');
-  const r = await API.pickFolder(); const files = Array.isArray(r) ? r : r.files; addInfos(files);
-  if (r.report) importReport(r.report, files.length);
-};
-function importReport(rep, n) {
+$('#addFolder').onclick = importFolder;
+function importReport(rep, n, st) {
   const ext = Object.entries(rep.byExt || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v}× .${k}`).join(', ');
-  let msg = `Import-Bericht\n\n${n} Audiodateien übernommen` + (rep.folders ? ` aus ${rep.folders} Ordnern (inkl. Unterordnern).` : '.') + (ext ? `\nGefunden: ${ext}` : '');
+  let msg = `Import-Bericht\n\n${n} Audiodateien übernommen` + (rep.folders ? ` aus ${rep.folders} Ordnern (inkl. Unterordnern).` : '.')
+    + (st ? `\n${st.neu} neu · ${st.upd} aktualisiert · ${st.same} unverändert` : '') + (ext ? `\nGefunden: ${ext}` : '');
   if (rep.drm) msg += `\n\n⚠ ${rep.drm} Dateien im Format .m4p übersprungen: Das sind kopiergeschützte Apple-Music-Dateien (DRM). Sie lassen sich nur in der Musik-App abspielen – keine DJ-Software kann sie analysieren oder mixen.\n\nNutzbar sind DRM-freie Dateien: im iTunes Store gekaufte Songs (.m4a), MP3s (z. B. Amazon, Beatport, Bandcamp) oder eigene CDs.`;
   if (rep.unreadableCount) msg += `\n\n⚠ ${rep.unreadableCount} Ordner nicht lesbar (fehlende Berechtigung), z. B.:\n${(rep.unreadable || []).join('\n')}\n\nAbhilfe: Systemeinstellungen → Datenschutz & Sicherheit → Dateien und Ordner (bzw. Festplattenvollzugriff) → „Terminal“ erlauben.`;
   if (rep.other && !rep.drm && !n) msg += `\n\nKeine unterstützten Audiodateien gefunden (MP3, M4A, AAC, WAV, FLAC, OGG, AIFF).`;

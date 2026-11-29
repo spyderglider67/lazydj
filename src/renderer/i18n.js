@@ -29,7 +29,8 @@ const EN = new Map(Object.entries({
   'Keine (nur eigene Zuordnungen)': 'None (own mappings only)', 'Eigene Zuordnungen löschen': 'Delete own mappings', 'Letzte Nachricht': 'Last message',
   'MIDI-Learn: „Lernen“ klicken, dann am Pult die gewünschte Taste drücken oder den Regler bewegen.': 'MIDI learn: click “Learn”, then press the button or move the control on the controller.',
   'Anlass für die Gäste-Seite, z. B. „40 Jahre Abi“': 'Occasion for the guest page, e.g. “Class of ’86 reunion”', 'Erscheint als Überschrift auf der Gäste-Seite (leer = allgemeiner Text)': 'Shown as heading on the guest page (empty = general text)',
-  'Sprache': 'Language', 'Sprache / Language': 'Language / Sprache', 'eigene Zuordnung entfernen': 'remove own mapping', 'gespielt um': 'played at', '⤵ blendet aus ·': '⤵ fading out ·',
+  'Sprache': 'Language', 'Gefunden': 'Found', 'Import fertig': 'Import done', 'Import abgebrochen': 'Import cancelled', 'Import wird abgebrochen …': 'Cancelling import …',
+  '✕ Abbrechen': '✕ Cancel', 'Import abbrechen – bereits eingelesene Songs bleiben erhalten': 'Cancel import – songs already read are kept', 'Analyse läuft im Hintergrund': 'analysis runs in the background', 'Import fehlgeschlagen': 'Import failed', 'Sprache / Language': 'Language / Sprache', 'eigene Zuordnung entfernen': 'remove own mapping', 'gespielt um': 'played at', '⤵ blendet aus ·': '⤵ fading out ·',
   // QR-Overlays
   '🎶 Wünsch dir einen Song!': '🎶 Request a song!', 'Handy ins selbe WLAN · Code scannen · zum Schließen klicken': 'Phone on the same Wi-Fi · scan the code · click to close',
   'Nur für dich – nicht an Gäste zeigen! Wer diesen Code scannt, kann die Musik steuern.': 'For you only – do not show to guests! Anyone scanning this code can control the music.',
@@ -125,6 +126,9 @@ const EN = new Map(Object.entries({
 }));
 
 const EN_PAT = [
+  [/^Ordner wird durchsucht … (\d+) Audiodateien in (\d+) Ordnern$/, 'Searching folder … $1 audio files in $2 folders'],
+  [/^Neue und geänderte Songs einlesen … (\d+) von (\d+)$/, 'Reading new and changed songs … $1 of $2'],
+  [/^(\d+) neu$/, '$1 new'], [/^(\d+) aktualisiert$/, '$1 updated'], [/^(\d+) unverändert$/, '$1 unchanged'],
   [/^Test „(.+?)“: gefunden als „(.+)“, Bekanntheit (\d+)$/, 'Test “$1”: found as “$2”, popularity $3'], [/^Test „(.+?)“: nicht gefunden$/, 'Test “$1”: not found'],
   [/^Test „(.+?)“: Fehler – (.+)$/, 'Test “$1”: error – $2'],
   [/^Deck ([AB]): (.+)$/, m => `Deck ${m[1]}: ${txPart(m[2])}`],

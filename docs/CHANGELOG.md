@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.0-beta (Zweig `feature/import-status`, baut auf 0.14.0-beta auf) – Import mit Fortschritt
+- **Ordner-Import hängt nicht mehr:** Durchsuchen läuft asynchron im Hintergrund (vorher blockierte das Einlesen aller Tags das Fenster – Sanduhr)
+- **Fortschritt in der Bibliotheks-Leiste:** „Ordner wird durchsucht … N Audiodateien in M Ordnern“, dann „Neue und geänderte Songs einlesen … x von y“ mit Balken und **✕ Abbrechen** (bereits eingelesene Songs bleiben)
+- **Nur Neues lesen:** unveränderte Dateien (gleicher Pfad, Größe, Datum) werden übersprungen – erneutes Importieren eines großen Ordners geht schnell
+- **Bericht:** „x neu · y aktualisiert · z unverändert“ in der Leiste und im Import-Bericht
+- Tests: Import (Durchsuchen, Abbrechen, nur Neues lesen, Bericht)
+
 ## 0.14.0-beta (Zweig `feature/lazydj`, 29.11.2026) – LazyDJ: neuer Name, Englisch, zum Weitergeben
 - **Neuer Name „LazyDJ“** (Fenster, Logo, Paket, Gäste-Seite, Fernbedienung, Startskripte); bestehende Bibliothek, Einstellungen und Set-Protokolle werden aus dem alten Datenordner `abi-dj` weiterverwendet
 - **Deutsch/Englisch umschaltbar:** Start in der Systemsprache, Knopf neben dem Logo und ⚙ Setup; Übersetzung über `i18n.js` (Wörterbuch + Muster, auch Meldungen, Übergangs-Beschreibungen, MIDI-Funktionen, CSV-Kopf); Songtitel werden nie übersetzt

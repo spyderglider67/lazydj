@@ -59,8 +59,8 @@
     Gedrückthalten/Rechtsklick = „nur dieses Genre“; wirkt sofort, Warteschlange neu planen, Wünsche bleiben
   - Stärke (Nutzerwahl): **deutlich mit Ausnahmen** – ca. 3 von 4 Songs aus dem Genre, gelegentlich ein passender Hit außerhalb
   - Bei Genre-Wechsel eher Echo-Out/Cut statt langem Blend; Grundlage auch für Party-Profil House/Techno
-- [ ] Vorgeschlagen: Import-Bericht „neu / unverändert / aktualisiert“, doppelte Dateien an mehreren Orten zusammenführen,
-  Aufräumen von Einträgen mit fehlender Datei
+- [x] Import-Bericht „neu / unverändert / aktualisiert“ + Fortschritt/Abbrechen (v0.15.0-beta)
+- [ ] Vorgeschlagen: doppelte Dateien an mehreren Orten zusammenführen, Aufräumen von Einträgen mit fehlender Datei
 
 ## 4. Zurückgestellt
 - [ ] Apple-Music-Songs über Music.app abspielen (Prototyp existierte, nicht übernommen)

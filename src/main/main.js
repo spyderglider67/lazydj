@@ -4,6 +4,7 @@ const fs = require('fs');
 const { createGuestServer } = require('./guest-server');
 const { qrSvgDataUrl } = require('./qr');
 const { readTags } = require('./tags');
+const { scanFolder, readInfos } = require('./importer');
 const { createPopularity } = require('./popularity');
 const popularity = createPopularity();
 
@@ -25,20 +26,6 @@ let guests = null;
 function guestServer() { return guests || (guests = createGuestServer(d => send('guest-request', d), { onDjCommand: c => send('dj-command', c), djToken: djToken() })); }
 const LIB_FILE = () => path.join(app.getPath('userData'), 'library.json');
 
-function scan(dir, out = [], rep = { folders: 0, unreadable: [], drm: 0, other: 0, byExt: {} }) {
-  let entries = [];
-  try { entries = fs.readdirSync(dir, { withFileTypes: true }); rep.folders++; } catch { rep.unreadable.push(dir); return { out, rep }; }
-  for (const e of entries) {
-    if (e.name.startsWith('.')) continue;
-    const p = path.join(dir, e.name);
-    if (e.isDirectory()) scan(p, out, rep);
-    else {
-      const ext = (path.extname(e.name).slice(1) || '?').toLowerCase(); rep.byExt[ext] = (rep.byExt[ext] || 0) + 1;
-      if (AUDIO.test(e.name)) out.push(p); else if (ext === 'm4p') rep.drm++; else rep.other++;
-    }
-  }
-  return { out, rep };
-}
 function fileInfo(p) {
   try { const st = fs.statSync(p); return { path: p, size: st.size, mtime: Math.round(st.mtimeMs), ...readTags(p) }; } catch { return null; }
 }
@@ -52,9 +39,12 @@ ipcMain.handle('pick-files', async () => {
 ipcMain.handle('pick-folder', async () => {
   const r = await dialog.showOpenDialog({ properties: ['openDirectory'] });
   if (r.canceled) return { files: [], report: null };
-  const { out, rep } = scan(r.filePaths[0]);
-  return { files: out.map(fileInfo).filter(Boolean), report: { ...rep, root: r.filePaths[0], unreadable: rep.unreadable.slice(0, 5), unreadableCount: rep.unreadable.length } };
+  importCancel = false; send('import-progress', { phase: 'scan', folders: 0, files: 0, root: r.filePaths[0] });
+  return scanFolder(r.filePaths[0], { onProgress: p => send('import-progress', p), cancelled: () => importCancel });   // nur Pfad/Größe/Datum – Tags liest die Oberfläche gezielt nach
 });
+let importCancel = false;
+ipcMain.handle('import-cancel', async () => { importCancel = true; return true; });
+ipcMain.handle('read-infos', async (_e, paths) => readInfos(Array.isArray(paths) ? paths : []));
 ipcMain.handle('file-info', async (_e, p) => fileInfo(p));
 ipcMain.handle('read-file', async (_e, p) => { const b = await fs.promises.readFile(p); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); });
 ipcMain.handle('lib-load', async () => { try { return JSON.parse(await fs.promises.readFile(LIB_FILE(), 'utf8')); } catch { return []; } });
