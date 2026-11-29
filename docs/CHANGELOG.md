@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.13.0-beta (Zweig `feature/automix-sichtbar`, baut auf 0.12.0-beta auf) – Automix sichtbar
+## 0.13.0 – stabile Version (29.11.2026) · Automix sichtbar (enthält 0.12 Genres)
 - **Crossfader läuft mit:** während eines Übergangs wandert er sichtbar von der alten zur neuen Seite und bleibt danach dort stehen (grün = Automix bewegt)
 - **Regler zeigen die Automation:** LOW-Regler beim Bass-Swap, HIGH beim Einblenden, FILTER beim Filter-Blend/Riser, Echo-Knopf beim Echo-Out – bewegte Regler leuchten grün; Kanal-Pegel (VU) zeigen den echten Pegel
 - **Anfassen = Übernahme ab aktueller Stellung:** Crossfader, Fader, Regler (Maus, Pult oder Handy) übernehmen den Übergang genau so, wie er gerade klingt – kein Lautstärkesprung, kein Abbruch mit Ruck; Automix geht aus
@@ -11,7 +11,7 @@
 - Technik: Automationsspur je AudioParam (`trackParam`/`paramAt`) – die Anzeige liest exakt die geplanten Zeitpläne
 - Tests: 16 Prüfungen (Spur, Crossfader-Weg, Bass-Swap-Anzeige, Übernahme ohne Pegelsprung, Soft-Takeover)
 
-## 0.12.0-beta (Zweig `feature/genres`, 29.11.2026) – Genres
+## 0.12.0 (Teil von v0.13.0) – Genres, Originalversionen, Oberfläche
 - **Genre-Erkennung:** Tags aus allen Formaten (MP3 ID3v1/v2 inkl. Genre-Nummern, M4A/AAC, FLAC, OGG/Opus, WAV, AIFF); vorhandene Bibliothek wird im Hintergrund nachgelesen
 - **Genre von Deezer:** beim Abruf „Bekanntheit & Genre“ kommt das Album-Genre mit (zwischengespeichert, weiterhin nur Interpret+Titel übertragen)
 - **12 Genre-Familien:** Pop, Rock, Metal, Dance & House, Techno/Trance, Disco, Hip-Hop, R&B/Soul, Schlager, NDW/Deutsch, Latin/Reggae, Ruhig – plus Sonstige

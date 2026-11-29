@@ -19,6 +19,7 @@ Test-Versionen auf Feature-Zweigen tragen den Zusatz `-beta` (z. B. `0.12.0-beta
 | `v0.6.0` | 03.11.2026 | Projektstruktur, Test-Suite, Skill profi-dj |
 | `v0.7.0` | 03.11.2026 | Automix-Dramaturgie, Repertoire-Abgleich |
 | `v0.11.0` | 29.11.2026 | **Stand nach Windows-Tests:** Fernbedienung, Bekanntheit (Deezer), Hit-Pool, ⭐/⛔, Set-Protokoll, Struktur-Analyse, Mix-Punkte, keine Versionen-Wiederholung, Riser/Drop-Mix, Abwechslung |
+| `v0.13.0` | 29.11.2026 | Genres (Tags aller Formate + Deezer, Genre-Chips), nur Originalversionen, Automix sichtbar (Crossfader/Regler live, Soft-Takeover), Vorausplanung 6/10/15, Kopfleiste & kompakteres Layout |
 
 ## Zurück zu einer stabilen Version (Notfall)
 ```
