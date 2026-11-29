@@ -149,3 +149,19 @@ canvas.zoom{cursor:grab;touch-action:none}canvas.zoom.grabbing{cursor:grabbing}
 
 /* Canvas-Pixelgröße (= Breite × Bildschirm-Skalierung) darf die Spalten nicht aufweiten – sonst läuft das Fenster rechts über (Retina/Vollbild) */
 .dmain,.waves>*,.decks>*{min-width:0}
+
+/* Kompakter: Decks und Mixer niedriger, Crossfader direkt unter den Kanalzügen → mehr Höhe für die Bibliothek */
+.decks{padding:4px 6px}
+.deck{padding:6px 10px}
+.dmain{gap:4px}
+canvas.over{height:32px}
+.rbtn{width:44px;height:44px;font-size:12px}.rbtn.play{font-size:16px}
+.pad{padding:4px 0;border-bottom-width:2px}
+.loops button,.jump button{padding:3px 7px}
+.dstat{min-height:13px;line-height:13px}
+input.pf{height:118px}
+.mixer{padding:6px 8px;gap:4px;grid-template-rows:auto auto;align-content:start}
+.kcol{gap:6px}.kn label{line-height:1.1}
+.fcol{padding-top:2px}.fcol .vfader,.fcol .vu{height:128px}
+.mcenter{gap:6px}.automix-info{padding:5px 6px}
+.xfader{padding:0 30px}
