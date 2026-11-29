@@ -6,6 +6,7 @@
 - **Anfassen = Übernahme ab aktueller Stellung:** Crossfader, Fader, Regler (Maus, Pult oder Handy) übernehmen den Übergang genau so, wie er gerade klingt – kein Lautstärkesprung, kein Abbruch mit Ruck; Automix geht aus
 - **Pult (DDJ-ERGO, keine Motor-Fader):** Soft-Takeover für Crossfader, Kanalfader, EQ und Filter – ein Pult-Regler greift erst, wenn er die angezeigte Stellung erreicht/kreuzt (Hinweis „abholen“)
 - **Fernbedienung** zeigt den Crossfader live mit
+- **Vorausplanung einstellbar** (⚙ Setup → Songauswahl): Automix-Liste 6, 10 oder 15 Songs (ca. 20/30/45 Min)
 - **Mixer aufgeräumt:** FILTER A/B oben in der Mixer-Mitte (farbig je Deck), Automix-Status im Rahmen darunter – die Kanalzüge werden um einen Regler kürzer
 - Technik: Automationsspur je AudioParam (`trackParam`/`paramAt`) – die Anzeige liest exakt die geplanten Zeitpläne
 - Tests: 16 Prüfungen (Spur, Crossfader-Weg, Bass-Swap-Anzeige, Übernahme ohne Pegelsprung, Soft-Takeover)

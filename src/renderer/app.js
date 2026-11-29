@@ -647,13 +647,14 @@ function matchRep(t) {
   return !at.size && cands.length === 1 ? cands[0] : null;
 }
 function annotateAll() { for (const t of lib) { const r = matchRep(t); t.rep = r ? { rolle: r.rolle, mitsingen: r.mitsingen, abi86: r.abi86, jahr: r.jahr, sprache: r.sprache, genre: r.genre } : null; if (r && !t.genre) t.genre = r.genre; } }
-function refill(min = 6) {
+const QPLAN = { n: 6 };                  // ⚙ Setup: so viele Songs plant der Automix voraus (6 / 10 / 15)
+function refill(min = QPLAN.n) {
   if (!auto) return;
   const ex = new Set([...queue.map(q => q.id), D.A.item && D.A.item.id, D.B.item && D.B.item.id]);
   let prev = queue.length ? queue[queue.length - 1] : (curDeck() && curDeck().item);
   while (queue.length < min) { const n = pickNext(prev, ex); if (!n) break; queue.push(n); ex.add(n.id); prev = n; }
 }
-function trimQueue() { while (queue.length > 9) { let i = queue.length - 1; while (i >= 0 && wishOf.has(queue[i].id)) i--; if (i < 1) break; queue.splice(i, 1); } }
+function trimQueue() { while (queue.length > QPLAN.n + 3) { let i = queue.length - 1; while (i >= 0 && wishOf.has(queue[i].id)) i--; if (i < 1) break; queue.splice(i, 1); } }
 function onTrackStarted(it) {
   if (!it) return; if (history.length && history[history.length - 1].id === it.id) return;
   const w = wishOf.get(it.id);
@@ -961,6 +962,9 @@ async function listOutputs(auto) {
 }
 function setupSelUi() {
   try { const w = localStorage.getItem('abidj-excl'); $('#exclWords').value = w != null ? w : DEFAULT_EXCL; } catch (e) { $('#exclWords').value = DEFAULT_EXCL; }
+  try { const q = +localStorage.getItem('abidj-qlen'); if ([6, 10, 15].includes(q)) QPLAN.n = q; } catch (e) {}
+  if ($('#qLen')) { $('#qLen').value = String(QPLAN.n); $('#qLen').onchange = () => { QPLAN.n = +$('#qLen').value || 6; try { localStorage.setItem('abidj-qlen', String(QPLAN.n)); } catch (e) {}
+    if (auto) { trimQueue(); refill(); renderQueue(); } toast(`Automix plant ${QPLAN.n} Songs voraus`); }; }
   try { ORIG.only = localStorage.getItem('abidj-orig') !== '0'; } catch (e) {}
   if ($('#origOnly')) { $('#origOnly').checked = ORIG.only; $('#origOnly').onchange = () => { ORIG.only = $('#origOnly').checked; try { localStorage.setItem('abidj-orig', ORIG.only ? '1' : '0'); } catch (e) {}
     sugCache.key = ''; if (auto) { queue = queue.filter(q => wishOf.has(q.id)); refill(); renderQueue(); } toast(ORIG.only ? 'Automix: nur Originalversionen' : 'Automix: auch Remixe & Versionen'); }; }
