@@ -10,7 +10,12 @@
 <header class="top">
   <div class="logo">ABI<span>·</span>DJ</div>
   <div class="anal" id="anal"><div class="bar"><i id="analBar"></i></div><span id="analTxt">Bibliothek leer</span></div>
-  <div class="sp"></div>
+  <div class="tset" title="Automix-Einstellungen – wirken sofort">
+    <label title="Stimmung / Abendverlauf">🎚 <select id="mood"><option value="evening">Abendverlauf</option><option value="party">Party durchgehend</option><option value="peak">Peak-Time</option><option value="chill">Entspannt / Dinner</option></select></label>
+    <label title="Publikum: Geburtsjahr des Hauptpublikums – bestimmt die Kern-Ära (Jahrgang +12 bis +25)">👥 Jg. <input type="number" id="birth" value="1967" min="1930" max="2015"></label>
+    <label class="chk" title="Gäste-Wünsche automatisch an passender Stelle einplanen (mit Veto)"><input type="checkbox" id="autoWish" checked> Wünsche auto</label>
+  </div>
+  <div class="tgenre" title="Genre – Tippen: bevorzugen (ca. 3 von 4 Songs) · Gedrückt halten oder Rechtsklick: nur dieses Genre"><span class="tlbl">GENRE</span><div class="gchips" id="gChips"></div></div>
   <div class="gstat" id="gstat">📱 Wünsche aus</div>
   <div class="clock" id="clock">--:--</div>
   <div class="mknob"><div class="knob" data-k="master" title="Master"></div><label>MASTER</label></div>
@@ -47,14 +52,6 @@
     <button data-v="hist">🕘 Verlauf <em id="nH">0</em></button>
     <button data-v="rep" title="Repertoire-Abgleich: welche Hits fehlen noch?">🎯 Repertoire <em id="nRep">0</em></button>
     <button data-v="setup">⚙ Setup <em id="ctlStat">🎛</em></button>
-    <div class="sidebox">
-      <label>Stimmung</label>
-      <select id="mood"><option value="evening">Abendverlauf (Warm-up → Peak)</option><option value="party">Party durchgehend</option><option value="peak">Peak-Time</option><option value="chill">Entspannt / Dinner</option></select>
-      <label>Publikum: Jahrgang ca. <input type="number" id="birth" value="1967" min="1930" max="2015" style="width:70px" title="Geburtsjahr des Hauptpublikums – bestimmt die Kern-Ära (Jahrgang +12 bis +25)"></label>
-      <label class="chk"><input type="checkbox" id="autoWish" checked> Wünsche automatisch einplanen</label>
-      <label>Genre <span class="hint">(Tippen: bevorzugen · Halten: nur)</span></label>
-      <div class="gchips" id="gChips"></div>
-    </div>
   </nav>
   <div class="view act" id="v-lib">
     <div class="tools"><input id="q" type="search" placeholder="Suchen: Titel, Interpret, BPM, Key…"><button id="addFiles">＋ Dateien</button><button id="addFolder">＋ Ordner</button><span class="hint">Doppelklick = auf freies Deck laden</span></div>

@@ -471,6 +471,7 @@ function renderGenres() {
   const target = e => e.target && e.target.closest ? e.target.closest('[data-genre]') : null;
   box.addEventListener('pointerdown', e => { const b = target(e); if (!b) return; longDone = false; timer = setTimeout(() => { longDone = true; setGenre(b.dataset.genre, true); }, 550); });
   const stop = () => clearTimeout(timer); box.addEventListener('pointerup', stop); box.addEventListener('pointerleave', stop);
+  box.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { box.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });   // Mausrad blättert durch die Genres
   box.addEventListener('click', e => { const b = target(e); if (!b || longDone) return; setGenre(b.dataset.genre, false); });
   box.addEventListener('contextmenu', e => { const b = target(e); if (!b) return; e.preventDefault(); setGenre(b.dataset.genre, true); });
 })();

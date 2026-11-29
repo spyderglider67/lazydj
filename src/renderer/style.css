@@ -8,7 +8,7 @@ input[type=search],select{background:#101217;color:var(--tx);border:1px solid va
 /* Kopfzeile */
 .top{display:flex;align-items:center;gap:14px;padding:6px 12px;background:linear-gradient(#1a1d23,#121418);border-bottom:1px solid #000}
 .logo{font-weight:800;letter-spacing:.12em;font-size:15px}.logo span{color:var(--B)}
-.anal{display:flex;align-items:center;gap:8px;color:var(--mu)}.anal .bar{width:140px;height:6px;background:#0a0b0e;border-radius:3px;overflow:hidden}.anal i{display:block;height:100%;width:0;background:var(--ok)}
+.anal{display:flex;align-items:center;gap:8px;color:var(--mu)}.anal .bar{width:90px;height:6px;background:#0a0b0e;border-radius:3px;overflow:hidden}.anal i{display:block;height:100%;width:0;background:var(--ok)}
 .sp{flex:1}.clock{font:600 15px ui-monospace,Menlo,monospace;color:#cfd3dc}.gstat{color:var(--mu)}.gstat.on{color:var(--ok)}
 .mknob{display:flex;flex-direction:column;align-items:center}.mknob label{font-size:9px;color:var(--mu)}
 .vu-m{width:8px;height:30px;background:#0a0b0e;border-radius:2px;position:relative;overflow:hidden}.vu-m i{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,var(--ok),var(--wa) 70%,var(--er));height:0}
@@ -117,6 +117,19 @@ canvas.zoom{cursor:grab;touch-action:none}canvas.zoom.grabbing{cursor:grabbing}
 .setup{grid-template-columns:1fr 1fr 1fr}
 
 /* Genre-Chips */
-.gchips{display:flex;flex-wrap:wrap;gap:4px}.gchip{padding:3px 7px;font-size:11px;border-radius:12px;user-select:none;touch-action:manipulation}
+.gchips{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none}.gchips::-webkit-scrollbar{display:none}.gchip{padding:3px 7px;font-size:11px;border-radius:12px;user-select:none;touch-action:manipulation}
 .gchip em{font-style:normal;color:var(--mu);font-size:10px}.gchip.on{background:linear-gradient(#45f09a,#1fb866);color:#03200f;border-color:#45f09a}.gchip.on em{color:#063}
 .gchip.only{background:linear-gradient(#ffad5a,#d06a10);color:#1a0d00;border-color:#ffad5a}
+
+/* Kopfleiste: Automix-Einstellungen (Stimmung, Publikum, Wünsche) und Genre-Chips */
+.tset{display:flex;align-items:center;gap:10px;padding:0 10px;border-left:1px solid var(--bd);border-right:1px solid var(--bd)}
+.tset label{display:flex;align-items:center;gap:4px;color:var(--mu);font-size:11px;white-space:nowrap}
+.tset select{padding:3px 6px;max-width:150px}.tset input[type=number]{width:58px;background:#101217;color:var(--tx);border:1px solid var(--bd);border-radius:5px;padding:3px 5px;font:inherit}
+.tset .chk{color:var(--tx)}
+.tgenre{flex:1;min-width:0;display:flex;align-items:center;gap:6px}.tgenre .tlbl{font-size:9px;letter-spacing:.1em;color:var(--mu)}
+.tgenre .gchips{min-width:0;mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+.gchip em{font-style:normal;color:var(--mu);font-size:10px}.gchip.on em{color:inherit}
+.anal span{white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+/* Schmalere Fenster (z. B. Laptop 1366 px): Genre-Leiste als eigene zweite Zeile über die volle Breite */
+.top{flex-wrap:wrap;row-gap:6px}
+@media (max-width:1599px){.tgenre{order:99;flex-basis:100%;padding-top:5px;border-top:1px solid #23262e}.tset{margin-left:auto}}

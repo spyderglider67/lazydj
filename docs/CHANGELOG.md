@@ -6,6 +6,8 @@
 - **12 Genre-Familien:** Pop, Rock, Metal, Dance & House, Techno/Trance, Disco, Hip-Hop, R&B/Soul, Schlager, NDW/Deutsch, Latin/Reggae, Ruhig – plus Sonstige
 - **Genre-Chips** im Automix-Bereich und auf der Fernbedienung: Tippen = bevorzugen (ca. 3 von 4 Songs, mehrere kombinierbar), Halten/Rechtsklick = nur dieses Genre; wirkt sofort, Wünsche bleiben
 - Großer Genre-Sprung → eher Echo-Out oder Cut statt langem Blend
+- **Kopfleiste:** Stimmung, Publikum (Jahrgang), „Wünsche auto“ und die Genre-Chips sitzen jetzt oben statt eingequetscht unter dem Bibliotheks-Menü; bei Fensterbreite < 1600 px bekommen die Genres eine eigene Zeile (Mausrad blättert)
+- Knopf „🏷 Tags & Genre neu einlesen“ (⚙ Setup) mit Ergebnis-Meldung
 - Genre-Spalte in der Bibliothek, Genre-Chip in der Automix-Liste
 - Tests: Tags aller Formate (11), Genres (16)
 
