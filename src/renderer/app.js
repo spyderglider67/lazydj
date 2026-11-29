@@ -426,7 +426,11 @@ const GENRE_FAMILIES = [
 const GENRE_LABEL = Object.fromEntries([...GENRE_FAMILIES.map(([id, l]) => [id, l]), ['other', 'Sonstige']]);
 const GENRE_IDS = [...new Set(GENRE_FAMILIES.map(f => f[0])), 'other'];
 const GENRE = { share: .75, bonusHigh: 2.2, bonusLow: -1.2, window: 4 };  // „deutlich, mit Ausnahmen“: ca. 3 von 4 Songs – ist das Soll erreicht, darf (soll) ein anderes Genre kommen
-function familyOf(g) { g = String(g || ''); if (!g.trim()) return null; for (const [id, , re] of GENRE_FAMILIES) if (re.test(g)) return id; return null; }
+function familyOf(g) {                 // „Pop, Dance“ (Deezer-Liste): das zuerst genannte Genre zählt
+  g = String(g || ''); if (!g.trim()) return null;
+  for (const part of g.split(/\s*[,;]\s*/)) for (const [id, , re] of GENRE_FAMILIES) if (part && re.test(part)) return id;
+  return null;
+}
 function genreFamily(t) {
   const k = `${t.genre}|${t.dzg}|${t.rep && t.rep.genre}`;
   if (t._gf && t._gfK === k) return t._gf;
@@ -473,16 +477,22 @@ function renderGenres() {
 
 /* ---------- Tags bestehender Songs nachlesen (Genre auch aus M4A/FLAC/WAV …) ---------- */
 let retagRunning = false;
-async function retagLibrary() {
-  if (retagRunning || !API.fileInfo) return; retagRunning = true; let n = 0;
+async function retagLibrary(force) {     // force = Knopf „Tags & Genre neu einlesen“: alle Songs, Genre aus der Datei überschreibt
+  if (retagRunning || !API.fileInfo) return; retagRunning = true; let n = 0, withG = 0, missing = 0;
+  if (force) { for (const t of lib) t.tagV = 0; const b = $('#retagBtn'); if (b) b.disabled = true; }
   for (const t of lib) {
     if ((t.tagV || 0) >= 2 || !t.path) continue;
     try { const f = await API.fileInfo(t.path);
-      if (f) { if (f.genre && !t.genre) t.genre = f.genre; if (f.year && !t.year) t.year = f.year; if (f.album && !t.album) t.album = f.album; if (f.artist && !t.artist) t.artist = f.artist; t._gf = null; } } catch (e) {}
+      if (!f) missing++;
+      if (f) { if (f.genre) withG++; if (f.genre && (force || !t.genre)) t.genre = f.genre; if (f.year && !t.year) t.year = f.year; if (f.album && !t.album) t.album = f.album; if (f.artist && !t.artist) t.artist = f.artist; t._gf = null; } } catch (e) {}
     t.tagV = 2;
-    if (++n % 200 === 0) { scheduleSave(); renderGenres(); await new Promise(r => setTimeout(r, 20)); }
+    if (++n % 200 === 0) { scheduleSave(); renderGenres(); if (force) toast(`Tags lesen … ${n} von ${lib.length}`); await new Promise(r => setTimeout(r, 20)); }
   }
   retagRunning = false; if (n) { scheduleSave(); renderGenres(); renderLibSoon(); }
+  if (force) { const b = $('#retagBtn'); if (b) b.disabled = false;
+    const noG = lib.filter(t => t.status === 'ok' && genreFamily(t) === 'other').length;
+    toast(`Tags neu gelesen: ${withG} von ${n} Dateien haben ein Genre-Tag` + (missing ? ` · ${missing} Dateien nicht gefunden` : '') + (noG ? ` · ${noG} Songs ohne Genre → „Bekanntheit & Genre abrufen (Deezer)“` : '')); }
+  return { n, withG, missing };
 }
 
 /* Bekanntheit 0–100: ⭐ = 100, Repertoire-Hit ≥ 80, sonst Deezer-Wert; unbekannt = null */
@@ -903,6 +913,7 @@ async function listOutputs(auto) {
 function setupSelUi() {
   try { const w = localStorage.getItem('abidj-excl'); $('#exclWords').value = w != null ? w : DEFAULT_EXCL; } catch (e) { $('#exclWords').value = DEFAULT_EXCL; }
   $('#exclWords').onchange = () => { try { localStorage.setItem('abidj-excl', $('#exclWords').value); } catch (e) {} exclRe = null; if (auto) { queue = queue.filter(q => wishOf.has(q.id)); refill(); renderQueue(); } };
+  if ($('#retagBtn')) $('#retagBtn').onclick = () => retagLibrary(true);
   $('#popBtn').onclick = () => popFetchAll(false); $('#popTest').onclick = popTest;
   const n = lib.filter(t => t.pop != null).length; $('#popInfo').textContent = `${n} von ${lib.length} Songs mit Bekanntheitswert`;
 }

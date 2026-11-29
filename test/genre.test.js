@@ -16,10 +16,16 @@ async function run(T, ctx, minutes) { for (let s = 0; s < minutes * 300; s++) { 
     ['Classic Rock', 'rock'], ['Alternative', 'rock'], ['Punk', 'rock'], ['Heavy Metal', 'metal'], ['Pop', 'pop'], ['Dance-Pop', 'pop'], ['Synthpop', 'pop'], ['New Wave', 'pop'],
     ['Schlager', 'schlager'], ['Discofox', 'schlager'], ['Volksmusik', 'schlager'], ['NDW', 'ndw'], ['Deutschrock', 'ndw'], ['Deutsch-Pop', 'ndw'], ['Disco', 'disco'], ['Italo Disco', 'disco'],
     ['Hip-Hop', 'hiphop'], ['Rap/Hip Hop', 'hiphop'], ['R&B', 'rnb'], ['Soul & Funk', 'rnb'], ['Reggae', 'latin'], ['Latin Music', 'latin'], ['Jazz', 'calm'], ['Country', 'calm'],
-    ['Easy Listening', 'calm'], ['Electro', 'house'], ['Top 40', 'pop']];
+    ['Easy Listening', 'calm'], ['Electro', 'house'], ['Top 40', 'pop'], ['Pop, Dance', 'pop'], ['Dance, Pop', 'house'], ['Hip-Hop/Rap', 'hiphop'], ['R&B/Soul', 'rnb'], ['Electronic', 'house']];
   const wrong = cases.filter(([g, f]) => T.familyOf(g) !== f);
   check(`Genre-Familien: ${cases.length} typische Schreibweisen richtig zugeordnet`, !wrong.length, wrong.map(([g, f]) => `${g}→${T.familyOf(g)} (soll ${f})`).join(', '));
   check('Priorität: Tag vor Repertoire vor Deezer, sonst „Sonstige“', T.genreFamily({ genre: 'Rock', dzg: 'Pop' }) === 'rock' && T.genreFamily({ genre: '', dzg: 'Dance' }) === 'house' && T.genreFamily({ genre: '', rep: { genre: 'NDW' }, dzg: 'Pop' }) === 'ndw' && T.genreFamily({}) === 'other');
+  /* Knopf „Tags & Genre neu einlesen“ */
+  { const env = makeEnv({ quiet: true, worklet: false, api: { readFile: async () => ({ dur: 230 }), fileInfo: async p => p === '/m/weg' ? null : ({ path: p, genre: p === '/m/0' ? 'Hard Rock' : '' }) } });
+    const R = env.load(['analyzer.js', 'engine.js', 'app.js', 'midi.js'], 'this.R={addItem,lib:()=>lib,retagLibrary,genreFamily}').R; await new Promise(r => setTimeout(r, 30));
+    R.addItem(song(0, 'Pop', { tagV: 2 })); R.addItem(song(1, '', { tagV: 2 })); R.addItem(song(2, '', { path: '/m/weg', tagV: 2 }));
+    const res = await R.retagLibrary(true), L = R.lib();
+    check('Neu einlesen: alle Songs, Genre aus der Datei überschreibt', res.n === 3 && res.withG === 1 && res.missing === 1 && R.genreFamily(L[0]) === 'rock' && L.every(t => t.tagV === 2), JSON.stringify(res)); }
   /* Deezer liefert das Album-Genre (mit Zwischenspeicher) */
   const calls = [];
   const fake = async url => { calls.push(url); if (/\/album\//.test(url)) return { json: async () => ({ genres: { data: [{ name: 'Dance' }, { name: 'Electro' }] } }) };
