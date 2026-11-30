@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.21.0-beta (Zweig `feature/logo`) – Logo & Startbild
+## 0.21.0 – stabile Version (30.11.2026) · Logo & Startbild
 - **Maskottchen-Logo** im Cartoon-Stil: entspanntes Faultier mit Kopfhörern vor einer Schallplatte, Zz und Note (`src/renderer/img/mascot.svg`, eigener Entwurf)
 - **Startbild:** beim Start ca. 2 s groß mit sich drehenden Rillen, wippendem Maskottchen, Schriftzug „Lazy DJ“ und „Legt auf, während du feierst.“; Klick überspringt
 - **Logo oben links** und in der Automix-Ansicht; Logo in der README

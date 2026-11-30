@@ -19,6 +19,7 @@ Test-Versionen auf Feature-Zweigen tragen den Zusatz `-beta` (z. B. `0.12.0-beta
 | `v0.6.0` | 03.11.2026 | Projektstruktur, Test-Suite, Skill profi-dj |
 | `v0.7.0` | 03.11.2026 | Automix-Dramaturgie, Repertoire-Abgleich |
 | `v0.11.0` | 29.11.2026 | **Stand nach Windows-Tests:** Fernbedienung, Bekanntheit (Deezer), Hit-Pool, ⭐/⛔, Set-Protokoll, Struktur-Analyse, Mix-Punkte, keine Versionen-Wiederholung, Riser/Drop-Mix, Abwechslung |
+| `v0.21.0` | 30.11.2026 | Faultier-Maskottchen als Logo, Startbild beim App-Start, Logo oben links und in der Automix-Ansicht |
 | `v0.20.0` | 30.11.2026 | Tanzflächen-Sensor per Webcam (experimentell, standardmäßig aus): Stimmungs-Meldungen mit Tendenz, große Anzeige mit Emoji-Fontäne in der Automix-Ansicht, Wert pro Song, optional Automix-Reaktion. Sprung von 0.17 auf 0.20 auf Wunsch des Nutzers |
 | `v0.17.0` | 30.11.2026 | Eigene Playlists (Seitenleiste, Drag & Drop, Automix nur aus Playlist), Kopieren repariert, README mit Architektur und Stand |
 | `v0.16.0` | 30.11.2026 | **LazyDJ:** neuer Name, Deutsch/Englisch, englische Doku, Import mit Fortschritt (iCloud-sicher), Automix-Ansicht mit Cover-Band, Albumcover (Datei/Deezer), Songs entfernen/wiederherstellen, Platzhalter-Tags reparieren, Bibliotheks-Sicherung, Mischpult-Fader, aufgeräumtes Setup |

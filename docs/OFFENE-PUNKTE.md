@@ -73,7 +73,7 @@
 - [x] Wackeliger Dramaturgie-Test: Simulationen laufen jetzt mit festem Zufalls-Startwert (test/helpers.js, `opts.seed`)
 - [ ] `_backup_*`-Ordner löschen (Git versioniert jetzt)
 - [ ] Remote-Repository (GitHub/GitLab) als externe Sicherung
-- [ ] Mac-App bauen und testen (`npm run dist`)
+- [ ] Mac-App bauen und testen (`npm run dist`) – vorher App-Symbol aus `src/renderer/img/mascot.svg` als `build/icon.png` (1024 px) bzw. `.icns`/`.ico` anlegen
 
 ## 6. Organisatorisch
 - [ ] GEMA/Lizenz mit Veranstalter bzw. Location klären
