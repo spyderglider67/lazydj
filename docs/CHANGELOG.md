@@ -6,6 +6,7 @@
 - **Automix reagiert (abschaltbar, Standard aus):** lernt je Genre-Familie und Jahrzehnt, was heute ankommt, und bevorzugt es; läuft die Fläche während eines Songs deutlich leer, wird früher gewechselt (höchstens alle 10 Min.)
 - Datenschutz: nur lokal, keine Bilder gespeichert/gesendet, keine Gesichts-/Personenerkennung; Hinweis an Gäste empfohlen
 - Tests: Bewegung, Licht/Strobo, Wert pro Song, Lernen, früher aussteigen
+- **Automix-Ansicht zeigt die Stimmung** groß oben in der Mitte: Emoji (schnarcht bei leerer Fläche, tanzt immer wilder), Spruch, Stimmungsbalken; bei jedem Stufenwechsel eine Emoji-Fontäne (hoch: 🎉✨💃 bzw. 🔥💥🙌, runter: 😴💤); „Die Hütte brennt“ glüht
 - **Stimmungs-Meldungen** oben statt Zahl: 6 Stufen von „😴 Tanzfläche leer – alle am Buffet“ bis „🔥 Die Hütte brennt!“ (je 3–4 Varianten, Farbe wird wärmer), Trendpfeil ↗/↘; geglättet über ~40 s mit Hysterese – hoch frühestens nach 15 s, runter nach 30 s, mindestens 30 s je Meldung
 - Fix: Vorschau blieb grau/stehend (Chromium pausiert unsichtbare stumme Videos) → Bilder über `ImageCapture.grabFrame()`, Ersatz-Video im Dokument; Hinweis „kein Live-Bild“; Regler **Empfindlichkeit**; Anzeige der Roh-Bewegung in %; Vorschau heller
 

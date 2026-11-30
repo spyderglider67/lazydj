@@ -118,7 +118,29 @@ function amvTick() {
   $('#amvNext').textContent = nx; $('#amvNext').classList.toggle('live', !!mix);
   $('#amvAuto').classList.toggle('on', auto);
   const qr = $('#gImg'); $('#amvQr').hidden = !(typeof guestOn !== 'undefined' && guestOn && qr && qr.src); if (!$('#amvQr').hidden) $('#amvQrImg').src = qr.src;
+  amvMood();
   AMV.raf = requestAnimationFrame(amvTick);
+}
+/* Tanzflächen-Stimmung (experimentell, nur wenn die Kamera läuft): großes Emoji, Spruch, „Stimmungsbalken“; bei jedem Stufenwechsel
+   eine kleine Emoji-Fontäne (hoch = Party-Emojis, runter = 😴 zZz), auf höchster Stufe glüht es */
+function amvMood() {
+  const box = $('#amvMood'); if (!box) return;
+  const F = typeof FLOOR !== 'undefined' && FLOOR.on && FLOOR.mood ? FLOOR : null; box.hidden = !F; if (!F) { AMV.moodLvl = null; return; }
+  const mt = floorMoodText(F.mood), lvl = F.mood.lvl;
+  $('#amvMoodEm').textContent = mt.emoji; $('#amvMoodTx').textContent = mt.text + mt.arrow; box.dataset.lvl = lvl;
+  $('#amvMoodBar').style.width = Math.max(3, Math.min(100, F.mood.slow)) + '%';
+  if (AMV.moodLvl != null && lvl !== AMV.moodLvl) amvBurst(lvl > AMV.moodLvl, lvl);
+  AMV.moodLvl = lvl;
+}
+function amvBurst(up, lvl) {
+  const box = $('#amvMood'); if (!box || !box.getBoundingClientRect) return; box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
+  const r = box.getBoundingClientRect(), set = up ? (lvl >= 5 ? ['🔥', '🎉', '💥', '🙌', '🔥'] : ['🎉', '✨', '💃', '🕺', '🎶']) : ['😴', '💤', 'z', 'Z', '💤'];
+  for (let i = 0; i < (up ? 14 : 6); i++) {
+    const s = document.createElement('span'); s.className = 'amv-fx' + (up ? '' : ' down'); s.textContent = set[i % set.length];
+    s.style.left = (r.left + r.width * (.15 + Math.random() * .7)) + 'px'; s.style.top = (r.top + r.height / 2) + 'px';
+    s.style.setProperty('--dx', ((Math.random() - .5) * 220) + 'px'); s.style.setProperty('--dy', (up ? -(120 + Math.random() * 160) : 60 + Math.random() * 60) + 'px');
+    s.style.animationDelay = (Math.random() * .25) + 's'; document.body.append(s); setTimeout(() => s.remove(), 2200);
+  }
 }
 function amvShow(on) {
   AMV.on = !!on; $('#amView').hidden = !AMV.on; document.body.classList.toggle('amv-open', AMV.on); $('#amvBtn').classList.toggle('on', AMV.on);
