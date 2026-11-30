@@ -74,33 +74,43 @@
     <div class="tbl" id="repTbl"></div>
   </div>
   <div class="view" id="v-setup">
+   <div class="setwrap">
     <div class="setup">
-      <section><h3>🔊 Audio-Ausgang</h3>
-        <label>Ausgabegerät <select id="outDev"></select> <button id="outRefresh" class="small">↻</button></label>
+      <section class="card"><h3>🔊 Audio &amp; Sprache</h3>
+        <label>Ausgabegerät <select id="outDev"></select> <button id="outRefresh" class="small" title="Geräteliste neu laden">↻</button></label>
         <label class="chk"><input type="checkbox" id="four"> 4-Kanal-Modus (Master + Kopfhörer getrennt, z. B. DDJ-ERGO)</label>
         <label>Kanäle <select id="phCh"><option value="2">Master 1/2 · Kopfhörer 3/4</option><option value="0">Master 3/4 · Kopfhörer 1/2</option></select> <button id="cueTest" class="small">Testton Kopfhörer</button></label>
         <div class="hint" id="outInfo"></div>
-        <label>Sprache / Language <select id="langSel"><option value="de">Deutsch</option><option value="en">English</option></select></label>
+        <label class="sep">Sprache / Language <select id="langSel"><option value="de">Deutsch</option><option value="en">English</option></select></label>
       </section>
-      <section><h3>🎯 Songauswahl</h3>
-        <div class="row" style="margin:0"><button id="popBtn">🌐 Bekanntheit & Genre abrufen (Deezer)</button><button id="popTest" class="small">Test-Abfrage</button></div>
-        <div class="row" style="margin:4px 0 0"><button id="retagBtn" class="small" title="Liest Titel, Interpret, Jahr und Genre aller Songs neu aus den Dateien (MP3, M4A, FLAC, WAV …)">🏷 Tags & Genre neu einlesen</button></div>
-        <div class="hint" id="popInfo"></div>
-        <div class="hint">Kostenlos, nicht-kommerziell; gesendet werden nur Interpret und Titel. Ergebnis wird gespeichert – auf der Party ist kein Internet nötig.</div>
+      <section class="card"><h3>🔁 Automix</h3>
         <label title="Wie weit der Automix vorausplant. Kürzer = reagiert flexibler auf Stimmung, Wünsche und Genre-Wahl; länger = besserer Überblick, hintere Plätze werden öfter neu gewählt.">Automix plant voraus <select id="qLen"><option value="6">6 Songs (ca. 20 Min)</option><option value="10">10 Songs (ca. 30 Min)</option><option value="15">15 Songs (ca. 45 Min)</option></select></label>
-        <label class="chk" title="Für Songs ohne eingebettetes Cover: Cover-Adresse über die Deezer-Suche nachschlagen (gesendet werden nur Interpret und Titel) und das Bild laden. Wird gespeichert."><input type="checkbox" id="dzCover" checked> Fehlende Albumcover von Deezer laden</label>
-        <div class="row" style="margin:0;gap:8px;align-items:center"><button id="coverTest" class="small" title="Prüft Schritt für Schritt, woher das Cover des ausgewählten Songs kommt">🖼 Cover-Test (ausgewählter Song)</button><span class="hint" id="coverInfo"></span></div>
         <label class="chk" title="Remix, Extended, Club-Mix, Live, Akustik, Instrumental … werden im Automix übersprungen. Radio Edit, Remastered und „feat.“ gelten als Original. Mit ⭐ markierte Songs und Gäste-Wünsche laufen trotzdem."><input type="checkbox" id="origOnly" checked> Automix spielt nur Originalversionen (keine Remixe, Extended, Live …)</label>
-        <label style="flex-direction:column;align-items:stretch">Nie automatisch spielen (Genre/Titel enthält, Komma-getrennt):<input type="text" id="exclWords" style="width:100%"></label>
+        <label class="col">Nie automatisch spielen (Genre/Titel enthält, Komma-getrennt):<input type="text" id="exclWords"></label>
       </section>
-      <section><h3>🎛 DJ-Controller (MIDI)</h3>
+      <section class="card"><h3>🎵 Bibliothek &amp; Online-Daten</h3>
+        <div class="row" style="margin:0"><button id="popBtn">🌐 Bekanntheit & Genre abrufen (Deezer)</button></div>
+        <div class="hint" id="popInfo"></div>
+        <label class="chk" title="Für Songs ohne eingebettetes Cover: Cover-Adresse über die Deezer-Suche nachschlagen (gesendet werden nur Interpret und Titel) und das Bild laden. Wird gespeichert."><input type="checkbox" id="dzCover" checked> Fehlende Albumcover von Deezer laden</label>
+        <div class="row" style="margin:0"><button id="retagBtn" class="small" title="Liest Titel, Interpret, Jahr und Genre aller Songs neu aus den Dateien (MP3, M4A, FLAC, WAV …)">🏷 Tags & Genre neu einlesen</button></div>
+        <div class="hint">Kostenlos, nicht-kommerziell; gesendet werden nur Interpret und Titel. Ergebnis wird gespeichert – auf der Party ist kein Internet nötig.</div>
+        <details class="diag"><summary>Diagnose</summary>
+          <div class="row" style="margin:0;gap:6px"><button id="popTest" class="small">Test-Abfrage</button><button id="coverTest" class="small" title="Prüft Schritt für Schritt, woher das Cover des ausgewählten Songs kommt">🖼 Cover-Test (ausgewählter Song)</button></div>
+          <div class="hint" id="coverInfo"></div>
+        </details>
+      </section>
+      <section class="card"><h3>🎛 DJ-Controller (MIDI)</h3>
         <div id="midiStat" class="hint">Suche Controller …</div>
-        <label>Belegung <select id="midiPreset"><option value="ergo">Pioneer DDJ-ERGO (-V/-K)</option><option value="">Keine (nur eigene Zuordnungen)</option></select> <button id="midiReset" class="small">Eigene Zuordnungen löschen</button></label>
-        <div class="hint" id="midiLog">Letzte Nachricht: –</div>
-        <div class="hint">MIDI-Learn: „Lernen“ klicken, dann am Pult die gewünschte Taste drücken oder den Regler bewegen.</div>
+        <label>Belegung <select id="midiPreset"><option value="ergo">Pioneer DDJ-ERGO (-V/-K)</option><option value="">Keine (nur eigene Zuordnungen)</option></select></label>
+        <details class="diag"><summary>Zuordnungen, MIDI-Learn &amp; Monitor</summary>
+          <div class="hint">MIDI-Learn: „Lernen“ klicken, dann am Pult die gewünschte Taste drücken oder den Regler bewegen.</div>
+          <div class="hint" id="midiLog">Letzte Nachricht: –</div>
+          <div class="row" style="margin:0"><button id="midiReset" class="small">Eigene Zuordnungen löschen</button></div>
+          <div class="tbl" id="midiTbl"></div>
+        </details>
       </section>
     </div>
-    <div class="tbl" id="midiTbl"></div>
+   </div>
   </div>
 </section>
 

@@ -250,3 +250,17 @@ td.cov{width:30px;padding:2px 4px}
 .lcov{width:26px;height:26px;border-radius:3px;background:#1b1e24 center/cover no-repeat;box-shadow:inset 0 0 0 1px #ffffff10}
 .dcov{width:38px;height:38px;flex:none;border-radius:5px;background:#1b1e24 center/cover no-repeat;box-shadow:inset 0 0 0 1px #ffffff10}
 .dcov:not(.has){display:none}
+
+/* ===== Setup: Karten-Raster, Diagnose aufklappbar ===== */
+.setwrap{flex:1;min-height:0;overflow:auto}
+.setup{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:10px;padding:10px;border-bottom:0;align-items:start}
+.setup .card{background:var(--p2);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;gap:8px}
+.setup h3{font-size:13px;margin:0 0 4px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+.setup label.col{flex-direction:column;align-items:stretch;gap:4px}.setup label.col input{width:100%;box-sizing:border-box}
+.setup label.sep{margin-top:4px;padding-top:8px;border-top:1px solid var(--bd)}
+.setup details.diag{margin-top:2px;border-top:1px solid var(--bd);padding-top:6px}
+.setup details.diag summary{cursor:pointer;color:var(--mu);font-size:11px;user-select:none}
+.setup details.diag[open] summary{margin-bottom:6px}
+.setup details.diag>*{margin-top:6px}
+.setup #midiTbl{max-height:320px;overflow:auto;border:1px solid var(--bd);border-radius:6px}
+.setup #midiLog{white-space:pre-wrap}
