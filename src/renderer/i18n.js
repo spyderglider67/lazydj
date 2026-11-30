@@ -29,7 +29,7 @@ const EN = new Map(Object.entries({
   'Keine (nur eigene Zuordnungen)': 'None (own mappings only)', 'Eigene Zuordnungen löschen': 'Delete own mappings', 'Letzte Nachricht': 'Last message',
   'MIDI-Learn: „Lernen“ klicken, dann am Pult die gewünschte Taste drücken oder den Regler bewegen.': 'MIDI learn: click “Learn”, then press the button or move the control on the controller.',
   'Anlass für die Gäste-Seite, z. B. „40 Jahre Abi“': 'Occasion for the guest page, e.g. “Class of ’86 reunion”', 'Erscheint als Überschrift auf der Gäste-Seite (leer = allgemeiner Text)': 'Shown as heading on the guest page (empty = general text)',
-  'Sprache': 'Language', '🕺 Tanzflächen-Sensor': '🕺 Dance-floor sensor', 'experimentell': 'experimental', 'Kamera einschalten': 'Switch camera on', 'Kamera': 'Camera', 'Kamera aus': 'Camera off',
+  'Sprache': 'Language', 'Empfindlichkeit': 'Sensitivity', 'Wie stark eine Bewegung sein muss, um zu zählen – höher = feinfühliger': 'How strong a movement must be to count – higher = more sensitive', 'Kamera liefert kein Live-Bild – andere Kamera wählen oder Kamera-Zugriff prüfen': 'Camera delivers no live image – choose another camera or check camera access', '🕺 Tanzflächen-Sensor': '🕺 Dance-floor sensor', 'experimentell': 'experimental', 'Kamera einschalten': 'Switch camera on', 'Kamera': 'Camera', 'Kamera aus': 'Camera off',
   'Kalibrieren (leere Fläche)': 'Calibrate (empty floor)', 'Automix reagiert auf die Tanzfläche': 'Automix reacts to the dance floor', 'kommt gut an': 'works well', 'Kalibriert': 'Calibrated', 'Tanzfläche': 'Dance floor',
   '6 Sekunden bei leerer bzw. ruhiger Tanzfläche messen – danach ist 0 = niemand tanzt': 'Measure 6 seconds of an empty/quiet floor – afterwards 0 = nobody dancing',
   'Bevorzugt Genres und Jahrzehnte, die heute Abend gut ankommen, und wechselt früher, wenn sich die Tanzfläche leert (höchstens alle 10 Minuten)': 'Prefers genres and decades that work tonight and mixes out earlier when the floor empties (at most every 10 minutes)',
@@ -152,6 +152,7 @@ const EN = new Map(Object.entries({
 }));
 
 const EN_PAT = [
+  [/^Bewegung ([\d.]+) %$/, 'motion $1 %'],
   [/^Tanzfläche (\d+)\/100$/, 'Dance floor $1/100'], [/^Kamera nicht verfügbar$/, 'Camera not available'], [/^Kamera (\d+)$/, 'Camera $1'],
   [/^Playlist (\d+)$/, 'Playlist $1'], [/^(\d+) Song\(s\) zu „(.+)“ hinzugefügt$/, '$1 song(s) added to “$2”'], [/^Playlist „(.+)“ löschen\?$/, 'Delete playlist “$1”?'],
   [/^(\d+) Song\(s\) aus „(.+)“ in der Automix-Liste$/, '$1 song(s) from “$2” in the automix list'], [/^🎯 Automix spielt nur aus „(.+)“$/, '🎯 Automix plays only from “$1”'],

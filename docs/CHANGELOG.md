@@ -6,6 +6,7 @@
 - **Automix reagiert (abschaltbar, Standard aus):** lernt je Genre-Familie und Jahrzehnt, was heute ankommt, und bevorzugt es; läuft die Fläche während eines Songs deutlich leer, wird früher gewechselt (höchstens alle 10 Min.)
 - Datenschutz: nur lokal, keine Bilder gespeichert/gesendet, keine Gesichts-/Personenerkennung; Hinweis an Gäste empfohlen
 - Tests: Bewegung, Licht/Strobo, Wert pro Song, Lernen, früher aussteigen
+- Fix: Vorschau blieb grau/stehend (Chromium pausiert unsichtbare stumme Videos) → Bilder über `ImageCapture.grabFrame()`, Ersatz-Video im Dokument; Hinweis „kein Live-Bild“; Regler **Empfindlichkeit**; Anzeige der Roh-Bewegung in %; Vorschau heller
 
 ## 0.17.0 – stabile Version (30.11.2026) · eigene Playlists, Kopieren repariert, README mit Architektur
 - **Playlists** in der Seitenleiste (＋ = neue Playlist): Songs per Rechtsklick „📋 Zu „…“ hinzufügen“ / „Neue Playlist mit Auswahl“ oder per **Drag & Drop** (auch mehrere markierte) auf die Playlist ziehen
