@@ -114,7 +114,7 @@
       <section class="card"><h3>🕺 Tanzflächen-Sensor <span class="exp">experimentell</span></h3>
         <label class="chk"><input type="checkbox" id="flOn"> Kamera einschalten</label>
         <label>Kamera <select id="flCam"></select></label>
-        <div class="flrow"><canvas id="flPrev" width="160" height="90"></canvas><div class="flside"><div class="flmeter"><i id="flMeter"></i></div><div class="hint" id="flInfo"></div>
+        <div class="flrow"><div class="flbox"><video id="flLive" muted playsinline autoplay></video><canvas id="flPrev" width="160" height="90"></canvas></div><div class="flside"><div class="flmeter"><i id="flMeter"></i></div><div class="hint" id="flInfo"></div>
           <label title="Wie stark eine Bewegung sein muss, um zu zählen – höher = feinfühliger">Empfindlichkeit <input type="range" id="flSens" min="0" max="100" value="50" style="width:110px"></label>
           <button id="flCal" class="small" title="6 Sekunden bei leerer bzw. ruhiger Tanzfläche messen – danach ist 0 = niemand tanzt">Kalibrieren (leere Fläche)</button></div></div>
         <label class="chk" title="Bevorzugt Genres und Jahrzehnte, die heute Abend gut ankommen, und wechselt früher, wenn sich die Tanzfläche leert (höchstens alle 10 Minuten)"><input type="checkbox" id="flReact"> Automix reagiert auf die Tanzfläche</label>

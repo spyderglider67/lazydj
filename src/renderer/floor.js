@@ -9,16 +9,17 @@ const FLOOR = { on: false, react: false, stream: null, video: null, cv: null, g:
 
 /* ---------- reine Rechenfunktionen (testbar) ---------- */
 function floorFrame(cur, prev, W, H, prevMean, thr = 22) {  // cur/prev: Graustufen 0–255 (Uint8Array W*H); thr = Pixel-Schwelle (Empfindlichkeit)
-  let sum = 0; for (let i = 0; i < cur.length; i++) sum += cur[i]; const mean = sum / cur.length;
-  if (!prev) return { mean, act: 0, cells: new Float32Array(40), strobe: false };
-  if (Math.abs(mean - prevMean) > 28) return { mean, act: null, cells: null, strobe: true };   // Blitz/Strobo: Bild verwerfen
+  let sum = 0, sq = 0; for (let i = 0; i < cur.length; i++) { sum += cur[i]; sq += cur[i] * cur[i]; } const mean = sum / cur.length, sd = Math.sqrt(Math.max(0, sq / cur.length - mean * mean));
+  thr = Math.max(4, thr * Math.min(1, (sd + 4) / 40));                                    // flaues/dunkles Bild: Schwelle mit dem Kontrast absenken
+  if (!prev) return { mean, sd, act: 0, cells: new Float32Array(40), strobe: false };
+  if (Math.abs(mean - prevMean) > 28) return { mean, sd, act: null, cells: null, strobe: true };   // Blitz/Strobo: Bild verwerfen
   const shift = mean - prevMean, cells = new Float32Array(40), cw = W / 8, ch = H / 5; let moved = 0;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, d = Math.abs(cur[i] - prev[i] - shift);                         // Helligkeitsänderung des ganzen Bildes abziehen
     if (d > thr) { moved++; cells[Math.min(4, (y / ch) | 0) * 8 + Math.min(7, (x / cw) | 0)]++; }
   }
   const per = cw * ch; for (let k = 0; k < 40; k++) cells[k] /= per;
-  return { mean, act: moved / cur.length, cells, strobe: false };
+  return { mean, sd, act: moved / cur.length, cells, strobe: false };
 }
 function floorScore(act, cellsHot, base, span) {          // 0–100: Aktivität über Ruhepegel, gewichtet mit Füllgrad
   const a = Math.max(0, Math.min(1, (act - base) / Math.max(1e-4, span))), fill = Math.max(0, Math.min(1, cellsHot / 40));
@@ -57,6 +58,7 @@ async function floorStart() {
   FLOOR.cap = typeof ImageCapture !== 'undefined' && track ? new ImageCapture(track) : null;
   FLOOR.video = document.createElement('video'); FLOOR.video.muted = true; FLOOR.video.autoplay = true; FLOOR.video.playsInline = true; FLOOR.video.srcObject = FLOOR.stream;
   FLOOR.video.className = 'flvid'; document.body.append(FLOOR.video); await FLOOR.video.play().catch(() => {});
+  const live = $('#flLive'); if (live) { live.srcObject = FLOOR.stream; live.play && live.play().catch(() => {}); }
   FLOOR.frames = 0; FLOOR.still = 0; FLOOR.busy = false;
   FLOOR.cv = document.createElement('canvas'); FLOOR.cv.width = FLOOR.W; FLOOR.cv.height = FLOOR.H; FLOOR.g = FLOOR.cv.getContext('2d', { willReadFrequently: true });
   FLOOR.on = true; FLOOR.prev = null; FLOOR.timer = setInterval(floorTick, 200);
@@ -64,7 +66,7 @@ async function floorStart() {
   floorUi(); floorCams(); return true;
 }
 function floorStop() {
-  clearInterval(FLOOR.timer); FLOOR.timer = 0; if (FLOOR.stream) FLOOR.stream.getTracks().forEach(t => t.stop()); if (FLOOR.video && FLOOR.video.remove) FLOOR.video.remove(); FLOOR.cap = null;
+  clearInterval(FLOOR.timer); FLOOR.timer = 0; if (FLOOR.stream) FLOOR.stream.getTracks().forEach(t => t.stop()); if (FLOOR.video && FLOOR.video.remove) FLOOR.video.remove(); FLOOR.cap = null; const live = $('#flLive'); if (live) live.srcObject = null;
   FLOOR.stream = null; FLOOR.video = null; FLOOR.on = false; FLOOR.prev = null; FLOOR.score = 0;
   try { localStorage.setItem('abidj-floor', '0'); } catch (e) {} floorUi();
 }
@@ -93,7 +95,7 @@ function floorAnalyse() {
   for (let i = 0, j = 0; i < cur.length; i++, j += 4) cur[i] = (px[j] * 77 + px[j + 1] * 150 + px[j + 2] * 29) >> 8;
   const sv = floorSens(), r = floorFrame(cur, FLOOR.prev, W, H, FLOOR.prevMean, sv.thr); FLOOR.span = sv.span;
   FLOOR.still = r.act === 0 && Math.abs(r.mean - FLOOR.prevMean) < 0.01 ? FLOOR.still + 1 : 0;      // exakt gleiche Bilder = kein Live-Bild
-  FLOOR.prev = cur; FLOOR.prevMean = r.mean; FLOOR.raw = r.act;
+  FLOOR.prev = cur; FLOOR.prevMean = r.mean; FLOOR.raw = r.act; FLOOR.sd = r.sd; FLOOR.mean = r.mean;
   floorPreview(cur);
   if (r.strobe || r.act == null) return;
   FLOOR.ema = FLOOR.ema * 0.85 + r.act * 0.15;
@@ -124,10 +126,9 @@ function floorReact(now) {
   FLOOR.lastEarly = now; toast('🕺 Tanzfläche wird leer – Automix wechselt früher'); $('#mixNow').onclick();
 }
 /* ---------- Anzeige ---------- */
-function floorPreview(cur) {
+function floorPreview(cur) {                // Vorschau = echtes Kamerabild (Video-Element) + darüber nur die grünen Bewegungsfelder
   const c = $('#flPrev'); if (!c || !c.getContext || c.offsetParent === null) return; const g = c.getContext('2d'), W = FLOOR.W, H = FLOOR.H;
-  const img = g.createImageData(W, H); for (let i = 0, j = 0; i < cur.length; i++, j += 4) { const v = 30 + (cur[i] * 0.7) | 0; img.data[j] = img.data[j + 1] = img.data[j + 2] = v; img.data[j + 3] = 255; }
-  g.putImageData(img, 0, 0); if (!FLOOR.cells) return; const cw = W / 8, ch = H / 5;
+  g.clearRect(0, 0, W, H); if (!FLOOR.cells) return; const cw = W / 8, ch = H / 5;
   for (let k = 0; k < 40; k++) { const a = Math.min(.6, FLOOR.cells[k] * 6); if (a > .03) { g.fillStyle = `rgba(61,220,132,${a})`; g.fillRect((k % 8) * cw, ((k / 8) | 0) * ch, cw, ch); } }
 }
 function floorUi() {
@@ -138,7 +139,7 @@ setInterval(() => { const v = $('#flVal'); if (v) v.textContent = FLOOR.on ? Str
   const m = $('#flMeter'); if (m) m.style.width = (FLOOR.on ? FLOOR.score : 0) + '%';
   const s = $('#flInfo'); if (s && s.offsetParent !== null) { const top = Object.entries(FLOOR.learn.fam).filter(([, o]) => o.n >= 2).sort((a, b) => b[1].d - a[1].d).slice(0, 3).map(([k, o]) => `${GENRE_LABEL[k] || k} ${o.d > 0 ? '+' : ''}${Math.round(o.d)}`);
     s.textContent = !FLOOR.on ? tx('Kamera aus') : FLOOR.still > 25 ? tx('Kamera liefert kein Live-Bild – andere Kamera wählen oder Kamera-Zugriff prüfen')
-      : tx(`Tanzfläche ${FLOOR.score}/100`) + ' · ' + tx(`Bewegung ${((FLOOR.raw || 0) * 100).toFixed(1)} %`) + (top.length ? ' · ' + tx('kommt gut an') + ': ' + top.map(tx).join(', ') : ''); } }, 500);
+      : tx(`Tanzfläche ${FLOOR.score}/100`) + ' · ' + tx(`Bewegung ${((FLOOR.raw || 0) * 100).toFixed(1)} %`) + ' · ' + tx(`Bild: Helligkeit ${Math.round(FLOOR.mean || 0)}, Kontrast ${Math.round(FLOOR.sd || 0)}`) + (FLOOR.sd < 6 ? ' – ' + tx('sehr flaues Bild (abgedeckt? zu dunkel?)') : '') + (top.length ? ' · ' + tx('kommt gut an') + ': ' + top.map(tx).join(', ') : ''); } }, 500);
 if ($('#flOn')) $('#flOn').onchange = () => $('#flOn').checked ? floorStart() : floorStop();
 if ($('#flReact')) $('#flReact').onchange = () => { FLOOR.react = $('#flReact').checked; try { localStorage.setItem('abidj-floor-react', FLOOR.react ? '1' : '0'); } catch (e) {} };
 if ($('#flCal')) $('#flCal').onclick = floorCalibrate;
