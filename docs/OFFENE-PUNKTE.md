@@ -49,7 +49,7 @@
 - [ ] **Andere Pulte** (zurückgestellt 30.11.2026, Pult des Kollegen unbekannt): Belegung exportieren/importieren, Pult-Assistent, fertige Belegungen (DDJ-FLX4/400/FLX6/SB3, Numark Mixtrack, Hercules Inpulse, Traktor S2/S4 MIDI-Modus); heute geht MIDI-Learn mit jedem MIDI-Pult
 - [ ] Fehlende Titel der „Track NN“-Sampler (Fetenhits) über Deezer-Album-Titelliste ergänzen (Ordnername + CD/Track-Nummer) – angeboten
 - [x] **Webcam-Tanzflächen-Sensor** in v0.20.0 (experimentell, standardmäßig aus) – offen: Party-Test (Licht, Kamerawinkel, Kalibrierung, greift „früher wechseln“ sinnvoll?), danach Gewichte anhand des Set-Protokolls nachstellen
-- [ ] Privates GitHub-Repo anlegen (macht der Nutzer mit eigenem Konto) – Anleitung im Chat vom 29.11.2026
+- [x] GitHub-Repo angelegt und hochgeladen (30.11.2026): https://github.com/spyderglider67/lazydj
 
 ## 3c. Wunschliste (vom Nutzer gemerkt – bei passender Gelegenheit daran erinnern)
 - [x] **Automix sichtbar machen** (gewünscht 29.11.2026) – umgesetzt, in **v0.13.0**: Crossfader läuft während des Übergangs mit, EQ-/Filter-Regler zeigen
@@ -72,7 +72,7 @@
 ## 5. Technik & Aufräumen
 - [x] Wackeliger Dramaturgie-Test: Simulationen laufen jetzt mit festem Zufalls-Startwert (test/helpers.js, `opts.seed`)
 - [ ] `_backup_*`-Ordner löschen (Git versioniert jetzt)
-- [ ] Remote-Repository (GitHub/GitLab) als externe Sicherung
+- [x] Remote-Repository als externe Sicherung (GitHub, `origin`)
 - [ ] Mac-App bauen und testen (`npm run dist`) – vorher App-Symbol aus `src/renderer/img/mascot.svg` als `build/icon.png` (1024 px) bzw. `.icns`/`.ico` anlegen
 
 ## 6. Organisatorisch

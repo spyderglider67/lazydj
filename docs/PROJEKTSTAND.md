@@ -9,6 +9,8 @@
 3. Vor Änderungen: `git status`, `git log --oneline | head`, `npm test`.
 
 ## Versionen & Zweige
+GitHub: **https://github.com/spyderglider67/lazydj** (Remote `origin`, Konto `spyderglider67`). Hochladen macht der Nutzer selbst: `git push --tags` (Claudes Umgebung kommt nicht zu GitHub durch).
+
 | Ref | Inhalt |
 |---|---|
 | `v0.6.0` (Tag) | Projektstruktur, Test-Suite, Skill profi-dj |

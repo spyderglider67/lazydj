@@ -12,6 +12,7 @@
 
 - **Versionierung** (`docs/VERSIONIERUNG.md`): neue Funktionen nur auf `feature/<name>`-Zweigen; `main` bleibt stabil;
   Übernahme nach `main` + Tag erst nach grünen Tests und Freigabe durch den Nutzer.
+  Remote: GitHub `origin` (spyderglider67/lazydj) – nach neuen Versionen den Nutzer an `git push --tags` erinnern.
 
 ## Technik
 - Electron, keine Build-Tools, keine npm-Abhängigkeiten zur Laufzeit (nur electron/electron-builder als devDependencies).
