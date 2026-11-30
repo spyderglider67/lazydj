@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.21.1-beta (Zweig `feature/screenshots`)
+## 0.21.1 – stabile Version (30.11.2026) · README-Screenshots
 - **README mit Screenshots** (EN/DE): Hauptfenster mitten im Übergang und Automix-Ansicht mit Stimmung – automatisch aus dem echten HTML/CSS mit Beispieldaten erzeugt (`docs/screenshots/make.js`)
 - Fix: Schriftzug „LAZY·DJ“ oben links war komplett orange (nur „·“ soll orange sein)
 
