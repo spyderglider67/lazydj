@@ -473,8 +473,8 @@ $('#mood').onchange = () => { if (auto) { queue = queue.filter(q => wishOf.has(q
 
 function renderHist() {
   $('#hTbl').innerHTML = `<div class="tools"><button id="logExport">📄 Set-Protokoll exportieren</button><button id="logOpen">📂 Gespeicherte Protokolle</button><span class="hint">wird bei jedem Songwechsel automatisch gesichert</span></div>
-    <table><thead><tr><th>Zeit</th><th>Titel</th><th>Interpret</th><th>Gespielt</th><th>Übergang</th><th>Bekanntheit</th><th>Wunsch</th><th></th></tr></thead><tbody>${history.map((h, i) => ({ h, i })).reverse().map(({ h, i }) => { const t = byId(h.id) || {};
-    return `<tr><td class="num">${hhmm(h.t)}</td><td><span translate="no">${esc(t.title)}</span></td><td><span translate="no">${esc(t.artist || '')}</span></td><td class="num">${h.played ? fmt(h.played) : '…'}</td><td class="hint">${esc(h.mix || '')}</td><td>${popCell(t)}</td><td>${h.wish ? '📱' : ''}</td>
+    <table><thead><tr><th>Zeit</th><th>Titel</th><th>Interpret</th><th>Gespielt</th><th title="Tanzflächen-Wert (Webcam, experimentell)">🕺</th><th>Übergang</th><th>Bekanntheit</th><th>Wunsch</th><th></th></tr></thead><tbody>${history.map((h, i) => ({ h, i })).reverse().map(({ h, i }) => { const t = byId(h.id) || {};
+    return `<tr><td class="num">${hhmm(h.t)}</td><td><span translate="no">${esc(t.title)}</span></td><td><span translate="no">${esc(t.artist || '')}</span></td><td class="num">${h.played ? fmt(h.played) : '…'}</td><td class="num">${h.floor != null ? h.floor : ''}</td><td class="hint">${esc(h.mix || '')}</td><td>${popCell(t)}</td><td>${h.wish ? '📱' : ''}</td>
       <td class="act"><button data-ban="${t.id}" class="mk${t.ban ? ' on' : ''}" title="⛔ nie wieder automatisch">⛔</button></td></tr>`; }).join('')}</tbody></table>`;
   $('#logExport').onclick = exportLog; $('#logOpen').onclick = () => API.openLogs && API.openLogs();
   $('#nH').textContent = history.length;
@@ -722,6 +722,7 @@ function pickNext(prev, exclude) {
     if (st.base >= 7) s -= (k - 50) / 50 * POP.weight;                        // Hauptzeit: je bekannter, desto besser
     else s += Math.abs(k - 55) / 50 * POP.weight * .6 + (k >= POP.saveTop && !t.fav ? POP.saveTopPenalty : 0);   // Warm-up: bekannt, aber Knaller aufheben
     if (t.fav) s -= POP.favBonus;
+    if (typeof FLOOR !== 'undefined' && FLOOR.react && FLOOR.on) s += floorBonus(FLOOR.learn, t);   // experimentell: was heute gut ankommt
     if (prefBonus && GP.set.has(genreFamily(t))) s -= prefBonus;     // bevorzugtes Genre: ca. 3 von 4 Songs
     if (s < bs) { bs = s; best = t; }
   }
@@ -760,8 +761,8 @@ async function popTest() {
 /* ---------- 📄 Set-Protokoll ---------- */
 const csvCell = v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 function logCsv() {
-  const head = ['Nr', 'Startzeit', 'Gespielt (mm:ss)', 'Titel', 'Interpret', 'Jahr', 'Genre', 'BPM', 'Key', 'Energie', 'Bekanntheit', 'Rolle (Repertoire)', 'Mitsingen', 'Übergang rein', 'Einstieg im Song (s)', 'Ausstieg im Song (s)', 'Wunsch', 'Automix', 'Phase-Ziel-Energie', '⭐', '⛔'].map(tx);   // Spaltenköpfe in der App-Sprache
-  const rows = history.map((h, i) => { const t = byId(h.id) || {}; return [i + 1, new Date(h.t).toLocaleTimeString('de-DE'), h.played ? fmt(h.played) : '', t.title, t.artist, t.year || (t.rep && t.rep.jahr) || '', t.genre || '', t.bpm ? t.bpm.toFixed(1) : '', t.key || '', t.en || '', known(t) ?? '', t.rep ? t.rep.rolle : '', t.rep && t.rep.mitsingen ? 'j' : '', h.mix || '', h.inOff != null ? h.inOff.toFixed(1) : '', h.outAt != null ? h.outAt.toFixed(1) : '', h.wish ? 'j' : '', h.auto ? 'j' : '', h.tgt != null ? h.tgt.toFixed(1) : '', t.fav ? 'j' : '', t.ban ? 'j' : '']; });
+  const head = ['Nr', 'Startzeit', 'Gespielt (mm:ss)', 'Titel', 'Interpret', 'Jahr', 'Genre', 'BPM', 'Key', 'Energie', 'Bekanntheit', 'Rolle (Repertoire)', 'Mitsingen', 'Übergang rein', 'Einstieg im Song (s)', 'Ausstieg im Song (s)', 'Wunsch', 'Automix', 'Phase-Ziel-Energie', '⭐', '⛔', 'Tanzfläche'].map(tx);   // Spaltenköpfe in der App-Sprache
+  const rows = history.map((h, i) => { const t = byId(h.id) || {}; return [i + 1, new Date(h.t).toLocaleTimeString('de-DE'), h.played ? fmt(h.played) : '', t.title, t.artist, t.year || (t.rep && t.rep.jahr) || '', t.genre || '', t.bpm ? t.bpm.toFixed(1) : '', t.key || '', t.en || '', known(t) ?? '', t.rep ? t.rep.rolle : '', t.rep && t.rep.mitsingen ? 'j' : '', h.mix || '', h.inOff != null ? h.inOff.toFixed(1) : '', h.outAt != null ? h.outAt.toFixed(1) : '', h.wish ? 'j' : '', h.auto ? 'j' : '', h.tgt != null ? h.tgt.toFixed(1) : '', t.fav ? 'j' : '', t.ban ? 'j' : '', h.floor ?? '']; });
   return [head, ...rows].map(r => r.map(csvCell).join(';')).join('\r\n');
 }
 const logName = () => 'Set-' + new Date(history[0] ? history[0].t : Date.now()).toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.csv';
@@ -803,6 +804,7 @@ function onTrackStarted(it) {
   if (!it) return; if (history.length && history[history.length - 1].id === it.id) return;
   const w = wishOf.get(it.id);
   const now = djNow(), prevH = history[history.length - 1]; if (prevH && !prevH.played) prevH.played = Math.round((now - prevH.t) / 1000);
+  if (prevH && typeof floorTrackEnded === 'function') floorTrackEnded(prevH);   // Tanzflächen-Wert des letzten Songs
   if (prevH && mix && D[mix.from] && D[mix.from].item && D[mix.from].item.id === prevH.id && D[mix.from].item.bpm) prevH.outAt = D[mix.from].timeAtBeat(D[mix.from].item.down + mix.startBar * 4);
   history.push({ id: it.id, t: now, wish: !!w, mixType: mix ? mix.type : null, mix: mix ? mix.label : 'manuell gestartet', inOff: mix ? mix.inOff : null, auto, tgt: targetEn() }); it.plays = (it.plays || 0) + 1; it.last = Date.now();
   if (w) { w.state = 'gespielt'; w.note = 'gespielt um ' + hhmm(djNow()); wishOf.delete(it.id); }

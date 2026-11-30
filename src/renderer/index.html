@@ -16,6 +16,7 @@
   </div>
   <div class="tgenre" title="Genre – Tippen: bevorzugen (ca. 3 von 4 Songs) · Gedrückt halten oder Rechtsklick: nur dieses Genre"><span class="plpool" id="plPool" hidden title="Automix spielt nur aus dieser Playlist – klicken zum Aufheben">🎯 <span translate="no"></span> ✕</span><span class="tlbl">GENRE</span><div class="gchips" id="gChips"></div></div>
   <div class="gstat" id="gstat">📱 Wünsche aus</div>
+  <span class="flbadge" id="flBadge" hidden>● 🕺 <b id="flVal"></b></span>
   <div class="clock" id="clock">--:--</div>
   <div class="mknob"><div class="knob" data-k="master" title="Master"></div><label>MASTER</label></div>
   <div class="vu-m"><i id="vuM"></i></div>
@@ -110,6 +111,14 @@
           <div class="row" style="margin:0;gap:6px"><select id="bakSel" title="Automatische Sicherungen der Bibliothek (stündlich, die letzten 5)"><option value="">Sicherungen …</option></select><button id="bakRestore" class="small" title="Übernimmt Titel, Interpret, Jahr, Album und Genre aus der gewählten Sicherung – Analyse und Bekanntheit bleiben">↺ Titel & Interpreten aus Sicherung</button></div>
         </details>
       </section>
+      <section class="card"><h3>🕺 Tanzflächen-Sensor <span class="exp">experimentell</span></h3>
+        <label class="chk"><input type="checkbox" id="flOn"> Kamera einschalten</label>
+        <label>Kamera <select id="flCam"></select></label>
+        <div class="flrow"><canvas id="flPrev" width="160" height="90"></canvas><div class="flside"><div class="flmeter"><i id="flMeter"></i></div><div class="hint" id="flInfo"></div>
+          <button id="flCal" class="small" title="6 Sekunden bei leerer bzw. ruhiger Tanzfläche messen – danach ist 0 = niemand tanzt">Kalibrieren (leere Fläche)</button></div></div>
+        <label class="chk" title="Bevorzugt Genres und Jahrzehnte, die heute Abend gut ankommen, und wechselt früher, wenn sich die Tanzfläche leert (höchstens alle 10 Minuten)"><input type="checkbox" id="flReact"> Automix reagiert auf die Tanzfläche</label>
+        <div class="hint">Nur lokal, 160×90 Graustufen, kein Bild wird gespeichert oder gesendet, keine Gesichts- oder Personenerkennung. Gäste bitte informieren (z. B. Schild „Kamera misst nur, wie voll die Tanzfläche ist“). Kamera erhöht und schräg auf die Fläche richten.</div>
+      </section>
       <section class="card"><h3>🎛 DJ-Controller (MIDI)</h3>
         <div id="midiStat" class="hint">Suche Controller …</div>
         <label>Belegung <select id="midiPreset"><option value="ergo">Pioneer DDJ-ERGO (-V/-K)</option><option value="">Keine (nur eigene Zuordnungen)</option></select></label>
@@ -148,5 +157,6 @@
 <script src="midi.js"></script>
 <script src="amview.js"></script>
 <script src="playlists.js"></script>
+<script src="floor.js"></script>
 </body>
 </html>

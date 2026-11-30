@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.18.0-experimental (Zweig `experimental/tanzflaeche`, auf 0.17.0-beta) – Tanzflächen-Sensor
+- **Webcam misst die Tanzfläche** (⚙ Setup → „🕺 Tanzflächen-Sensor“, nur nach Einschalten): 160×90 Graustufen, Bilddifferenz mit herausgerechneter Helligkeit der Lichtanlage, Strobo-Bilder verworfen → Aktivität + Füllgrad (8×5 Felder) → Wert 0–100; Kalibrieren auf leere Fläche; Vorschau mit grün markierten Bewegungsfeldern
+- **Anzeige:** rotes „● 🕺 62“ oben, solange die Kamera läuft; Wert pro Song im 🕘 Verlauf und im Set-Protokoll (Spalte „Tanzfläche“, Mittelteil des Songs)
+- **Automix reagiert (abschaltbar, Standard aus):** lernt je Genre-Familie und Jahrzehnt, was heute ankommt, und bevorzugt es; läuft die Fläche während eines Songs deutlich leer, wird früher gewechselt (höchstens alle 10 Min.)
+- Datenschutz: nur lokal, keine Bilder gespeichert/gesendet, keine Gesichts-/Personenerkennung; Hinweis an Gäste empfohlen
+- Tests: Bewegung, Licht/Strobo, Wert pro Song, Lernen, früher aussteigen
+
 ## 0.17.0-beta (Zweig `feature/playlists`, enthält 0.16.1-beta) – eigene Playlists
 - **Playlists** in der Seitenleiste (＋ = neue Playlist): Songs per Rechtsklick „📋 Zu „…“ hinzufügen“ / „Neue Playlist mit Auswahl“ oder per **Drag & Drop** (auch mehrere markierte) auf die Playlist ziehen
 - **Playlist-Ansicht:** umbenennen, Reihenfolge ↑/↓, ✕ entfernen, Doppelklick = auf Deck laden, Gesamtdauer

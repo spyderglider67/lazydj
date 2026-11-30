@@ -29,7 +29,14 @@ const EN = new Map(Object.entries({
   'Keine (nur eigene Zuordnungen)': 'None (own mappings only)', 'Eigene Zuordnungen löschen': 'Delete own mappings', 'Letzte Nachricht': 'Last message',
   'MIDI-Learn: „Lernen“ klicken, dann am Pult die gewünschte Taste drücken oder den Regler bewegen.': 'MIDI learn: click “Learn”, then press the button or move the control on the controller.',
   'Anlass für die Gäste-Seite, z. B. „40 Jahre Abi“': 'Occasion for the guest page, e.g. “Class of ’86 reunion”', 'Erscheint als Überschrift auf der Gäste-Seite (leer = allgemeiner Text)': 'Shown as heading on the guest page (empty = general text)',
-  'Sprache': 'Language', 'Playlist': 'Playlist', 'PLAYLISTS': 'PLAYLISTS', 'Neue Playlist anlegen': 'Create new playlist', '▶ In die Automix-Liste': '▶ Add to automix list',
+  'Sprache': 'Language', '🕺 Tanzflächen-Sensor': '🕺 Dance-floor sensor', 'experimentell': 'experimental', 'Kamera einschalten': 'Switch camera on', 'Kamera': 'Camera', 'Kamera aus': 'Camera off',
+  'Kalibrieren (leere Fläche)': 'Calibrate (empty floor)', 'Automix reagiert auf die Tanzfläche': 'Automix reacts to the dance floor', 'kommt gut an': 'works well', 'Kalibriert': 'Calibrated', 'Tanzfläche': 'Dance floor',
+  '6 Sekunden bei leerer bzw. ruhiger Tanzfläche messen – danach ist 0 = niemand tanzt': 'Measure 6 seconds of an empty/quiet floor – afterwards 0 = nobody dancing',
+  'Bevorzugt Genres und Jahrzehnte, die heute Abend gut ankommen, und wechselt früher, wenn sich die Tanzfläche leert (höchstens alle 10 Minuten)': 'Prefers genres and decades that work tonight and mixes out earlier when the floor empties (at most every 10 minutes)',
+  'Nur lokal, 160×90 Graustufen, kein Bild wird gespeichert oder gesendet, keine Gesichts- oder Personenerkennung. Gäste bitte informieren (z. B. Schild „Kamera misst nur, wie voll die Tanzfläche ist“). Kamera erhöht und schräg auf die Fläche richten.': 'Local only, 160×90 greyscale, no image is stored or sent, no face or person recognition. Please inform guests (e.g. a sign “The camera only measures how full the dance floor is”). Mount the camera high, pointing down at the floor.',
+  'Kamera aktiv – Tanzflächen-Sensor (nur Bewegung, nichts wird gespeichert)': 'Camera on – dance-floor sensor (motion only, nothing is stored)', 'Tanzflächen-Wert (Webcam, experimentell)': 'Dance-floor value (webcam, experimental)',
+  'Kalibrieren: 6 Sekunden still halten bzw. leere Tanzfläche …': 'Calibrating: keep still / empty floor for 6 seconds …', 'Kalibrieren fehlgeschlagen – Kamera liefert kein Bild': 'Calibration failed – camera delivers no image',
+  '🕺 Tanzfläche wird leer – Automix wechselt früher': '🕺 Dance floor emptying – automix mixes earlier', 'Zugriff verweigert (Systemeinstellungen → Datenschutz → Kamera)': 'access denied (System Settings → Privacy → Camera)', 'Playlist': 'Playlist', 'PLAYLISTS': 'PLAYLISTS', 'Neue Playlist anlegen': 'Create new playlist', '▶ In die Automix-Liste': '▶ Add to automix list',
   '🎯 Automix nur aus dieser Playlist': '🎯 Automix only from this playlist', '🎯 Automix nur aus dieser Playlist: AN': '🎯 Automix only from this playlist: ON', 'Die Songs bleiben in der Bibliothek.': 'The songs stay in the library.',
   'Name der Playlist (zum Umbenennen einfach überschreiben)': 'Playlist name (just type to rename)', 'Songs in dieser Reihenfolge ans Ende der Automix-Liste setzen': 'Append the songs in this order to the automix list',
   'Der Automix wählt seine Songs nur noch aus dieser Playlist (Reihenfolge entscheidet der Automix)': 'The automix picks its songs only from this playlist (the automix decides the order)',
@@ -145,6 +152,7 @@ const EN = new Map(Object.entries({
 }));
 
 const EN_PAT = [
+  [/^Tanzfläche (\d+)\/100$/, 'Dance floor $1/100'], [/^Kamera nicht verfügbar$/, 'Camera not available'], [/^Kamera (\d+)$/, 'Camera $1'],
   [/^Playlist (\d+)$/, 'Playlist $1'], [/^(\d+) Song\(s\) zu „(.+)“ hinzugefügt$/, '$1 song(s) added to “$2”'], [/^Playlist „(.+)“ löschen\?$/, 'Delete playlist “$1”?'],
   [/^(\d+) Song\(s\) aus „(.+)“ in der Automix-Liste$/, '$1 song(s) from “$2” in the automix list'], [/^🎯 Automix spielt nur aus „(.+)“$/, '🎯 Automix plays only from “$1”'],
   [/^(\d+) nicht mehr in der Bibliothek$/, '$1 no longer in the library'], [/^📋 Zu „(.+)“ hinzufügen$/, '📋 Add to “$1”'], [/^Playlist „(.+)“ angelegt$/, 'Playlist “$1” created'], [/^(\d+) Songs$/, '$1 songs'],
