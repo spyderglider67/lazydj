@@ -21,6 +21,7 @@ Commit-Nachrichten und Tag-Texte sind seit 30.11.2026 englisch (ältere wurden n
 | `v0.6.0` | 03.11.2026 | Projektstruktur, Test-Suite, Skill profi-dj |
 | `v0.7.0` | 03.11.2026 | Automix-Dramaturgie, Repertoire-Abgleich |
 | `v0.11.0` | 29.11.2026 | **Stand nach Windows-Tests:** Fernbedienung, Bekanntheit (Deezer), Hit-Pool, ⭐/⛔, Set-Protokoll, Struktur-Analyse, Mix-Punkte, keine Versionen-Wiederholung, Riser/Drop-Mix, Abwechslung |
+| `v0.21.2` | 30.11.2026 | App-Symbol (Faultier) für Mac- und Windows-Builds sowie Dock/Taskleiste |
 | `v0.21.1` | 30.11.2026 | README mit Screenshots (EN/DE), Logo-Schriftzug-Farbe korrigiert |
 | `v0.21.0` | 30.11.2026 | Faultier-Maskottchen als Logo, Startbild beim App-Start, Logo oben links und in der Automix-Ansicht |
 | `v0.20.0` | 30.11.2026 | Tanzflächen-Sensor per Webcam (experimentell, standardmäßig aus): Stimmungs-Meldungen mit Tendenz, große Anzeige mit Emoji-Fontäne in der Automix-Ansicht, Wert pro Song, optional Automix-Reaktion. Sprung von 0.17 auf 0.20 auf Wunsch des Nutzers |

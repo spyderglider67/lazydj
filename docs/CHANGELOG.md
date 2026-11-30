@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.21.2-beta (Zweig `feature/app-icon`)
+## 0.21.2 – stabile Version (30.11.2026) · App-Symbol
 - **App-Symbol** statt Electron-Logo: Faultier auf dunklem, abgerundetem Quadrat (`build/icon.png` 1024 px für macOS, `build/icon.ico` für Windows; erzeugt mit `build/make-icon.py`); auch beim Start aus dem Projektordner im Dock bzw. in der Taskleiste
 
 ## 0.21.1 – stabile Version (30.11.2026) · README-Screenshots
