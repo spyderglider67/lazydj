@@ -1064,7 +1064,7 @@ function loop() {
 }
 function updStatus() {
   const now = ctx ? ctx.currentTime : 0, info = $('#mixInfo');
-  for (const n of ['A', 'B']) $('#st' + n).textContent = '';
+  for (const n of ['A', 'B']) { $('#st' + n).textContent = ''; $('#st' + n).classList.toggle('live', !!mix && (mix.from === n || mix.to === n)); }   // nur während des Übergangs farbig
   if (mix) {
     info.innerHTML = `<b>ÜBERGANG LÄUFT</b>${esc(mix.label)}<br>noch ${fmt(mix.tEnd - now)}`;
     $('#st' + mix.from).textContent = '⤵ blendet aus · ' + mix.label; $('#st' + mix.to).textContent = '⤴ blendet ein';
