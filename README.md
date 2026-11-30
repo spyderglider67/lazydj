@@ -1,3 +1,5 @@
+<p align="center"><img src="src/renderer/img/mascot.svg" width="170" alt="LazyDJ mascot – a relaxed sloth with headphones on a vinyl record"></p>
+
 # LazyDJ
 
 **A desktop DJ app that plays the party for you – and lets you take over at any time.**

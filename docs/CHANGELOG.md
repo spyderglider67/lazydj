@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.21.0-beta (Zweig `feature/logo`) – Logo & Startbild
+- **Maskottchen-Logo** im Cartoon-Stil: entspanntes Faultier mit Kopfhörern vor einer Schallplatte, Zz und Note (`src/renderer/img/mascot.svg`, eigener Entwurf)
+- **Startbild:** beim Start ca. 2 s groß mit sich drehenden Rillen, wippendem Maskottchen, Schriftzug „Lazy DJ“ und „Legt auf, während du feierst.“; Klick überspringt
+- **Logo oben links** und in der Automix-Ansicht; Logo in der README
+
 ## 0.20.0 – stabile Version (30.11.2026) · Tanzflächen-Sensor (experimentelle Funktion, standardmäßig aus)
 - **Webcam misst die Tanzfläche** (⚙ Setup → „🕺 Tanzflächen-Sensor“, nur nach Einschalten): 160×90 Graustufen, Bilddifferenz mit herausgerechneter Helligkeit der Lichtanlage, Strobo-Bilder verworfen → Aktivität + Füllgrad (8×5 Felder) → Wert 0–100; Kalibrieren auf leere Fläche; Vorschau mit grün markierten Bewegungsfeldern
 - **Anzeige:** rotes „● 🕺 62“ oben, solange die Kamera läuft; Wert pro Song im 🕘 Verlauf und im Set-Protokoll (Spalte „Tanzfläche“, Mittelteil des Songs)

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="LazyDJ">
+  <!-- LazyDJ-Maskottchen: entspanntes Faultier mit Kopfhörern vor einer Schallplatte (eigener Entwurf) -->
+  <defs>
+    <radialGradient id="vin" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#2a2d35"/><stop offset="1" stop-color="#0c0d11"/></radialGradient>
+    <radialGradient id="fur" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#c9a37a"/><stop offset="1" stop-color="#8f6a47"/></radialGradient>
+    <linearGradient id="cup" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffad5a"/><stop offset="1" stop-color="#e06a10"/></linearGradient>
+  </defs>
+  <!-- Schallplatte -->
+  <g transform="rotate(-12 100 100)">
+    <circle cx="100" cy="104" r="86" fill="url(#vin)"/>
+    <g fill="none" stroke="#ffffff" stroke-opacity=".07" stroke-width="1.4">
+      <circle cx="100" cy="104" r="76"/><circle cx="100" cy="104" r="66"/><circle cx="100" cy="104" r="56"/><circle cx="100" cy="104" r="46"/>
+    </g>
+    <path d="M40 60 A86 86 0 0 1 90 20" stroke="#ffffff" stroke-opacity=".18" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- Kopf -->
+  <ellipse cx="100" cy="112" rx="58" ry="52" fill="url(#fur)" stroke="#5a3e27" stroke-width="3"/>
+  <path d="M58 92 q8-20 30-16 q12 4 12 4 q0 0 12-4 q22-4 30 16 q8 20-4 38 q-14 20-38 20 q-24 0-38-20 q-12-18-4-38z" fill="#f3dfc2"/>
+  <!-- Augenflecken (schräg nach unten = gemütlich) -->
+  <ellipse cx="78" cy="106" rx="17" ry="10" transform="rotate(18 78 106)" fill="#5a3e27"/>
+  <ellipse cx="122" cy="106" rx="17" ry="10" transform="rotate(-18 122 106)" fill="#5a3e27"/>
+  <!-- halb geschlossene, zufriedene Augen -->
+  <path d="M70 106 q8 6 16 0" stroke="#f3dfc2" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+  <path d="M114 106 q8 6 16 0" stroke="#f3dfc2" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+  <!-- Nase, Lächeln, Bäckchen -->
+  <ellipse cx="100" cy="121" rx="8" ry="5.5" fill="#3a2718"/>
+  <path d="M88 132 q12 10 24 0" stroke="#3a2718" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="68" cy="126" r="5" fill="#ff8a7a" opacity=".45"/><circle cx="132" cy="126" r="5" fill="#ff8a7a" opacity=".45"/>
+  <!-- Kopfhörer -->
+  <path d="M44 108 q0-62 56-62 q56 0 56 62" fill="none" stroke="#1d2027" stroke-width="11" stroke-linecap="round"/>
+  <path d="M44 108 q0-62 56-62 q56 0 56 62" fill="none" stroke="#2f9bff" stroke-width="5" stroke-linecap="round"/>
+  <rect x="30" y="96" width="24" height="38" rx="11" fill="url(#cup)" stroke="#7a3a08" stroke-width="2.5"/>
+  <rect x="146" y="96" width="24" height="38" rx="11" fill="url(#cup)" stroke="#7a3a08" stroke-width="2.5"/>
+  <rect x="35" y="104" width="6" height="22" rx="3" fill="#fff" opacity=".35"/><rect x="151" y="104" width="6" height="22" rx="3" fill="#fff" opacity=".35"/>
+  <!-- Zz + Note -->
+  <text x="150" y="44" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-weight="900" font-size="22" fill="#9fd0ff" transform="rotate(12 150 44)">z</text>
+  <text x="166" y="28" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-weight="900" font-size="15" fill="#9fd0ff" opacity=".8" transform="rotate(16 166 28)">z</text>
+  <path d="M28 40 v20 a6 5 0 1 1 -4 -5 v-19 l14 -4 v6z" fill="#3ddc84"/>
+</svg>

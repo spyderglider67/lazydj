@@ -1,3 +1,5 @@
+<p align="center"><img src="src/renderer/img/mascot.svg" width="170" alt="LazyDJ-Maskottchen – ein entspanntes Faultier mit Kopfhörern auf einer Schallplatte"></p>
+
 # LazyDJ
 
 **Eine DJ-App für den Rechner, die die Party für dich spielt – und die du jederzeit übernehmen kannst.**

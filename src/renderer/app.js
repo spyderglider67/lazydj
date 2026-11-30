@@ -1148,6 +1148,8 @@ function renderMidiTable() {
 function onLangChange() { renderGenres(); updStatus(); if (API.setDjState) API.setDjState(djSnapshot()); pushNow(); }
 $('#langBtn').onclick = () => setLang(I18N.lang === 'en' ? 'de' : 'en');
 $('#langSel').onchange = () => setLang($('#langSel').value);
+function hideSplash() { const s = $('#splash'); if (!s || s.classList.contains('out')) return; s.classList.add('out'); setTimeout(() => { s.hidden = true; }, 600); }
+if ($('#splash') && $('#splash').addEventListener) { $('#splash').addEventListener('click', hideSplash); setTimeout(hideSplash, 2200); }   // Startbild ~2 s, Klick überspringt
 (async function start() {
   initLang();
   if (API.libBackups) { const fill = async () => { const L = await API.libBackups(), s = $('#bakSel'); s.textContent = '';

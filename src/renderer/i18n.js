@@ -29,7 +29,7 @@ const EN = new Map(Object.entries({
   'Keine (nur eigene Zuordnungen)': 'None (own mappings only)', 'Eigene Zuordnungen löschen': 'Delete own mappings', 'Letzte Nachricht': 'Last message',
   'MIDI-Learn: „Lernen“ klicken, dann am Pult die gewünschte Taste drücken oder den Regler bewegen.': 'MIDI learn: click “Learn”, then press the button or move the control on the controller.',
   'Anlass für die Gäste-Seite, z. B. „40 Jahre Abi“': 'Occasion for the guest page, e.g. “Class of ’86 reunion”', 'Erscheint als Überschrift auf der Gäste-Seite (leer = allgemeiner Text)': 'Shown as heading on the guest page (empty = general text)',
-  'Sprache': 'Language', 'Tanzfläche leer – alle am Buffet': 'Dance floor empty – everyone at the buffet', 'Gähnende Leere': 'Tumbleweed…', 'Nix los … noch': 'Nothing going on … yet', 'Die Tanzfläche wartet': 'The dance floor is waiting',
+  'Sprache': 'Language', 'Legt auf, während du feierst.': 'Plays the party for you.', 'Klicken zum Überspringen': 'Click to skip', 'Tanzfläche leer – alle am Buffet': 'Dance floor empty – everyone at the buffet', 'Gähnende Leere': 'Tumbleweed…', 'Nix los … noch': 'Nothing going on … yet', 'Die Tanzfläche wartet': 'The dance floor is waiting',
   'Ein paar Mutige trauen sich': 'A few brave ones dare', 'Die ersten Füße wippen': 'First feet are tapping', 'Vorsichtiges Antanzen': 'Careful first moves',
   'Es wird voller': 'Filling up', 'Die Hüften lockern sich': 'Hips are loosening up', 'Es kommt Bewegung rein': 'Things are moving',
   'Jetzt geht’s los!': 'Here we go!', 'Die Stimmung steigt': 'The mood is rising', 'Die Fläche füllt sich': 'The floor is filling',

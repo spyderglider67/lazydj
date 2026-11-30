@@ -339,3 +339,18 @@ tr[draggable=true]{cursor:default}
 .amv-fx.down{font-size:22px;color:#8a91a5;font-weight:800;animation-duration:2.1s}
 @keyframes amvfx{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(20deg)}}
 .amv-top .amv-mood{position:absolute;left:50%;top:8px;translate:-50% 0}
+
+/* ===== Logo & Startbild ===== */
+.logo{display:flex;align-items:center;gap:7px}.logo-m{width:30px;height:30px;margin:-4px 0;filter:drop-shadow(0 1px 2px #0008)}
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#1d2230 0,#0b0c10 65%);cursor:pointer;transition:opacity .6s ease}
+#splash.out{opacity:0;pointer-events:none}#splash[hidden]{display:none}
+.sp-in{position:relative;display:flex;flex-direction:column;align-items:center;animation:spIn .9s cubic-bezier(.2,1.4,.4,1) both}
+.sp-rec{position:absolute;top:-10px;width:min(46vh,380px);height:min(46vh,380px);border-radius:50%;background:repeating-radial-gradient(circle,#ffffff08 0 2px,transparent 2px 9px);animation:spSpin 6s linear infinite;opacity:.6}
+.sp-m{width:min(40vh,330px);height:min(40vh,330px);position:relative;animation:spBob 2.4s ease-in-out infinite;filter:drop-shadow(0 18px 40px #000c)}
+.sp-word{position:relative;margin-top:2vh;font:900 min(11vh,96px)/1 "Arial Rounded MT Bold","Segoe UI",Arial,sans-serif;letter-spacing:.02em;color:#f3dfc2;text-shadow:0 4px 0 #5a3e27,0 10px 30px #000a}
+.sp-word span{color:#ff8a1f;margin-left:.08em;text-shadow:0 4px 0 #7a3a08,0 10px 30px #000a}
+.sp-tag{position:relative;margin-top:1.4vh;font-size:min(2.6vh,22px);color:#9aa3b5;letter-spacing:.04em;animation:spFade 1.4s .4s both}
+@keyframes spIn{0%{transform:scale(.6) translateY(30px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes spBob{50%{transform:translateY(-8px) rotate(-2deg)}}
+@keyframes spSpin{to{transform:rotate(360deg)}}
+@keyframes spFade{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
