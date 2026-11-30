@@ -1,6 +1,6 @@
 // Automix-Ansicht: Albumcover (MP3/M4A/FLAC, Deezer), Cover-Band wandert beim Übergang
 const { check, done, M, makeEnv } = require('./helpers');
-const fs = require('fs'), os = require('os'), path = require('path'), { EventEmitter } = require('events');
+const fs = require('fs'), os = require('os'), path = require('path');
 const { readCover, coverUrlOk, downloadCover } = require(path.join(M, 'cover.js')), { createPopularity } = require(path.join(M, 'popularity.js'));
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lazydj-cover-')), W = (n, b) => { const f = path.join(dir, n); fs.writeFileSync(f, b); return f; };
 const be32 = n => { const b = Buffer.alloc(4); b.writeUInt32BE(n); return b; };
@@ -27,11 +27,11 @@ const JPG = Buffer.concat([Buffer.from([0xFF, 0xD8, 0xFF, 0xE0]), Buffer.alloc(2
   const P = createPopularity(async url => ({ json: async () => /\/album\//.test(url) ? { genres: { data: [] } } : { data: [{ id: 1, title: 'Levels', rank: 500000, artist: { name: 'Avicii' }, album: { id: 7, cover_medium: 'https://e-cdns-images.dzcdn.net/images/cover/abc/250x250.jpg' } }] } }), { gapMs: 1 });
   check('Deezer-Suche liefert die Cover-Adresse', (await P.lookup('Avicii', 'Levels')).cover === 'https://e-cdns-images.dzcdn.net/images/cover/abc/250x250.jpg');
   check('Cover nur von Deezer-Bildservern (https)', coverUrlOk('https://cdn-images.dzcdn.net/x.jpg') && !coverUrlOk('http://cdn-images.dzcdn.net/x.jpg') && !coverUrlOk('https://evil.example/x.jpg') && !coverUrlOk('https://dzcdn.net.evil.com/x.jpg'));
-  const fakeGet = (body, type = 'image/jpeg') => (u, cb) => { const r = new EventEmitter(); r.statusCode = 200; r.headers = { 'content-type': type }; r.resume = () => {}; const q = new EventEmitter(); q.destroy = () => {}; q.setTimeout = () => {};
-    setImmediate(() => { cb(r); r.emit('data', body); r.emit('end'); }); return q; };
-  check('Download: Bild wird übernommen', (await downloadCover('https://e-cdns-images.dzcdn.net/a.jpg', { get: fakeGet(JPG) })).data.equals(JPG));
-  check('Download: kein Bild / zu groß → nichts', await downloadCover('https://e-cdns-images.dzcdn.net/a.jpg', { get: fakeGet(Buffer.from('<html>'), 'text/html') }) === null
-    && await downloadCover('https://e-cdns-images.dzcdn.net/a.jpg', { get: fakeGet(Buffer.alloc(3000)), limit: 1000 }) === null);
+  const fakeFetch = (body, type = 'image/jpeg', url) => async u => ({ ok: true, url: url || u, headers: { get: k => k === 'content-type' ? type : null }, arrayBuffer: async () => body.buffer.slice(body.byteOffset, body.byteOffset + body.length) });
+  check('Download: Bild wird übernommen (auch nach Weiterleitung auf Deezer-Server)', (await downloadCover('https://e-cdns-images.dzcdn.net/a.jpg', { fetchFn: fakeFetch(JPG, 'image/jpeg', 'https://cdn-images.dzcdn.net/b.jpg') })).data.equals(JPG));
+  check('Download: kein Bild / zu groß / fremder Server → nichts', await downloadCover('https://e-cdns-images.dzcdn.net/a.jpg', { fetchFn: fakeFetch(Buffer.from('<html>'), 'text/html') }) === null
+    && await downloadCover('https://e-cdns-images.dzcdn.net/a.jpg', { fetchFn: fakeFetch(Buffer.alloc(3000)), limit: 1000 }) === null
+    && await downloadCover('https://e-cdns-images.dzcdn.net/a.jpg', { fetchFn: fakeFetch(JPG, 'image/jpeg', 'https://evil.example/x.jpg') }) === null);
   /* Cover-Band: Mitte wandert während des Übergangs */
   const calls = [];
   const env = makeEnv({ quiet: true, worklet: false, api: { readFile: async () => ({ dur: 230 }),

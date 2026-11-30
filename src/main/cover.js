@@ -1,7 +1,6 @@
 // Albumcover: eingebettetes Bild aus MP3 (ID3 APIC/PIC), M4A (covr) und FLAC (PICTURE) lesen – ohne fremde Bibliotheken.
 // Optional: Cover-Bild von Deezer laden (nur https://*.dzcdn.net, Größe begrenzt).
 const fs = require('fs');
-const https = require('https');
 const MAX = 8 * 1024 * 1024;
 
 const mimeOf = (b, hint) => b[0] === 0x89 && b[1] === 0x50 ? 'image/png' : b[0] === 0xFF && b[1] === 0xD8 ? 'image/jpeg' : (/png/i.test(hint || '') ? 'image/png' : 'image/jpeg');
@@ -84,17 +83,19 @@ function readCover(file) {
 
 /* ---------- Deezer-Cover (nur erlaubte Bild-Server) ---------- */
 function coverUrlOk(u) { try { const x = new URL(String(u)); return x.protocol === 'https:' && /(^|\.)dzcdn\.net$/i.test(x.hostname); } catch { return false; } }
-function downloadCover(u, { get = https.get, limit = 2 * 1024 * 1024, timeoutMs = 10000 } = {}) {
-  return new Promise(res => {
-    if (!coverUrlOk(u)) return res(null);
-    const req = get(u, r => {
-      if (r.statusCode !== 200 || !/^image\//.test(r.headers['content-type'] || '')) { r.resume(); return res(null); }
-      const parts = []; let n = 0;
-      r.on('data', c => { n += c.length; if (n > limit) { req.destroy(); res(null); } else parts.push(c); });
-      r.on('end', () => { const data = Buffer.concat(parts); res(ok(data) ? { mime: mimeOf(data, r.headers['content-type']), data } : null); });
-      r.on('error', () => res(null));
-    });
-    req.on('error', () => res(null)); req.setTimeout && req.setTimeout(timeoutMs, () => { req.destroy(); res(null); });
-  });
+// Lädt über dieselbe Netzwerk-Schnittstelle wie die Deezer-Suche (fetch: folgt Weiterleitungen, nutzt System-Proxy-Einstellungen)
+async function downloadCover(u, { fetchFn = globalThis.fetch, limit = 2 * 1024 * 1024, timeoutMs = 10000 } = {}) {
+  if (!coverUrlOk(u) || typeof fetchFn !== 'function') return null;
+  const ac = typeof AbortController !== 'undefined' ? new AbortController() : null, to = setTimeout(() => ac && ac.abort(), timeoutMs);
+  try {
+    const r = await fetchFn(u, { redirect: 'follow', signal: ac ? ac.signal : undefined, headers: { 'Accept': 'image/*', 'User-Agent': 'LazyDJ' } });
+    if (!r || !r.ok) return null;
+    if (r.url && !coverUrlOk(r.url)) return null;                         // Weiterleitung nur zu Deezer-Bildservern
+    const type = (r.headers && r.headers.get && r.headers.get('content-type')) || '';
+    if (type && !/^image\//i.test(type)) return null;
+    const len = +((r.headers && r.headers.get && r.headers.get('content-length')) || 0); if (len > limit) return null;
+    const data = Buffer.from(await r.arrayBuffer()); if (data.length > limit) return null;
+    return ok(data) ? { mime: mimeOf(data, type), data } : null;
+  } catch { return null; } finally { clearTimeout(to); }
 }
 module.exports = { readCover, id3Picture, flacPicture, coverUrlOk, downloadCover };

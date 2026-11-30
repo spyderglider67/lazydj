@@ -136,7 +136,7 @@ function libCovers() {
 function deckCover(n) { const el = $('#cov' + n), t = D[n].item; if (!el) return; el.style.backgroundImage = ''; el.classList.remove('has');
   if (t) coverWant(t, u => { if (D[n].item === t) { el.style.backgroundImage = `url("${u}")`; el.classList.add('has'); } }, true); }
 /* Cover-Diagnose (⚙ Setup): Zähler + Test für den ausgewählten Song */
-function coverInfo() { const s = COVER_STAT, w = Object.entries(s.why).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${v}× ${k}`).join(', ');
+function coverInfo() { const s = COVER_STAT, w = Object.entries(s.why).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${v}× ${k.split(' · ').map(x => tx(x.trim())).filter(Boolean).join(' + ')}`).join(', ');
   return `Cover: ${s.datei} aus Dateien · ${s.deezer} von Deezer · ${s.cache} gespeichert · ${s.none} ohne` + (w ? ` (${w})` : '') + (s.err ? ` · ${s.err} Fehler: ${s.last}` : ''); }
 setInterval(() => { const el = $('#coverInfo'); if (el && el.offsetParent !== null) el.textContent = tx(coverInfo()); }, 1000);
 if ($('#coverTest')) $('#coverTest').onclick = async () => {
