@@ -1,13 +1,13 @@
 # Changelog
 
-## 0.18.0-experimental (Zweig `experimental/tanzflaeche`, auf 0.17.0-beta) – Tanzflächen-Sensor
+## 0.18.0-experimental (Zweig `experimental/tanzflaeche`, auf v0.17.0) – Tanzflächen-Sensor
 - **Webcam misst die Tanzfläche** (⚙ Setup → „🕺 Tanzflächen-Sensor“, nur nach Einschalten): 160×90 Graustufen, Bilddifferenz mit herausgerechneter Helligkeit der Lichtanlage, Strobo-Bilder verworfen → Aktivität + Füllgrad (8×5 Felder) → Wert 0–100; Kalibrieren auf leere Fläche; Vorschau mit grün markierten Bewegungsfeldern
 - **Anzeige:** rotes „● 🕺 62“ oben, solange die Kamera läuft; Wert pro Song im 🕘 Verlauf und im Set-Protokoll (Spalte „Tanzfläche“, Mittelteil des Songs)
 - **Automix reagiert (abschaltbar, Standard aus):** lernt je Genre-Familie und Jahrzehnt, was heute ankommt, und bevorzugt es; läuft die Fläche während eines Songs deutlich leer, wird früher gewechselt (höchstens alle 10 Min.)
 - Datenschutz: nur lokal, keine Bilder gespeichert/gesendet, keine Gesichts-/Personenerkennung; Hinweis an Gäste empfohlen
 - Tests: Bewegung, Licht/Strobo, Wert pro Song, Lernen, früher aussteigen
 
-## 0.17.0-beta (Zweig `feature/playlists`, enthält 0.16.1-beta) – eigene Playlists
+## 0.17.0 – stabile Version (30.11.2026) · eigene Playlists, Kopieren repariert, README mit Architektur
 - **Playlists** in der Seitenleiste (＋ = neue Playlist): Songs per Rechtsklick „📋 Zu „…“ hinzufügen“ / „Neue Playlist mit Auswahl“ oder per **Drag & Drop** (auch mehrere markierte) auf die Playlist ziehen
 - **Playlist-Ansicht:** umbenennen, Reihenfolge ↑/↓, ✕ entfernen, Doppelklick = auf Deck laden, Gesamtdauer
 - **▶ In die Automix-Liste:** Songs in Playlist-Reihenfolge ans Ende der Automix-Liste
@@ -15,7 +15,7 @@
 - Gespeichert werden Dateipfade (überstehen Entfernen/Wiederherstellen)
 - Tests: Playlists
 
-## 0.16.1-beta (Zweig `feature/kopieren`) – Fehlerbehebung
+## 0.16.1 (Teil von v0.17.0) – Fehlerbehebung
 - **Kopieren repariert:** „Liste kopieren“ (🎯 Repertoire) und „Link kopieren“ (DJ-Fernbedienung) meldeten „Kopieren nicht möglich“ – die Zwischenablage läuft jetzt über den Hauptprozess
 - Test: Kopieren
 
