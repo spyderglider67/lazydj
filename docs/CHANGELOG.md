@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.17.0-beta (Zweig `feature/playlists`, enthält 0.16.1-beta) – eigene Playlists
+## 0.17.0 – stabile Version (30.11.2026) · eigene Playlists, Kopieren repariert, README mit Architektur
 - **Playlists** in der Seitenleiste (＋ = neue Playlist): Songs per Rechtsklick „📋 Zu „…“ hinzufügen“ / „Neue Playlist mit Auswahl“ oder per **Drag & Drop** (auch mehrere markierte) auf die Playlist ziehen
 - **Playlist-Ansicht:** umbenennen, Reihenfolge ↑/↓, ✕ entfernen, Doppelklick = auf Deck laden, Gesamtdauer
 - **▶ In die Automix-Liste:** Songs in Playlist-Reihenfolge ans Ende der Automix-Liste
@@ -8,7 +8,7 @@
 - Gespeichert werden Dateipfade (überstehen Entfernen/Wiederherstellen)
 - Tests: Playlists
 
-## 0.16.1-beta (Zweig `feature/kopieren`) – Fehlerbehebung
+## 0.16.1 (Teil von v0.17.0) – Fehlerbehebung
 - **Kopieren repariert:** „Liste kopieren“ (🎯 Repertoire) und „Link kopieren“ (DJ-Fernbedienung) meldeten „Kopieren nicht möglich“ – die Zwischenablage läuft jetzt über den Hauptprozess
 - Test: Kopieren
 
