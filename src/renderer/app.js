@@ -348,7 +348,7 @@ function renderLib() {
     ['key', 'Key', t => `<td>${t.key || ''}</td>`],
     [null, '', t => `<td class="act"><button data-fav="${t.id}" class="mk${t.fav ? ' on' : ''}" title="⭐ Party-Hit: bevorzugt spielen">⭐</button><button data-ban="${t.id}" class="mk${t.ban ? ' on' : ''}" title="⛔ nie automatisch spielen">⛔</button></td>`],
     ['status', 'Status', t => `<td>${statusChip(t)}</td>`]];
-  const rows = L.slice(0, 4000).map(t => `<tr data-id="${t.id}" class="${D.A.item === t ? 'playA' : D.B.item === t ? 'playB' : ''}${t.status !== 'ok' ? ' dim' : ''}${selSet.has(t.id) || t.id === selId ? ' sel' : ''}">
+  const rows = L.slice(0, 4000).map(t => `<tr draggable="true" data-id="${t.id}" class="${D.A.item === t ? 'playA' : D.B.item === t ? 'playB' : ''}${t.status !== 'ok' ? ' dim' : ''}${selSet.has(t.id) || t.id === selId ? ' sel' : ''}">
     <td class="act">${t.status === 'ok' ? `<button data-ld="A:${t.id}">A</button> <button data-ld="B:${t.id}">B</button> <button data-qa="${t.id}">＋</button>` : ''}</td>${COLS.map(c => c[2](t)).join('')}</tr>`).join('');
   $('#libTbl').innerHTML = `<table><thead><tr><th style="width:96px"></th>${COLS.map(c => c[0] ? th(c[0], c[1]) : '<th></th>').join('')}</tr></thead><tbody>${rows}</tbody></table>`
     + (lib.length ? '' : '<div class="hint" style="padding:20px">Noch keine Songs – „＋ Ordner“ wählen oder Dateien hierher ziehen. Die Analyse (BPM, Beatgrid, Tonart, Intro/Outro) läuft automatisch im Hintergrund.</div>');
@@ -421,8 +421,11 @@ $('#libTbl').addEventListener('contextmenu', e => {
   const item = (label, fn) => { const b = document.createElement('button'); b.textContent = tx(label); b.onclick = ev => { ev.stopPropagation(); libMenu.hidden = true; fn(); }; libMenu.append(b); };
   const one = byId(id);
   if (n === 1 && one && one.status === 'ok') { item('Auf Deck A laden', () => loadDeck('A', one)); item('Auf Deck B laden', () => loadDeck('B', one)); item('In die Automix-Liste', () => { if (!queue.includes(one)) { queue.push(one); renderQueue(); } }); }
+  if (typeof PLS !== 'undefined') { const songs = () => [...selSet].map(byId).filter(Boolean);
+    for (const p of PLS.lists) item(`📋 Zu „${p.name}“ hinzufügen`, () => plAdd(p.id, songs()));
+    item('📋 Neue Playlist mit Auswahl', () => { const p = plCreate('', songs().map(t => t.path)); plOpen(p.id); toast(`Playlist „${p.name}“ angelegt`); }); }
   item(n > 1 ? `🗑 ${n} Songs aus Bibliothek entfernen` : '🗑 Aus Bibliothek entfernen', () => removeSongs([...selSet]));
-  libMenu.style.left = Math.min(e.clientX, innerWidth - 240) + 'px'; libMenu.style.top = Math.min(e.clientY, innerHeight - 140) + 'px'; libMenu.hidden = false;
+  libMenu.style.left = Math.min(e.clientX, innerWidth - 240) + 'px'; libMenu.style.top = Math.min(e.clientY, innerHeight - 40 - libMenu.children.length * 32) + 'px'; libMenu.hidden = false;
 });
 $('#libTbl').addEventListener('dblclick', e => { const tr = e.target.closest('tr[data-id]'); if (!tr) return; const it = byId(+tr.dataset.id); if (!it || it.status !== 'ok') return;
   loadDeck(!D.A.playing && (D.B.playing || !D.A.item) ? 'A' : !D.B.playing ? 'B' : 'A', it); });
@@ -476,7 +479,7 @@ function renderHist() {
   $('#logExport').onclick = exportLog; $('#logOpen').onclick = () => API.openLogs && API.openLogs();
   $('#nH').textContent = history.length;
 }
-$$('.side>button').forEach(b => b.onclick = () => { $$('.side>button').forEach(x => x.classList.toggle('act', x === b)); $$('.view').forEach(v => v.classList.toggle('act', v.id === 'v-' + b.dataset.v)); });
+$$('.side>button').forEach(b => b.onclick = () => { $$('.plitem.act').forEach(x => x.classList.remove('act')); $$('.side>button').forEach(x => x.classList.toggle('act', x === b)); $$('.view').forEach(v => v.classList.toggle('act', v.id === 'v-' + b.dataset.v)); });
 
 /* ---------- Automix (autonomer DJ) ---------- */
 let epoch = 0;
@@ -702,7 +705,9 @@ function excluded(t) {                  // nie automatisch: gesperrt, falsches G
 function pickNext(prev, exclude) {
   const played = playedIds(), st = djState(); if (prev) st.prev = prev;
   const used = workIndex([...history.map(h => byId(h.id)), ...queue, D.A.item, D.B.item, ...[...exclude].map(byId)]);
-  const cands = lib.filter(t => t.status === 'ok' && !played.has(t.id) && !exclude.has(t.id) && !excluded(t) && !workUsed(t, used));
+  const poolP = typeof plPoolPaths === 'function' ? plPoolPaths() : null;           // 🎯 Automix nur aus einer Playlist
+  let cands = lib.filter(t => t.status === 'ok' && !played.has(t.id) && !exclude.has(t.id) && !excluded(t) && !workUsed(t, used));
+  if (poolP) { const c = cands.filter(t => poolP.has(t.path)); if (c.length) cands = c; else if (!PLS.poolWarned) { PLS.poolWarned = true; toast('Playlist ist durchgespielt – Automix spielt jetzt aus der ganzen Bibliothek'); } }
   let src = cands;
   if (GP.mode === 'only' && GP.set.size) {                            // „nur dieses Genre“
     const g = cands.filter(t => GP.set.has(genreFamily(t))); if (g.length) src = g; else if (!GP.warned) { GP.warned = true; toast('Keine passenden Songs mehr im gewählten Genre – spiele gemischt'); }

@@ -29,7 +29,15 @@ const EN = new Map(Object.entries({
   'Keine (nur eigene Zuordnungen)': 'None (own mappings only)', 'Eigene Zuordnungen löschen': 'Delete own mappings', 'Letzte Nachricht': 'Last message',
   'MIDI-Learn: „Lernen“ klicken, dann am Pult die gewünschte Taste drücken oder den Regler bewegen.': 'MIDI learn: click “Learn”, then press the button or move the control on the controller.',
   'Anlass für die Gäste-Seite, z. B. „40 Jahre Abi“': 'Occasion for the guest page, e.g. “Class of ’86 reunion”', 'Erscheint als Überschrift auf der Gäste-Seite (leer = allgemeiner Text)': 'Shown as heading on the guest page (empty = general text)',
-  'Sprache': 'Language', 'Sicherungen …': 'Backups …', 'Sicherung wählen …': 'Choose backup …', 'Noch keine Sicherung': 'No backup yet', 'Erst eine Sicherung wählen': 'Choose a backup first', 'Sicherung nicht lesbar': 'Backup not readable', 'Keine Unterschiede zur Sicherung': 'No differences to the backup',
+  'Sprache': 'Language', 'Playlist': 'Playlist', 'PLAYLISTS': 'PLAYLISTS', 'Neue Playlist anlegen': 'Create new playlist', '▶ In die Automix-Liste': '▶ Add to automix list',
+  '🎯 Automix nur aus dieser Playlist': '🎯 Automix only from this playlist', '🎯 Automix nur aus dieser Playlist: AN': '🎯 Automix only from this playlist: ON', 'Die Songs bleiben in der Bibliothek.': 'The songs stay in the library.',
+  'Name der Playlist (zum Umbenennen einfach überschreiben)': 'Playlist name (just type to rename)', 'Songs in dieser Reihenfolge ans Ende der Automix-Liste setzen': 'Append the songs in this order to the automix list',
+  'Der Automix wählt seine Songs nur noch aus dieser Playlist (Reihenfolge entscheidet der Automix)': 'The automix picks its songs only from this playlist (the automix decides the order)',
+  'Playlist löschen (Songs bleiben in der Bibliothek)': 'Delete playlist (songs stay in the library)', 'Automix spielt nur aus dieser Playlist – klicken zum Aufheben': 'Automix plays only from this playlist – click to cancel',
+  'Klicken: öffnen · Songs hierher ziehen: hinzufügen': 'Click: open · drag songs here: add', 'nach unten': 'move down', 'aus der Playlist nehmen': 'remove from playlist', 'Schon in der Playlist': 'Already in the playlist',
+  '– nicht in der Bibliothek': '– not in the library', '📋 Neue Playlist mit Auswahl': '📋 New playlist with selection', '🎯 Automix wieder aus der ganzen Bibliothek': '🎯 Automix from the whole library again',
+  'Noch leer – Songs in der Bibliothek markieren und per Rechtsklick „Zu Playlist hinzufügen“ oder auf die Playlist links ziehen.': 'Still empty – select songs in the library and use right-click “Add to …” or drag them onto the playlist on the left.',
+  'Keine spielbaren Songs in der Playlist (schon gespielt oder noch nicht analysiert)': 'No playable songs in the playlist (already played or not analysed yet)', 'Playlist ist durchgespielt – Automix spielt jetzt aus der ganzen Bibliothek': 'Playlist finished – automix now plays from the whole library', '1 Song': '1 song', 'Sicherungen …': 'Backups …', 'Sicherung wählen …': 'Choose backup …', 'Noch keine Sicherung': 'No backup yet', 'Erst eine Sicherung wählen': 'Choose a backup first', 'Sicherung nicht lesbar': 'Backup not readable', 'Keine Unterschiede zur Sicherung': 'No differences to the backup',
   '↺ Titel & Interpreten aus Sicherung': '↺ Titles & artists from backup', 'Automatische Sicherungen der Bibliothek (stündlich, die letzten 5)': 'Automatic library backups (hourly, last 5)',
   'Übernimmt Titel, Interpret, Jahr, Album und Genre aus der gewählten Sicherung – Analyse und Bekanntheit bleiben': 'Takes title, artist, year, album and genre from the chosen backup – analysis and popularity stay', 'Klicken: nicht analysierbare Songs in der Bibliothek oben anzeigen': 'Click: show songs that could not be analysed at the top of the library', 'Entf/Rechtsklick = entfernen': 'Del/right-click = remove', 'aus der Bibliothek entfernt': 'removed from library',
   'Die Dateien bleiben auf der Festplatte. Beim nächsten Import werden sie übersprungen; unter ⚙ Setup lassen sie sich wiederherstellen.': 'The files stay on disk. They are skipped on the next import; you can restore them under ⚙ Setup.',
@@ -137,6 +145,9 @@ const EN = new Map(Object.entries({
 }));
 
 const EN_PAT = [
+  [/^Playlist (\d+)$/, 'Playlist $1'], [/^(\d+) Song\(s\) zu „(.+)“ hinzugefügt$/, '$1 song(s) added to “$2”'], [/^Playlist „(.+)“ löschen\?$/, 'Delete playlist “$1”?'],
+  [/^(\d+) Song\(s\) aus „(.+)“ in der Automix-Liste$/, '$1 song(s) from “$2” in the automix list'], [/^🎯 Automix spielt nur aus „(.+)“$/, '🎯 Automix plays only from “$1”'],
+  [/^(\d+) nicht mehr in der Bibliothek$/, '$1 no longer in the library'], [/^📋 Zu „(.+)“ hinzufügen$/, '📋 Add to “$1”'], [/^Playlist „(.+)“ angelegt$/, 'Playlist “$1” created'], [/^(\d+) Songs$/, '$1 songs'],
   [/^(\d+) Songs mit Platzhalter-Tags \(„Track 01“, „artist“\) aus dem Dateinamen korrigiert$/, '$1 songs with placeholder tags (“Track 01”, “artist”) corrected from the file name'],
   [/^(\d+) Songs aus der Sicherung korrigiert$/, '$1 songs corrected from the backup'],
   [/^✓ (\d+) Songs$/, '✓ $1 songs'], [/^(\d+) nicht analysierbar$/, '$1 could not be analysed'],

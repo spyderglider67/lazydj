@@ -27,7 +27,7 @@
 
 ## 2. Fehlende Funktionen für den Einsatz
 - [ ] **Beatgrid/BPM manuell korrigieren** (halbes/doppeltes Tempo, erster Beat verschoben) – wichtigste Lücke
-- [ ] Songs aus der Bibliothek entfernen, eigene Playlists/Crates
+- [x] Songs aus der Bibliothek entfernen (v0.16), eigene Playlists (v0.17-beta)
 - [ ] Mikrofon/Ansagen mit automatischem Absenken der Musik (Ducking)
 - [ ] Set-Aufnahme als Datei
 - [ ] Tastaturkürzel als Fallback ohne Pult

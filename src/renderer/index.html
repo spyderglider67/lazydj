@@ -14,7 +14,7 @@
   <div class="tset" title="Automix-Einstellungen – wirken sofort">
     <label title="Stimmung / Abendverlauf">🎚 <select id="mood"><option value="evening">Abendverlauf</option><option value="party">Party durchgehend</option><option value="peak">Peak-Time</option><option value="chill">Entspannt / Dinner</option></select></label>
   </div>
-  <div class="tgenre" title="Genre – Tippen: bevorzugen (ca. 3 von 4 Songs) · Gedrückt halten oder Rechtsklick: nur dieses Genre"><span class="tlbl">GENRE</span><div class="gchips" id="gChips"></div></div>
+  <div class="tgenre" title="Genre – Tippen: bevorzugen (ca. 3 von 4 Songs) · Gedrückt halten oder Rechtsklick: nur dieses Genre"><span class="plpool" id="plPool" hidden title="Automix spielt nur aus dieser Playlist – klicken zum Aufheben">🎯 <span translate="no"></span> ✕</span><span class="tlbl">GENRE</span><div class="gchips" id="gChips"></div></div>
   <div class="gstat" id="gstat">📱 Wünsche aus</div>
   <div class="clock" id="clock">--:--</div>
   <div class="mknob"><div class="knob" data-k="master" title="Master"></div><label>MASTER</label></div>
@@ -53,6 +53,8 @@
     <button data-v="hist">🕘 Verlauf <em id="nH">0</em></button>
     <button data-v="rep" title="Repertoire-Abgleich: welche Hits fehlen noch?">🎯 Repertoire <em id="nRep">0</em></button>
     <button data-v="setup">⚙ Setup <em id="ctlStat">🎛</em></button>
+    <div class="plhead"><span>PLAYLISTS</span><button id="plNew" class="small" title="Neue Playlist anlegen">＋</button></div>
+    <div class="plist" id="plList"></div>
   </nav>
   <div class="view act" id="v-lib">
     <div class="tools"><input id="q" type="search" placeholder="Suchen: Titel, Interpret, BPM, Key…"><button id="addFiles">＋ Dateien</button><button id="addFolder">＋ Ordner</button><span class="impbox" id="impBox" hidden><span class="impbar"><i id="impBar"></i></span><span id="impTxt"></span><button id="impStop" class="small" title="Import abbrechen – bereits eingelesene Songs bleiben erhalten">✕ Abbrechen</button></span><span class="hint">Doppelklick = auf freies Deck laden · Entf/Rechtsklick = entfernen</span></div>
@@ -72,6 +74,13 @@
     <div class="tools"><select id="repFilter"><option value="kern">Fehlende Kern-Hits</option><option value="miss">Alle fehlenden</option><option value="have">Vorhandene</option><option value="all">Alle</option></select>
       <button id="repCopy">Liste kopieren</button><span class="hint" id="repInfo"></span></div>
     <div class="tbl" id="repTbl"></div>
+  </div>
+  <div class="view" id="v-pl">
+    <div class="tools"><input id="plName" type="text" maxlength="60" title="Name der Playlist (zum Umbenennen einfach überschreiben)" style="width:220px"><span class="hint" id="plInfo"></span><span style="flex:1"></span>
+      <button id="plQueue" title="Songs in dieser Reihenfolge ans Ende der Automix-Liste setzen">▶ In die Automix-Liste</button>
+      <button id="plPoolBtn" title="Der Automix wählt seine Songs nur noch aus dieser Playlist (Reihenfolge entscheidet der Automix)">🎯 Automix nur aus dieser Playlist</button>
+      <button id="plDel" class="small" title="Playlist löschen (Songs bleiben in der Bibliothek)">🗑</button></div>
+    <div class="tbl" id="plTbl"></div>
   </div>
   <div class="view" id="v-setup">
    <div class="setwrap">
@@ -138,5 +147,6 @@
 <script src="app.js"></script>
 <script src="midi.js"></script>
 <script src="amview.js"></script>
+<script src="playlists.js"></script>
 </body>
 </html>

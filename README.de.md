@@ -16,6 +16,7 @@ Gäste-Wünsche per QR-Code, Handy-Fernbedienung für den DJ und Unterstützung 
 | **Decks** | Keylock, Loops, 8 Hot Cues, Quantize, Sync, Vorhören auf Kopfhörer (4-Kanal-Pulte) |
 | **Analyse** | BPM, Beatgrid, Tonart (Camelot), Energie, Intro/Outro, Refrain und Gesang – im Hintergrund |
 | **Automix-Ansicht** | Cover-Band im Vollbild (🖼 neben AUTOMIX): gespielte, laufende und nächste Albumcover – das Band wandert bei jedem Übergang von rechts nach links; ideal für den Beamer |
+| **Playlists** | eigene Playlists in der Seitenleiste (Rechtsklick oder Drag & Drop); in Reihenfolge in die Automix-Liste übernehmen oder den Automix nur daraus wählen lassen |
 | **Sprachen** | Deutsch und Englisch, folgt der Systemsprache, jederzeit umschaltbar (Knopf neben dem Logo) |
 
 Läuft unter **Windows 10/11** und **macOS**. Kein Abo, keine Cloud – die Musik bleibt auf deinem Rechner.

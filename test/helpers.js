@@ -43,6 +43,7 @@ function makeEnv(opts = {}) {
       this.dataset = {}; const m = sel.match(/^\[data-(\w+)=([^\]]+)\]$/); if (m) this.dataset[m[1]] = m[2]; const h = sel.match(/^#hc([AB])(\d)$/); if (h) this.dataset.hc = h[1] + ':' + h[2];
       this.width = 800; this.height = 90; this.clientWidth = 800; this.clientHeight = 90; }
     addEventListener() {} click() { this.onclick && this.onclick({ target: this }); } getContext() { return g2d; } getBoundingClientRect() { return { left: 0, width: 800 }; }
+    append(...c) { (this.children = this.children || []).push(...c); } remove() {} focus() {} select() {}
     setAttribute(k, v) { (this.attrs = this.attrs || {})[k] = String(v); } getAttribute(k) { return this.attrs && k in this.attrs ? this.attrs[k] : null; } hasAttribute(k) { return !!(this.attrs && k in this.attrs); }
     closest(s) { return s === 'button' ? this : null; } setPointerCapture() {} scrollIntoView() {} dispatchEvent(e) { e.target = this; for (const h of clickH) h(e); return true; }
   }
@@ -51,7 +52,7 @@ function makeEnv(opts = {}) {
     setTimeout: (f, t) => setTimeout(f, Math.min(t || 0, 5)), clearTimeout, setInterval: () => 0, requestAnimationFrame: () => 0,
     localStorage: { _d: {}, getItem(k) { return this._d[k] ?? null; }, setItem(k, v) { this._d[k] = v; } }, confirm: () => true, alert() {}, navigator: {},
     MouseEvent: class { constructor(t, o) { this.type = t; Object.assign(this, o); } },
-    document: { querySelector: $, querySelectorAll: () => [], addEventListener: (t, h) => { if (t === 'click') clickH.push(h); }, activeElement: null },
+    document: { querySelector: $, querySelectorAll: () => [], createElement: t => new El(t), body: new El('body'), addEventListener: (t, h) => { if (t === 'click') clickH.push(h); }, activeElement: null },
     Worker: function () { throw new Error('kein Worker im Test'); } };
   sb.window = sb; sb.devicePixelRatio = 1; sb.addEventListener = () => {}; sb.AudioContext = function () { return ctx; };
   if (opts.worklet !== false) sb.AudioWorkletNode = function () { const p = new W.Proc(); return { connect() {}, port: { postMessage: m => p.port.onmessage({ data: m }) }, proc: p }; };
