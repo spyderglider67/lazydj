@@ -268,3 +268,6 @@ td.cov{width:30px;padding:2px 4px}
 /* Kontextmenü der Bibliothek */
 .ctxmenu{position:fixed;z-index:70;background:#1c1f26;border:1px solid #343947;border-radius:8px;box-shadow:0 10px 30px #000a;padding:4px;display:flex;flex-direction:column;min-width:220px}
 .ctxmenu[hidden]{display:none}.ctxmenu button{background:none;border:0;text-align:left;padding:7px 10px;border-radius:5px}.ctxmenu button:hover{background:#2a3242}
+
+/* Analyse-Anzeige: nach Abschluss nur kurze Info ohne Balken */
+.anal.done .bar{display:none}.anal.done span{color:var(--mu)}.anal.bad span{cursor:pointer;color:var(--wa)}

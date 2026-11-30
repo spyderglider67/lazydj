@@ -301,8 +301,14 @@ function updAnal() {
   let txt = tot ? `${ok} / ${tot} analysiert` + (upg ? ` · Struktur-Analyse: ${upg} offen` : '') : 'Bibliothek leer';
   if (todo && anT0) { const done = lib.filter(x => x.status === 'ok' && (x.av || 1) >= ANALYSIS_VERSION).length - anDone0, el = (Date.now() - anT0) / 1000; if (done > 2) txt += ` · noch ca. ${Math.ceil(todo * el / done / 60)} Min`; }
   if (!todo) anT0 = 0;
-  $('#analTxt').textContent = txt;
+  const bad = lib.filter(x => x.status === 'fehler' || x.status === 'fehlt');
+  if (tot && !todo) txt = `✓ ${ok} Songs` + (bad.length ? ` · ${bad.length} nicht analysierbar` : '');   // fertig: Balken weg, nur kurze Info
+  const at = $('#analTxt'); at.textContent = txt; $('#anal').classList.toggle('done', !!tot && !todo); $('#anal').classList.toggle('bad', !todo && bad.length > 0);
+  at.title = bad.length ? tx('Klicken: nicht analysierbare Songs in der Bibliothek oben anzeigen') + '\n' + bad.slice(0, 8).map(t => `• ${t.title}${t.err ? ' – ' + t.err : ''}`).join('\n') : '';
 }
+$('#analTxt').addEventListener('click', () => {            // nicht analysierbare Songs nach oben sortieren
+  if (!$('#anal').classList.contains('bad')) return; sortBy = { k: 'status', dir: 1 }; $('#q').value = ''; $('.side>button[data-v=lib]').click(); renderLib();
+});
 
 /* ---------- Tabellen ---------- */
 let libT = 0;
