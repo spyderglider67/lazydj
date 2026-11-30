@@ -46,7 +46,7 @@ STEP 4 - Set up in the app
    About 20-30 minutes for 10,000 songs (internet needed once). Afterwards the automix plays well-known hits at peak time
    and the genre chips at the top show your genres.
    Mark party hits with the star and songs that must never play automatically with the no-entry sign.
-4. Top bar: choose the mood and enter the typical birth year of your audience.
+4. Top bar: choose the mood. Under "Requests" enter the typical birth year of your audience.
 5. "Repertoire" shows which party classics are still missing in your collection.
 6. Requests: "Requests" -> "Start request system". Windows Firewall asks -> allow "Private networks".
    Guests must be on the same Wi-Fi.

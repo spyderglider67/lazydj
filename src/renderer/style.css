@@ -208,3 +208,25 @@ input.pf{height:118px}
 .amv-ctl{display:flex;gap:10px;justify-content:center;padding:12px 0 22px}.amv-ctl button{padding:9px 18px}
 .amv-qr{position:absolute !important;right:18px;bottom:18px;display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;color:#111;border-radius:10px;padding:8px;font-weight:700;font-size:12px}
 .amv-qr[hidden]{display:none}.amv-qr img{width:120px;height:120px}
+
+/* Wünsche-Leiste: Jahrgang und „Wünsche automatisch“ */
+.wset{display:flex;align-items:center;gap:5px;color:var(--mu);font-size:11px;white-space:nowrap}.wset.chk{color:var(--tx)}
+.wset input[type=number]{width:62px;background:#101217;color:var(--tx);border:1px solid var(--bd);border-radius:5px;padding:4px 5px;font:inherit}
+.tset{border-right:0}
+
+/* ===== Fader wie am Mischpult: schmale Schiene, rechteckige Kappe mit Mittelstrich ===== */
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+input[type=range]:focus{outline:none}
+/* horizontal (Crossfader) */
+.xfader input[type=range]{height:30px}
+.xfader input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#050608;border:1px solid #2f3440;box-shadow:inset 0 1px 2px #000}
+.xfader input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:30px;margin-top:-12px;border-radius:3px;border:1px solid #0a0b0e;
+  background:linear-gradient(90deg,#9aa0ab 0,#e9ecf2 30%,#cfd3db 46%,#1b1d22 47%,#1b1d22 53%,#cfd3db 54%,#e9ecf2 70%,#8a909b 100%);box-shadow:0 3px 6px #000c}
+.xfader.auto input[type=range]::-webkit-slider-thumb{box-shadow:0 0 0 2px #3ddc84aa,0 3px 6px #000c}
+/* vertikal (Kanalfader, Pitch) */
+input.vfader{width:34px}
+input.vfader::-webkit-slider-runnable-track{width:6px;height:100%;border-radius:3px;background:#050608;border:1px solid #2f3440;box-shadow:inset 1px 0 2px #000}
+input.vfader::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:16px;margin-left:-13px;border-radius:3px;border:1px solid #0a0b0e;
+  background:linear-gradient(#9aa0ab 0,#e9ecf2 30%,#cfd3db 44%,#1b1d22 45%,#1b1d22 55%,#cfd3db 56%,#e9ecf2 70%,#8a909b 100%);box-shadow:0 3px 6px #000c}
+input.vfader.pf::-webkit-slider-thumb{background:linear-gradient(#7d8494 0,#c9ced8 30%,#b2b7c2 44%,#ffc94a 45%,#ffc94a 55%,#b2b7c2 56%,#c9ced8 70%,#6d7380 100%)}
+input.vfader.auto{filter:none}input.vfader.auto::-webkit-slider-thumb{box-shadow:0 0 0 2px #3ddc84aa,0 3px 6px #000c}

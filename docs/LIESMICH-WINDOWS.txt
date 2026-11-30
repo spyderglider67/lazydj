@@ -53,7 +53,7 @@ SCHRITT 4 – Einrichten in der App
    Automix zur Hauptzeit nur noch bekannte Hits. Mit ⭐ / ⛔ in der Bibliothek, Automix-Liste
    oder im Verlauf markierst du Party-Hits bzw. Songs, die nie automatisch laufen sollen.
    "Nie automatisch spielen" enthält Stichwörter (Weihnachten, Kinder, Karaoke ...) – anpassbar.
-3a. Publikum: oben "Jg." (Jahrgang) eintragen, z. B. 1967 fuer Abitur 1986.
+3a. Publikum: unter "📱 Wünsche" den Jahrgang eintragen, z. B. 1967 fuer Abitur 1986.
    Der Automix bevorzugt dann die Hits dieser Generation.
 4. "🎯 Repertoire" zeigt, welche Party-Klassiker in deiner Sammlung noch fehlen.
 5. Wunschsystem: "📱 Wünsche" -> "Wunschsystem starten".

@@ -13,8 +13,6 @@
   <div class="anal" id="anal"><div class="bar"><i id="analBar"></i></div><span id="analTxt">Bibliothek leer</span></div>
   <div class="tset" title="Automix-Einstellungen – wirken sofort">
     <label title="Stimmung / Abendverlauf">🎚 <select id="mood"><option value="evening">Abendverlauf</option><option value="party">Party durchgehend</option><option value="peak">Peak-Time</option><option value="chill">Entspannt / Dinner</option></select></label>
-    <label title="Publikum: Geburtsjahr des Hauptpublikums – bestimmt die Kern-Ära (Jahrgang +12 bis +25)">👥 Jg. <input type="number" id="birth" value="1967" min="1930" max="2015"></label>
-    <label class="chk" title="Gäste-Wünsche automatisch an passender Stelle einplanen (mit Veto)"><input type="checkbox" id="autoWish" checked> Wünsche auto</label>
   </div>
   <div class="tgenre" title="Genre – Tippen: bevorzugen (ca. 3 von 4 Songs) · Gedrückt halten oder Rechtsklick: nur dieses Genre"><span class="tlbl">GENRE</span><div class="gchips" id="gChips"></div></div>
   <div class="gstat" id="gstat">📱 Wünsche aus</div>
@@ -66,7 +64,7 @@
     <div class="tbl" id="qTbl"></div>
   </div>
   <div class="view" id="v-wish">
-    <div class="tools"><button id="gStart" class="pri">Wunschsystem starten</button><button id="gBig" hidden>QR groß anzeigen</button><button id="gDj" hidden title="Fernbedienung für dich als DJ – nicht an Gäste weitergeben">🎛 DJ-Fernbedienung</button><input id="eventName" type="text" maxlength="80" placeholder="Anlass für die Gäste-Seite, z. B. „40 Jahre Abi“" title="Erscheint als Überschrift auf der Gäste-Seite (leer = allgemeiner Text)" style="width:260px"><span class="hint" id="gUrl"></span></div>
+    <div class="tools"><button id="gStart" class="pri">Wunschsystem starten</button><button id="gBig" hidden>QR groß anzeigen</button><button id="gDj" hidden title="Fernbedienung für dich als DJ – nicht an Gäste weitergeben">🎛 DJ-Fernbedienung</button><input id="eventName" type="text" maxlength="80" placeholder="Anlass für die Gäste-Seite, z. B. „40 Jahre Abi“" title="Erscheint als Überschrift auf der Gäste-Seite (leer = allgemeiner Text)" style="width:260px"><label class="wset" title="Publikum: Geburtsjahr des Hauptpublikums – bestimmt die Kern-Ära (Jahrgang +12 bis +25)">👥 Jahrgang <input type="number" id="birth" value="1967" min="1930" max="2015"></label><label class="wset chk" title="Gäste-Wünsche automatisch an passender Stelle einplanen (mit Veto)"><input type="checkbox" id="autoWish" checked> Wünsche automatisch einplanen</label><span class="hint" id="gUrl"></span></div>
     <div class="wishwrap"><img id="gImg" alt="" hidden><div class="tbl" id="wTbl"></div></div>
   </div>
   <div class="view" id="v-hist"><div class="tbl" id="hTbl"></div></div>

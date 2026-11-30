@@ -54,7 +54,7 @@ npm run dist     # build a macOS .dmg   ·   npm run dist:win → Windows instal
 2. **🔊 Audio:** *⚙ Setup* → choose the output device. With a 4-channel controller (e.g. DDJ-ERGO) enable *4-channel mode* for headphone pre-listening.
 3. **🌐 Popularity & genre (optional, recommended):** *⚙ Setup → Song selection* → *Fetch popularity & genre (Deezer)*.
    Takes about 20–30 minutes for 10,000 songs, needs internet once. Afterwards the automix plays well-known hits at peak time.
-4. **🎚 Set the mood** in the top bar: evening arc, party all night, peak time or relaxed; enter the audience's typical **birth year** – the automix favours their hits.
+4. **🎚 Set the mood** in the top bar: evening arc, party all night, peak time or relaxed; enter the audience's typical **birth year** under *📱 Requests* – the automix favours their hits.
 5. Press **AUTOMIX**. Tap a **genre chip** to prefer a genre (about 3 of 4 songs), hold it (or right-click) to play only that genre.
 6. **📱 Requests:** *📱 Requests → Start request system*, show the QR code. Guests must be on the same Wi-Fi.
    Optional: enter an occasion (e.g. “Class of ’86 reunion”) – it appears as heading on the guest page.

@@ -54,7 +54,7 @@ npm run dist     # macOS-.dmg bauen   ·   npm run dist:win → Windows-Installe
 2. **Audio:** *⚙ Setup* → Ausgabegerät wählen; bei 4-Kanal-Pulten (z. B. DDJ-ERGO) *4-Kanal-Modus* für das Vorhören.
 3. **Bekanntheit & Genre (optional, empfohlen):** *⚙ Setup → Songauswahl* → *Bekanntheit & Genre abrufen (Deezer)*.
    Ca. 20–30 Minuten für 10.000 Songs, einmalig Internet nötig. Danach spielt der Automix zur Hauptzeit bekannte Hits.
-4. **Stimmung** oben einstellen (Abendverlauf, Party durchgehend, Peak-Time, Entspannt) und den typischen **Jahrgang** des Publikums eintragen.
+4. **Stimmung** oben einstellen (Abendverlauf, Party durchgehend, Peak-Time, Entspannt) und unter *📱 Wünsche* den typischen **Jahrgang** des Publikums eintragen.
 5. **AUTOMIX** drücken. **Genre-Chip** antippen = bevorzugen (ca. 3 von 4 Songs), gedrückt halten/Rechtsklick = nur dieses Genre.
 6. **📱 Wünsche:** *Wunschsystem starten*, QR-Code zeigen; Gäste im selben WLAN. Optional einen Anlass eintragen (z. B. „40 Jahre Abi“) – er erscheint als Überschrift auf der Gäste-Seite.
 7. **🎛 DJ-Fernbedienung:** nach dem Start des Wunschsystems öffnen und den QR-Code nur mit dem **eigenen** Handy scannen.
