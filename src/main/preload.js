@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('api', {
   saveText: (n, t) => inv('save-text', n, t),
   setLog: (n, t) => inv('set-log', n, t),
   openLogs: () => inv('open-logs'),
+  copyText: (t) => inv('copy-text', t),
   libSave: (d) => inv('lib-save', d),
   pathFor: (f) => { try { return webUtils.getPathForFile(f); } catch { return null; } },
   startGuests: () => inv('guest-start'),

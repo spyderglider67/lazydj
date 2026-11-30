@@ -5,6 +5,10 @@ const fmt = s => { s = Math.max(0, s || 0); return Math.floor(s / 60) + ':' + St
 const hhmm = t => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 function toast(m) { const e = $('#toast'); e.textContent = tx(m); e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 3200); }
 const API = window.api || {};
+async function copyText(t) {             // erst über den Hauptprozess (zuverlässig in Electron), sonst Browser-Zwischenablage
+  if (API.copyText) { await API.copyText(t); return true; }
+  await navigator.clipboard.writeText(t); return true;
+}
 
 let nextStyle = 'auto';               // vom DJ (Fernbedienung) gewählter Stil für den nächsten Übergang
 let lib = [], nid = 0, queue = [], wishes = [], history = [], auto = false, autoT0 = 0, nextPlan = null, masterAn = null, masterV = .8;
@@ -461,7 +465,7 @@ function renderRep() {
      <td>${ok ? '<span class="chip ok">vorhanden</span>' : `<span class="chip ${kern ? 'wa' : 'mu'}">fehlt${kern ? ' · Kern-Ära' : ''}</span>`}</td></tr>`).join('')}</tbody></table>`;
 }
 $('#repFilter').onchange = renderRep;
-$('#repCopy').onclick = async () => { const txt = repRows().filter(x => !x.ok).map(x => `${x.r.interpret} – ${x.r.titel} (${x.r.jahr})`).join('\n'); try { await navigator.clipboard.writeText(txt); toast('Einkaufsliste kopiert (' + txt.split('\n').filter(Boolean).length + ' Songs)'); } catch (e) { toast('Kopieren nicht möglich'); } };
+$('#repCopy').onclick = async () => { const txt = repRows().filter(x => !x.ok).map(x => `${x.r.interpret} – ${x.r.titel} (${x.r.jahr})`).join('\n'); try { await copyText(txt); toast('Einkaufsliste kopiert (' + txt.split('\n').filter(Boolean).length + ' Songs)'); } catch (e) { toast('Kopieren nicht möglich'); } };
 $('#mood').onchange = () => { if (auto) { queue = queue.filter(q => wishOf.has(q.id)); refill(); } renderQueue(); };
 
 function renderHist() {
@@ -953,7 +957,7 @@ $('#gStart').onclick = async () => {
   } catch (e) { toast('Wunsch-Server konnte nicht starten'); }
 };
 $('#gDj').onclick = () => $('#djqr').hidden = false; $('#djqr').onclick = e => { if (!e.target.closest('button')) $('#djqr').hidden = true; };
-$('#djCopy').onclick = async () => { try { await navigator.clipboard.writeText(djLink); toast('DJ-Link kopiert'); } catch (e) {} };
+$('#djCopy').onclick = async () => { try { await copyText(djLink); toast('DJ-Link kopiert'); } catch (e) { toast('Kopieren nicht möglich'); } };
 $('#gBig').onclick = () => $('#bigqr').hidden = false; $('#bigqr').onclick = () => $('#bigqr').hidden = true;
 
 /* ---------- Zeichnen: Wellenformen, Übersicht, Anzeigen ---------- */

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.1-beta (Zweig `feature/kopieren`) – Fehlerbehebung
+- **Kopieren repariert:** „Liste kopieren“ (🎯 Repertoire) und „Link kopieren“ (DJ-Fernbedienung) meldeten „Kopieren nicht möglich“ – die Zwischenablage läuft jetzt über den Hauptprozess
+- Test: Kopieren
+
 ## 0.16.0 – stabile Version (30.11.2026) · Automix-Ansicht, Cover, Entfernen, Feinschliff (enthält 0.14 LazyDJ/Englisch und 0.15 Import)
 - **Automix-Ansicht** (🖼 neben AUTOMIX, Esc = zurück, ⛶ Vollbild für Beamer/zweiten Bildschirm): Cover-Band mit gespielten (links), laufendem (Mitte, groß) und nächsten Songs (rechts); beim Übergang wandert das Band synchron zum Mix von rechts nach links; großer Titel, Fortschritt, nächster Übergang, AUTOMIX/Übergang jetzt, Gäste-QR-Code, unscharfes Cover als Hintergrund
 - **Albumcover:** eingebettete Bilder aus MP3 (ID3 APIC/PIC), M4A (covr) und FLAC (PICTURE); fehlt eins, wird (abschaltbar, ⚙ Setup) die Cover-Adresse über die Deezer-Suche nachgeschlagen – gesendet nur Interpret + Titel, Bild nur von Deezer-Bildservern; verkleinert (320 px) im Datenordner `covers/` zwischengespeichert; sonst farbige Kachel mit Initialen

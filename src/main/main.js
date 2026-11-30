@@ -91,6 +91,7 @@ ipcMain.handle('set-log', async (_e, name, text) => {       // automatische Sich
   const dir = path.join(app.getPath('userData'), 'set-protokolle'); await fs.promises.mkdir(dir, { recursive: true });
   const f = path.join(dir, String(name).replace(/[^\w.-]/g, '_')); await fs.promises.writeFile(f, '\ufeff' + String(text), 'utf8'); return f;
 });
+ipcMain.handle('copy-text', async (_e, t) => { const { clipboard } = require('electron'); clipboard.writeText(String(t || '').slice(0, 200000)); return true; });   // Zwischenablage über den Hauptprozess (im Fenster gesperrt)
 ipcMain.handle('open-logs', async () => { const { shell } = require('electron'); const dir = path.join(app.getPath('userData'), 'set-protokolle'); await fs.promises.mkdir(dir, { recursive: true }); shell.openPath(dir); return dir; });
 ipcMain.handle('file-exists', async (_e, p) => fs.existsSync(p));
 
