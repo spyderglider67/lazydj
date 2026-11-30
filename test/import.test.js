@@ -7,7 +7,7 @@ const { scanFolder, readInfos } = require(path.join(M, 'importer.js'));
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lazydj-'));
   for (const d of ['A', 'A/B', 'C', '.versteckt']) fs.mkdirSync(path.join(root, d), { recursive: true });
   const mk = (f, b = 'x') => fs.writeFileSync(path.join(root, f), b);
-  mk('A/Artist - Song 1.mp3'); mk('A/B/Song 2.flac'); mk('C/Song 3.m4a'); mk('C/geschuetzt.m4p'); mk('C/cover.jpg'); mk('.versteckt/x.mp3');
+  mk('A/Band - Song 1.mp3'); mk('A/B/Song 2.flac'); mk('C/Song 3.m4a'); mk('C/geschuetzt.m4p'); mk('C/cover.jpg'); mk('.versteckt/x.mp3');
   const prog = []; const r = await scanFolder(root, { onProgress: p => prog.push(p) });
   check('Durchsucht alle Unterordner (versteckte nicht)', r.files.length === 3 && r.report.folders === 4, `(${r.files.length} Dateien, ${r.report.folders} Ordner)`);
   check('Zählt DRM-Dateien und Sonstiges', r.report.drm === 1 && r.report.other === 1);
@@ -15,8 +15,8 @@ const { scanFolder, readInfos } = require(path.join(M, 'importer.js'));
   check('Liefert Größe und Datum, aber noch keine Tags (schnell)', r.files.every(f => f.size === 1 && f.mtime > 0 && !('title' in f)));
   let calls = 0; const rc = await scanFolder(root, { cancelled: () => ++calls > 1 });
   check('Abbrechen beim Durchsuchen', rc.report.cancelled === true && rc.files.length < 3);
-  const infos = await readInfos([path.join(root, 'A/Artist - Song 1.mp3'), path.join(root, 'fehlt.mp3')]);
-  check('Tags nur für die angefragten Dateien; fehlende → null', infos[0] && infos[0].artist === 'Artist' && infos[0].title === 'Song 1' && infos[1] === null);
+  const infos = await readInfos([path.join(root, 'A/Band - Song 1.mp3'), path.join(root, 'fehlt.mp3')]);
+  check('Tags nur für die angefragten Dateien; fehlende → null', infos[0] && infos[0].artist === 'Band' && infos[0].title === 'Song 1' && infos[1] === null);
   /* iCloud: Datei nur in der Cloud (Größe bekannt, keine Blöcke auf der Platte) → nicht lesen */
   const cf = path.join(root, 'C/Cloud-Song.mp3'); fs.writeFileSync(cf, ''); fs.truncateSync(cf, 5 * 1024 * 1024);
   const r2 = await scanFolder(root), cs = r2.files.find(f => f.path === cf);
@@ -29,7 +29,7 @@ const { scanFolder, readInfos } = require(path.join(M, 'importer.js'));
   const fifo = path.join(root, 'haengt.mp3'); let fifoOk = false;
   try { require('child_process').execFileSync('mkfifo', [fifo]); fifoOk = true; } catch (e) {}
   if (fifoOk) {
-    const t0 = Date.now(), rr = await readInfos([fifo, path.join(root, 'A/Artist - Song 1.mp3')], { timeoutMs: 400 });
+    const t0 = Date.now(), rr = await readInfos([fifo, path.join(root, 'A/Band - Song 1.mp3')], { timeoutMs: 400 });
     check('Hängende Datei: Zeitlimit statt Stillstand, nächste Datei wird gelesen', rr[0].error === 'timeout' && rr[1] && rr[1].title === 'Song 1' && Date.now() - t0 < 5000, `(${Date.now() - t0} ms)`);
     try { fs.closeSync(fs.openSync(fifo, fs.constants.O_WRONLY | fs.constants.O_NONBLOCK)); } catch (e) {}   // hängenden Thread wieder freigeben
     fs.unlinkSync(fifo);
