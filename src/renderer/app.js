@@ -159,7 +159,7 @@ function renderDeck(n) {
 }
 
 /* ---------- Bibliothek: Laden, Speichern, Import ---------- */
-const SAVE_KEYS = ['id', 'path', 'size', 'mtime', 'title', 'artist', 'year', 'genre', 'status', 'bpm', 'firstBeat', 'down', 'phr', 'nBars', 'introBars', 'outroBar', 'conf', 'key', 'en', 'dur', 'plays', 'last', 'cues', 'pop', 'popAt', 'fav', 'ban', 'av', 'bass', 'voc', 'rpt', 'bassIn', 'vocIn', 'chorus', 'dzg', 'tagV', 'album'];
+const SAVE_KEYS = ['id', 'path', 'size', 'mtime', 'title', 'artist', 'year', 'genre', 'status', 'bpm', 'firstBeat', 'down', 'phr', 'nBars', 'introBars', 'outroBar', 'conf', 'key', 'en', 'dur', 'plays', 'last', 'cues', 'pop', 'popAt', 'fav', 'ban', 'av', 'bass', 'voc', 'rpt', 'bassIn', 'vocIn', 'chorus', 'dzg', 'tagV', 'album', 'dzc'];
 let saveT = 0;
 function scheduleSave() {
   clearTimeout(saveT);
@@ -640,7 +640,7 @@ async function popFetchAll(force) {
     if (popJob.stop) break;
     const r = await API.popLookup(t.artist || '', t.title);
     popJob.done++;
-    if (r && r.found) { t.pop = r.pop; t.dzg = r.dzGenre || ''; t._gf = null; popJob.found++; }
+    if (r && r.found) { t.pop = r.pop; t.dzg = r.dzGenre || ''; t.dzc = r.cover || ''; t._gf = null; popJob.found++; }
     else if (r && !r.error) t.dzg = ''; else if (r && r.error) { errs++; if (errs >= 5) { toast('Deezer antwortet nicht: ' + r.error); break; } } else t.pop = t.pop ?? null;
     if (!(r && r.error)) t.popAt = Date.now();
     if (popJob.done % 25 === 0) { $('#popInfo').textContent = `${popJob.done} / ${popJob.total} abgefragt · ${popJob.found} gefunden`; scheduleSave(); renderLibSoon(); }

@@ -46,7 +46,8 @@ function createPopularity(fetchFn = globalThis.fetch, opts = {}) {
     if (!best) return { found: false };
     const dzGenre = opts.genre === false ? '' : await albumGenre(best.album && best.album.id);
     return { found: true, dzGenre, rank: best.rank || 0, pop: Math.max(0, Math.min(100, Math.round((best.rank || 0) / 10000))),
-      dzTitle: best.title, dzArtist: best.artist && best.artist.name, dzId: best.id, duration: best.duration };
+      dzTitle: best.title, dzArtist: best.artist && best.artist.name, dzId: best.id, duration: best.duration,
+      cover: (best.album && (best.album.cover_medium || best.album.cover)) || '' };   // Cover-Adresse (Bild wird erst bei Bedarf geladen)
   }
   return { lookup };
 }

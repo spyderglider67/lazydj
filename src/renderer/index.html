@@ -22,6 +22,7 @@
   <div class="mknob"><div class="knob" data-k="master" title="Master"></div><label>MASTER</label></div>
   <div class="vu-m"><i id="vuM"></i></div>
   <button id="qBtn" class="qbtn on" title="Quantize: Loops und Cue-Punkte rasten auf den Beat ein">Q</button>
+  <button id="amvBtn" class="amvbtn" title="Automix-Ansicht: Cover der laufenden und nächsten Songs (Esc = zurück)">🖼</button>
   <button id="autoBtn" class="automix">AUTOMIX</button>
 </header>
 
@@ -89,6 +90,7 @@
         <div class="hint" id="popInfo"></div>
         <div class="hint">Kostenlos, nicht-kommerziell; gesendet werden nur Interpret und Titel. Ergebnis wird gespeichert – auf der Party ist kein Internet nötig.</div>
         <label title="Wie weit der Automix vorausplant. Kürzer = reagiert flexibler auf Stimmung, Wünsche und Genre-Wahl; länger = besserer Überblick, hintere Plätze werden öfter neu gewählt.">Automix plant voraus <select id="qLen"><option value="6">6 Songs (ca. 20 Min)</option><option value="10">10 Songs (ca. 30 Min)</option><option value="15">15 Songs (ca. 45 Min)</option></select></label>
+        <label class="chk" title="Für Songs ohne eingebettetes Cover: Cover-Adresse über die Deezer-Suche nachschlagen (gesendet werden nur Interpret und Titel) und das Bild laden. Wird gespeichert."><input type="checkbox" id="dzCover" checked> Fehlende Albumcover von Deezer laden</label>
         <label class="chk" title="Remix, Extended, Club-Mix, Live, Akustik, Instrumental … werden im Automix übersprungen. Radio Edit, Remastered und „feat.“ gelten als Original. Mit ⭐ markierte Songs und Gäste-Wünsche laufen trotzdem."><input type="checkbox" id="origOnly" checked> Automix spielt nur Originalversionen (keine Remixe, Extended, Live …)</label>
         <label style="flex-direction:column;align-items:stretch">Nie automatisch spielen (Genre/Titel enthält, Komma-getrennt):<input type="text" id="exclWords" style="width:100%"></label>
       </section>
@@ -107,6 +109,16 @@
 <div id="djqr" hidden><div class="bq-t">🎛 DJ-Fernbedienung</div><div class="bq-h" style="color:#b00020;font-weight:700">Nur für dich – nicht an Gäste zeigen! Wer diesen Code scannt, kann die Musik steuern.</div>
   <img id="djImg" alt=""><div class="bq-u" id="djUrl" style="font-size:1.6vh;word-break:break-all;padding:0 4vw"></div>
   <div style="margin-top:1vh"><button id="djCopy">Link kopieren</button></div><div class="bq-h">Handy im selben WLAN · Code scannen · Link als Lesezeichen speichern · zum Schließen klicken</div></div>
+<div id="amView" class="amv" hidden>
+  <div class="amv-bg" id="amvBg"></div>
+  <div class="amv-top"><div class="logo">LAZY<span>·</span>DJ</div><span class="sp"></span><button id="amvFull">⛶ Vollbild</button><button id="amvClose">✕ Zurück zum Mixer</button></div>
+  <div class="amv-band" id="amvBand"></div>
+  <div class="amv-info"><div class="amv-t" id="amvT" translate="no"></div><div class="amv-a" id="amvA" translate="no"></div>
+    <div class="amv-prog"><i id="amvP"></i></div><div class="amv-time"><span id="amvEl"></span><span id="amvRem"></span></div>
+    <div class="amv-next" id="amvNext"></div></div>
+  <div class="amv-ctl"><button id="amvAuto" class="automix">AUTOMIX</button><button id="amvMix">⏭ Übergang jetzt</button></div>
+  <div class="amv-qr" id="amvQr" hidden><img id="amvQrImg" alt=""><span>Wünsch dir einen Song!</span></div>
+</div>
 <div id="toast"></div>
 <script src="i18n.js"></script>
 <script src="errors.js"></script>
@@ -114,5 +126,6 @@
 <script src="engine.js"></script>
 <script src="app.js"></script>
 <script src="midi.js"></script>
+<script src="amview.js"></script>
 </body>
 </html>

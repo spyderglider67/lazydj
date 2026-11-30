@@ -15,6 +15,7 @@ song requests from guests via QR code, a phone remote for the DJ and support for
 | **DJ remote** | control everything from your phone (next song, mix now, transition style, genre, crossfader, filter) |
 | **Decks** | keylock, loops, 8 hot cues, quantize, sync, headphone pre-listening (4-channel controllers) |
 | **Analysis** | BPM, beat grid, key (Camelot), energy, intro/outro, chorus and vocals – runs in the background |
+| **Automix view** | full-screen cover flow (🖼 next to AUTOMIX): played, current and upcoming album covers – the band slides from right to left during each transition; great on a projector |
 | **Languages** | English and German, follows the system language, switch any time (button next to the logo) |
 
 Runs on **Windows 10/11** and **macOS**. No subscription, no cloud: your music stays on your computer.

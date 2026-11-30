@@ -4,7 +4,8 @@ const fs = require('fs');
 const { createGuestServer } = require('./guest-server');
 const { qrSvgDataUrl } = require('./qr');
 const { readTags } = require('./tags');
-const { scanFolder, readInfos } = require('./importer');
+const { scanFolder, readInfos, cloudOnly } = require('./importer');
+const { readCover, coverUrlOk, downloadCover } = require('./cover');
 const { createPopularity } = require('./popularity');
 const popularity = createPopularity();
 
@@ -46,6 +47,22 @@ let importCancel = false;
 ipcMain.handle('import-cancel', async () => { importCancel = true; return true; });
 ipcMain.handle('read-infos', async (_e, paths) => readInfos(Array.isArray(paths) ? paths : []));
 ipcMain.handle('file-info', async (_e, p) => fileInfo(p));
+/* Albumcover: kleiner Zwischenspeicher im Datenordner (covers/), sonst eingebettetes Bild, sonst (falls erlaubt) Deezer */
+const COVER_DIR = () => path.join(app.getPath('userData'), 'covers');
+const coverKey = p => require('crypto').createHash('sha1').update(String(p)).digest('hex');
+ipcMain.handle('cover-get', async (_e, p, dzUrl) => {
+  if (typeof p !== 'string' || !AUDIO.test(p)) return null;
+  const f = path.join(COVER_DIR(), coverKey(p) + '.jpg');
+  try { await fs.promises.access(f); return { url: require('url').pathToFileURL(f).href }; } catch {}
+  try { const st = await fs.promises.stat(p); if (!cloudOnly(st)) { const c = readCover(p); if (c) return { mime: c.mime, b64: c.data.toString('base64') }; } } catch {}
+  if (dzUrl && coverUrlOk(dzUrl)) { const c = await downloadCover(dzUrl); if (c) return { mime: c.mime, b64: c.data.toString('base64'), web: true }; }
+  return null;
+});
+ipcMain.handle('cover-put', async (_e, p, dataUrl) => {      // verkleinertes JPEG (von der Oberfläche) speichern
+  const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
+  if (typeof p !== 'string' || !AUDIO.test(p) || !m || m[1].length > 600000) return false;
+  await fs.promises.mkdir(COVER_DIR(), { recursive: true }); await fs.promises.writeFile(path.join(COVER_DIR(), coverKey(p) + '.jpg'), Buffer.from(m[1], 'base64')); return true;
+});
 ipcMain.handle('read-file', async (_e, p) => { const b = await fs.promises.readFile(p); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); });
 ipcMain.handle('lib-load', async () => { try { return JSON.parse(await fs.promises.readFile(LIB_FILE(), 'utf8')); } catch { return []; } });
 ipcMain.handle('lib-save', async (_e, data) => { const tmp = LIB_FILE() + '.tmp'; await fs.promises.writeFile(tmp, JSON.stringify(data)); await fs.promises.rename(tmp, LIB_FILE()); return true; });

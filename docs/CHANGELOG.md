@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.0-beta (Zweig `feature/automix-ansicht`, baut auf 0.15.0-beta auf) – Automix-Ansicht mit Albumcovern
+- **Automix-Ansicht** (🖼 neben AUTOMIX, Esc = zurück, ⛶ Vollbild für Beamer/zweiten Bildschirm): Cover-Band mit gespielten (links), laufendem (Mitte, groß) und nächsten Songs (rechts); beim Übergang wandert das Band synchron zum Mix von rechts nach links; großer Titel, Fortschritt, nächster Übergang, AUTOMIX/Übergang jetzt, Gäste-QR-Code, unscharfes Cover als Hintergrund
+- **Albumcover:** eingebettete Bilder aus MP3 (ID3 APIC/PIC), M4A (covr) und FLAC (PICTURE); fehlt eins, wird (abschaltbar, ⚙ Setup) die Cover-Adresse über die Deezer-Suche nachgeschlagen – gesendet nur Interpret + Titel, Bild nur von Deezer-Bildservern; verkleinert (320 px) im Datenordner `covers/` zwischengespeichert; sonst farbige Kachel mit Initialen
+- Bekanntheits-Abruf speichert die Cover-Adresse gleich mit (`dzc`)
+- Tests: Cover aus allen Formaten, Deezer-Adresse/Download-Prüfung, Band-Bewegung beim Übergang
+
 ## 0.15.0-beta (Zweig `feature/import-status`, baut auf 0.14.0-beta auf) – Import mit Fortschritt
 - **Ordner-Import hängt nicht mehr:** Durchsuchen läuft asynchron im Hintergrund (vorher blockierte das Einlesen aller Tags das Fenster – Sanduhr)
 - **Fortschritt in der Bibliotheks-Leiste:** „Ordner wird durchsucht … N Audiodateien in M Ordnern“, dann „Neue und geänderte Songs einlesen … x von y“ mit Balken und **✕ Abbrechen** (bereits eingelesene Songs bleiben)
