@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.21.3 – stabile Version (30.11.2026) · Download-Anleitung
+- **Installationsanleitung korrigiert** (README EN/DE, Windows-Anleitungen): woher die ZIP kommt (GitHub „Code → Download ZIP“, Releases/Tags oder `git clone`); entpackter Ordner heißt z. B. `lazydj-main`
+
 ## 0.21.2 – stabile Version (30.11.2026) · App-Symbol
 - **App-Symbol** statt Electron-Logo: Faultier auf dunklem, abgerundetem Quadrat (`build/icon.png` 1024 px für macOS, `build/icon.ico` für Windows; erzeugt mit `build/make-icon.py`); auch beim Start aus dem Projektordner im Dock bzw. in der Taskleiste
 

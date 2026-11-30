@@ -16,10 +16,13 @@ STEP 1 - Install Node.js (once)
 4. Close any open command prompts afterwards
 
 
-STEP 2 - Unzip LazyDJ
----------------------
-1. Right-click the ZIP file -> "Extract All...", e.g. to  C:\Users\<Name>\Desktop
-2. IMPORTANT: never start it from inside the ZIP, always unzip first.
+STEP 2 - Download and unzip LazyDJ
+----------------------------------
+1. Open https://github.com/spyderglider67/lazydj -> green "Code" button -> "Download ZIP"
+   (or under "Releases"/"Tags" download "Source code (zip)" of the newest version).
+2. Right-click the ZIP file -> "Extract All...", e.g. to  C:\Users\<Name>\Desktop
+   You get a folder like "lazydj-main" - the name does not matter.
+3. IMPORTANT: never start it from inside the ZIP, always unzip first.
 
 
 STEP 3 - Start
