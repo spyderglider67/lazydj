@@ -175,3 +175,12 @@ input.pf{height:118px}
 .impbar{width:120px;height:6px;background:#0a0b0e;border-radius:3px;overflow:hidden;flex:none}.impbar i{display:block;height:100%;width:0;background:var(--wa);transition:width .2s}
 .impbar i.busy{width:100%;background:linear-gradient(90deg,transparent,var(--wa),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:impbusy 1.1s linear infinite}
 @keyframes impbusy{from{background-position:-50% 0}to{background-position:150% 0}}
+
+/* Hot-Cue-Pads ausgeblendet (Nutzerwunsch) – bleiben im DOM, damit HOT CUE 1–4 am Pult weiter funktioniert;
+   die Loop-Reihe nutzt den Platz: größere Tasten über die volle Breite */
+.pads{display:none}
+.loops{gap:5px;flex-wrap:nowrap}
+.loops button{flex:1 1 0;min-width:0;padding:9px 4px;font-size:13px}
+.loops .lgrp{flex:3 1 0;display:flex}.loops .lgrp button{flex:1 1 0}
+.loops .lbl{flex:none}
+.loops [data-lrel]{flex:1.6 1 0}

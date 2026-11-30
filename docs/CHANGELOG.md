@@ -7,7 +7,9 @@
 - **Bericht:** „x neu · y aktualisiert · z unverändert“ in der Leiste und im Import-Bericht
 - **iCloud:** Dateien, die nur in iCloud liegen („Mac-Speicher optimieren“), werden erkannt und übersprungen statt einzeln heruntergeladen (das machte den Import extrem langsam); Bericht mit Abhilfe „Jetzt laden“
 - **Kein Hängen mehr:** Tags werden in einem eigenen Thread mit Zeitlimit (15 s pro Datei) gelesen; Restzeit-Schätzung in der Anzeige
+- **Decks:** Hot-Cue-Pads 1–8 ausgeblendet (HOT CUE am Pult funktioniert weiter, Marker in der Wellenform bleiben); Loop-Tasten größer über die volle Breite
 - Tests: Import (Durchsuchen, Abbrechen, nur Neues lesen, Bericht)
+- Tests: Simulationen mit festem Zufalls-Startwert (reproduzierbar)
 
 ## 0.14.0-beta (Zweig `feature/lazydj`, 29.11.2026) – LazyDJ: neuer Name, Englisch, zum Weitergeben
 - **Neuer Name „LazyDJ“** (Fenster, Logo, Paket, Gäste-Seite, Fernbedienung, Startskripte); bestehende Bibliothek, Einstellungen und Set-Protokolle werden aus dem alten Datenordner `abi-dj` weiterverwendet

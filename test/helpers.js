@@ -56,7 +56,7 @@ function makeEnv(opts = {}) {
   sb.window = sb; sb.devicePixelRatio = 1; sb.addEventListener = () => {}; sb.AudioContext = function () { return ctx; };
   if (opts.worklet !== false) sb.AudioWorkletNode = function () { const p = new W.Proc(); return { connect() {}, port: { postMessage: m => p.port.onmessage({ data: m }) }, proc: p }; };
   sb.api = Object.assign({ libLoad: async () => [], libSave: async () => true, readFile: async () => ({}), setLibrary() {}, setNow(i) { sb.__now = i; }, onGuestRequest(cb) { sb.__guest = cb; }, fileInfo: async () => null }, opts.api || {});
-  vm.createContext(sb);
+  vm.createContext(sb); vm.runInContext(`{ let s = ${opts.seed ?? 1986}; Math.random = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648); }`, sb);   // fester Zufall: reproduzierbare Simulationen
   return { sb, ctx, $, W, load(files, expose) { if (files.includes('app.js') && !files.includes('i18n.js')) files = ['i18n.js', ...files]; vm.runInContext(files.map(src).join('\n;\n') + ';' + (expose || ''), sb); return sb; } };
 }
 
