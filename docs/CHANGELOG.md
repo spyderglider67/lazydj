@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.16.0-beta (Zweig `feature/automix-ansicht`, baut auf 0.15.0-beta auf) – Automix-Ansicht mit Albumcovern
+## 0.16.0 – stabile Version (30.11.2026) · Automix-Ansicht, Cover, Entfernen, Feinschliff (enthält 0.14 LazyDJ/Englisch und 0.15 Import)
 - **Automix-Ansicht** (🖼 neben AUTOMIX, Esc = zurück, ⛶ Vollbild für Beamer/zweiten Bildschirm): Cover-Band mit gespielten (links), laufendem (Mitte, groß) und nächsten Songs (rechts); beim Übergang wandert das Band synchron zum Mix von rechts nach links; großer Titel, Fortschritt, nächster Übergang, AUTOMIX/Übergang jetzt, Gäste-QR-Code, unscharfes Cover als Hintergrund
 - **Albumcover:** eingebettete Bilder aus MP3 (ID3 APIC/PIC), M4A (covr) und FLAC (PICTURE); fehlt eins, wird (abschaltbar, ⚙ Setup) die Cover-Adresse über die Deezer-Suche nachgeschlagen – gesendet nur Interpret + Titel, Bild nur von Deezer-Bildservern; verkleinert (320 px) im Datenordner `covers/` zwischengespeichert; sonst farbige Kachel mit Initialen
 - Bekanntheits-Abruf speichert die Cover-Adresse gleich mit (`dzc`)
@@ -18,7 +18,7 @@
 - **Kopfleiste entlastet:** „Jahrgang“ und „Wünsche automatisch einplanen“ sitzen jetzt im Bereich 📱 Wünsche neben „Wunschsystem starten“
 - Tests: Cover aus allen Formaten, Deezer-Adresse/Download-Prüfung, Band-Bewegung beim Übergang
 
-## 0.15.0-beta (Zweig `feature/import-status`, baut auf 0.14.0-beta auf) – Import mit Fortschritt
+## 0.15.0 (Teil von v0.16.0) – Import mit Fortschritt
 - **Ordner-Import hängt nicht mehr:** Durchsuchen läuft asynchron im Hintergrund (vorher blockierte das Einlesen aller Tags das Fenster – Sanduhr)
 - **Fortschritt in der Bibliotheks-Leiste:** „Ordner wird durchsucht … N Audiodateien in M Ordnern“, dann „Neue und geänderte Songs einlesen … x von y“ mit Balken und **✕ Abbrechen** (bereits eingelesene Songs bleiben)
 - **Nur Neues lesen:** unveränderte Dateien (gleicher Pfad, Größe, Datum) werden übersprungen – erneutes Importieren eines großen Ordners geht schnell
@@ -29,7 +29,7 @@
 - Tests: Import (Durchsuchen, Abbrechen, nur Neues lesen, Bericht)
 - Tests: Simulationen mit festem Zufalls-Startwert (reproduzierbar)
 
-## 0.14.0-beta (Zweig `feature/lazydj`, 29.11.2026) – LazyDJ: neuer Name, Englisch, zum Weitergeben
+## 0.14.0 (Teil von v0.16.0) – LazyDJ: neuer Name, Englisch, zum Weitergeben
 - **Neuer Name „LazyDJ“** (Fenster, Logo, Paket, Gäste-Seite, Fernbedienung, Startskripte); bestehende Bibliothek, Einstellungen und Set-Protokolle werden aus dem alten Datenordner `abi-dj` weiterverwendet
 - **Deutsch/Englisch umschaltbar:** Start in der Systemsprache, Knopf neben dem Logo und ⚙ Setup; Übersetzung über `i18n.js` (Wörterbuch + Muster, auch Meldungen, Übergangs-Beschreibungen, MIDI-Funktionen, CSV-Kopf); Songtitel werden nie übersetzt
 - **Gäste-Seite** folgt der Handysprache (umschaltbar), **Anlass** frei eintragbar (statt fest „40 Jahre Abi“); **DJ-Fernbedienung** folgt der App-Sprache
