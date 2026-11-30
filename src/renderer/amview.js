@@ -35,10 +35,19 @@ function amvSetArt(t) { const el = AMV.tiles.get(t.id), u = COVERS.get(t.id); if
   const art = el.querySelector('.amv-art'); if (art.dataset.u === u) return; art.dataset.u = u; art.style.background = `center/cover no-repeat url("${u}")`; art.textContent = ''; }
 
 /* ---------- Cover laden (nacheinander, damit nichts hängt) ---------- */
-function amvWantCover(t) { if (!COVERS.has(t.id)) { COVERS.set(t.id, 'pending'); AMV.todo.push(t); amvPump(); } else amvSetArt(t); }
+const COVER_CB = new Map();              // Song-ID → Rückrufe, sobald das Cover da ist (Bibliothek, Decks, Automix-Ansicht)
+function coverWant(t, cb, urgent) {
+  if (!t) return; const u = COVERS.get(t.id);
+  if (u && u !== 'pending') { if (u !== 'none' && cb) cb(u); return; }
+  if (cb) { if (!COVER_CB.has(t.id)) COVER_CB.set(t.id, []); COVER_CB.get(t.id).push(cb); }
+  if (!u) { COVERS.set(t.id, 'pending'); urgent ? AMV.todo.unshift(t) : AMV.todo.push(t); amvPump(); }
+  else if (urgent) { const i = AMV.todo.indexOf(t); if (i > 0) { AMV.todo.splice(i, 1); AMV.todo.unshift(t); } }
+}
+function amvWantCover(t) { coverWant(t, () => amvSetArt(t), true); }
 async function amvPump() {
   if (AMV.loading) return; AMV.loading = true;
-  while (AMV.todo.length) { const t = AMV.todo.shift(); try { COVERS.set(t.id, (await amvFetchCover(t)) || 'none'); } catch (e) { COVERS.set(t.id, 'none'); } amvSetArt(t); }
+  while (AMV.todo.length) { const t = AMV.todo.shift(); try { COVERS.set(t.id, (await amvFetchCover(t)) || 'none'); } catch (e) { COVERS.set(t.id, 'none'); }
+    const u = COVERS.get(t.id), cbs = COVER_CB.get(t.id) || []; COVER_CB.delete(t.id); if (u !== 'none') for (const f of cbs) try { f(u); } catch (e) {} }
   AMV.loading = false;
 }
 async function amvFetchCover(t) {
@@ -101,4 +110,15 @@ $('#amvFull').onclick = () => { const de = document.documentElement; if (documen
 $('#amvAuto').onclick = () => $('#autoBtn').click();
 $('#amvMix').onclick = () => $('#mixNow').click();
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && AMV.on && !document.fullscreenElement) amvShow(false); });
+/* Cover auch in Bibliothek (nur sichtbare Zeilen) und Decks */
+let libCoverObs = null;
+function libCovers() {
+  const box = $('#libTbl'); if (!box || !box.querySelectorAll || typeof IntersectionObserver === 'undefined') return;
+  if (libCoverObs) libCoverObs.disconnect();
+  libCoverObs = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const el = e.target; libCoverObs.unobserve(el);
+    coverWant(byId(+el.dataset.cid), u => { el.style.backgroundImage = `url("${u}")`; el.classList.add('has'); }); } }, { root: box, rootMargin: '200px 0px' });
+  box.querySelectorAll('.lcov[data-cid]').forEach(el => libCoverObs.observe(el));
+}
+function deckCover(n) { const el = $('#cov' + n), t = D[n].item; if (!el) return; el.style.backgroundImage = ''; el.classList.remove('has');
+  if (t) coverWant(t, u => { if (D[n].item === t) { el.style.backgroundImage = `url("${u}")`; el.classList.add('has'); } }, true); }
 if ($('#dzCover')) { $('#dzCover').checked = dzCoverOn(); $('#dzCover').onchange = () => { try { localStorage.setItem('abidj-dzcover', $('#dzCover').checked ? '1' : '0'); } catch (e) {} }; }

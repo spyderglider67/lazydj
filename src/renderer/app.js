@@ -16,7 +16,7 @@ const label = t => t ? (t.artist ? `${t.artist} – ${t.title}` : t.title) : '�
 /* ---------- Decks & Kanalzüge aufbauen ---------- */
 function deckHTML(n) {
   return `<div class="dmain">
-  <div class="dhead"><div class="dnum">${n}</div><div class="dtitle"><b id="t${n}">Kein Track</b><span id="a${n}">Song aus der Bibliothek laden</span></div>
+  <div class="dhead"><div class="dnum">${n}</div><div class="dcov" id="cov${n}"></div><div class="dtitle"><b id="t${n}">Kein Track</b><span id="a${n}">Song aus der Bibliothek laden</span></div>
     <div class="dtime" id="tm${n}" title="Restspielzeit">-0:00</div><div class="dbpm"><b id="bpm${n}">—</b><span id="pv${n}">±0.0 %</span></div></div>
   <div class="dinfo" hidden><span class="badge key" id="k${n}">—</span><span class="badge" id="e${n}">E –</span><span class="badge" id="c${n}" title="Beat-Zuverlässigkeit">♩ –</span></div>
   <canvas class="over" id="o${n}"></canvas>
@@ -156,6 +156,7 @@ function renderDeck(n) {
   $('#t' + n).textContent = t ? t.title : 'Kein Track'; $('#a' + n).textContent = t ? (t.artist || '') + (t.year ? ` · ${t.year}` : '') : 'Song aus der Bibliothek laden';
   $('#k' + n).textContent = t && t.key ? t.key : '—'; $('#e' + n).textContent = t && t.en ? 'E ' + t.en : 'E –';
   $('#c' + n).textContent = t && t.conf ? (t.conf >= 3 ? '♩ sicher' : '♩ unsicher') : '♩ –';
+  if (typeof deckCover === 'function') deckCover(n);
 }
 
 /* ---------- Bibliothek: Laden, Speichern, Import ---------- */
@@ -317,6 +318,7 @@ function renderLib() {
   libView = L.slice(0, 4000).map(t => t.id);
   // Spalten in der gewünschten Reihenfolge: Titel, Interpret, BPM, Länge, Genre, Jahr, Energie, Bekanntheit, Key, ⭐/⛔, Status
   const COLS = [
+    [null, '', t => `<td class="cov"><div class="lcov" data-cid="${t.id}"></div></td>`],
     ['title', 'Titel', t => `<td><span translate="no">${esc(t.title)}</span>${versionOf(t) ? ` <span class="chip mu" title="Keine Originalversion – Automix spielt sie nur mit ⭐ oder als Wunsch">${esc(versionOf(t))}</span>` : ''}</td>`],
     ['artist', 'Interpret', t => `<td><span translate="no">${esc(t.artist || '')}</span></td>`],
     ['bpm', 'BPM', t => `<td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td>`],
@@ -333,6 +335,7 @@ function renderLib() {
   $('#libTbl').innerHTML = `<table><thead><tr><th style="width:96px"></th>${COLS.map(c => c[0] ? th(c[0], c[1]) : '<th></th>').join('')}</tr></thead><tbody>${rows}</tbody></table>`
     + (lib.length ? '' : '<div class="hint" style="padding:20px">Noch keine Songs – „＋ Ordner“ wählen oder Dateien hierher ziehen. Die Analyse (BPM, Beatgrid, Tonart, Intro/Outro) läuft automatisch im Hintergrund.</div>');
   $('#nLib').textContent = lib.length;
+  if (typeof libCovers === 'function') libCovers();
 }
 $('#q').addEventListener('input', renderLibSoon);
 $('#libTbl').addEventListener('click', e => { const h = e.target.closest('th[data-sort]'); if (!h) return; const k = h.dataset.sort; sortBy = { k, dir: sortBy.k === k ? -sortBy.dir : 1 }; renderLib(); });

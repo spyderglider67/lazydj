@@ -38,7 +38,7 @@ const JPG = Buffer.concat([Buffer.from([0xFF, 0xD8, 0xFF, 0xE0]), Buffer.alloc(2
     coverGet: async (p, dz) => { calls.push([p, dz]); return dz ? { mime: 'image/jpeg', b64: JPG.toString('base64') } : null; },
     popLookup: async () => ({ found: true, pop: 70, dzGenre: 'Pop', cover: 'https://e-cdns-images.dzcdn.net/x.jpg' }) } });
   const T = env.load(['analyzer.js', 'engine.js', 'app.js', 'midi.js', 'amview.js'],
-    'this.T={addItem,byId,amvItems,amvFetchCover,COVERS,D,initAudio,hist:()=>history,q:()=>queue,setQ:v=>{queue=v},setMix:m=>{mix=m}};').T;
+    'this.T={addItem,byId,amvItems,amvFetchCover,coverWant,COVERS,D,initAudio,hist:()=>history,q:()=>queue,setQ:v=>{queue=v},setMix:m=>{mix=m}};').T;
   await new Promise(r => setTimeout(r, 30)); T.initAudio();
   for (let i = 1; i <= 8; i++) T.addItem({ id: i, path: '/m/' + i + '.mp3', title: 'Song ' + i, artist: 'A' + i, status: 'ok', av: 2, bpm: 124, dur: 230 });
   T.hist().push({ id: 1, t: 0 }, { id: 2, t: 1 }); T.setQ([3, 4, 5].map(T.byId));
@@ -52,6 +52,8 @@ const JPG = Buffer.concat([Buffer.from([0xFF, 0xD8, 0xFF, 0xE0]), Buffer.alloc(2
   /* Cover holen: eingebettet fehlt → Deezer-Adresse nachschlagen → Bild */
   const s6 = T.byId(6), u = await T.amvFetchCover(s6);
   check('Fehlendes Cover: Adresse einmal bei Deezer nachgeschlagen und gespeichert', s6.dzc === 'https://e-cdns-images.dzcdn.net/x.jpg' && calls.length === 2 && /^data:image\/jpeg;base64,/.test(u));
+  const got = []; T.coverWant(T.byId(7), u => got.push(u)); T.coverWant(T.byId(7), u => got.push(u)); await new Promise(r => setTimeout(r, 50));
+  check('Cover für Bibliothek/Decks: einmal laden, alle Wartenden bekommen es', got.length === 2 && got[0] === got[1] && /^data:image/.test(got[0]));
   fs.rmSync(dir, { recursive: true, force: true });
   done();
 })();

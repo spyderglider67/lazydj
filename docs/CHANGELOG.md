@@ -4,6 +4,7 @@
 - **Automix-Ansicht** (🖼 neben AUTOMIX, Esc = zurück, ⛶ Vollbild für Beamer/zweiten Bildschirm): Cover-Band mit gespielten (links), laufendem (Mitte, groß) und nächsten Songs (rechts); beim Übergang wandert das Band synchron zum Mix von rechts nach links; großer Titel, Fortschritt, nächster Übergang, AUTOMIX/Übergang jetzt, Gäste-QR-Code, unscharfes Cover als Hintergrund
 - **Albumcover:** eingebettete Bilder aus MP3 (ID3 APIC/PIC), M4A (covr) und FLAC (PICTURE); fehlt eins, wird (abschaltbar, ⚙ Setup) die Cover-Adresse über die Deezer-Suche nachgeschlagen – gesendet nur Interpret + Titel, Bild nur von Deezer-Bildservern; verkleinert (320 px) im Datenordner `covers/` zwischengespeichert; sonst farbige Kachel mit Initialen
 - Bekanntheits-Abruf speichert die Cover-Adresse gleich mit (`dzc`)
+- **Cover auch in der Bibliothek** (kleines Bild vor dem Titel, nur sichtbare Zeilen werden geladen) und **im Deck** neben dem Titel
 - **Fader wie am Mischpult:** Kanalfader, Pitch und Crossfader mit schmaler Schiene und rechteckiger Kappe mit Mittelstrich (Pitch: gelber Strich) statt runder Punkte
 - **Bibliothek:** Spalten neu geordnet – Titel, Interpret, BPM, Länge, Genre, Jahr, Energie, Bekanntheit, Key, ⭐/⛔, Status; Genre und Bekanntheit sind jetzt sortierbar
 - **Deck-Kopf aufgeräumt:** Restspielzeit groß neben BPM (blinkt rot in den letzten 30 s); Tonart/Energie/Beat-Plaketten ausgeblendet (Werte stehen weiter in der Bibliothek); dezenter KEY-Knopf mit Schloss-Symbol; Automix-Ansicht-Knopf als schlichtes Symbol statt Emoji
