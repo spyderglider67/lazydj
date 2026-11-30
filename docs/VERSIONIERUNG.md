@@ -13,6 +13,8 @@ Abi-DJ wird lokal mit **Git** versioniert (Ordner `~/Desktop/abi-dj-app`). Jede 
 Versionsnummern: `0.MINOR.PATCH` – neue Funktionen erhöhen MINOR (0.12.0), reine Fehlerbehebungen PATCH (0.11.1).
 Test-Versionen auf Feature-Zweigen tragen den Zusatz `-beta` (z. B. `0.12.0-beta`).
 
+Commit-Nachrichten und Tag-Texte sind seit 30.11.2026 englisch (ältere wurden nachträglich übersetzt; deutsche Fassung im lokalen Zweig `backup-deutsch`).
+
 ## Stabile Versionen
 | Tag | Datum | Inhalt |
 |---|---|---|

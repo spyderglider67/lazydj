@@ -2,11 +2,11 @@
 
 ## Arbeitsweise
 - **Zu Beginn jeder Sitzung** `docs/PROJEKTSTAND.md` und `docs/OFFENE-PUNKTE.md` lesen; am Ende beide aktualisieren.
-- Sprache: Kommentare, Commits und Antworten auf **Deutsch**. Oberflächentexte im Code deutsch; jede neue Anzeige braucht eine
+- Sprache: Kommentare und Antworten auf **Deutsch**; **Commit-Nachrichten und Tag-Texte auf Englisch** (GitHub-Ansicht). Oberflächentexte im Code deutsch; jede neue Anzeige braucht eine
   englische Übersetzung in `src/renderer/i18n.js` (Test `sprache.test.js`). Songtitel/Interpreten in `translate="no"` setzen.
   Gäste-Seite und Fernbedienung haben eigene kleine Wörterbücher. Englische Nutzer-Doku: `README.md`, `docs/en/`.
 - **Vor jedem Commit `npm test` ausführen**; neue Funktionen bekommen Tests in `test/` (Helfer: `test/helpers.js`).
-- Commits klein und beschreibend (deutsch), z. B. „Automix: Bass-Swap am Intro-Ende“.
+- Commits klein und beschreibend (englisch), z. B. “Automix: bass swap at intro end”.
 - Fachliche Entscheidungen (Übergänge, Songauswahl, Stimmung, Repertoire) nach dem Skill
   **`.claude/skills/profi-dj`** treffen – dort stehen Regeln, Gewichte und das Datenmodell.
 
