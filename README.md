@@ -18,6 +18,7 @@ song requests from guests via QR code, a phone remote for the DJ and support for
 | **Automix view** | full-screen cover flow (🖼 next to AUTOMIX): played, current and upcoming album covers – the band slides from right to left during each transition; great on a projector |
 | **Library** | fast import with progress (iCloud-aware), album covers (embedded or Deezer), placeholder tags like “Track 01” repaired from file names, remove/restore songs, hourly backups |
 | **Playlists** | own playlists in the sidebar (right-click or drag & drop); add them to the automix list in order, or let the automix pick only from one playlist |
+| **Dance-floor sensor** | optional webcam (experimental): measures how full and active the dance floor is, shows witty mood messages with a trend (“Tumbleweed…” → “The house is on fire! 🔥”), big and animated in the automix view; can let the automix favour what works tonight and mix out earlier when the floor empties |
 | **Languages** | English and German, follows the system language, switch any time (button next to the logo) |
 
 Runs on **Windows 10/11** and **macOS**. No subscription, no cloud: your music stays on your computer.
@@ -90,11 +91,12 @@ flowchart LR
     WL[deck-worklet.js<br/>AudioWorklet · WSOLA keylock]
     AN[analyzer.js<br/>Web Worker · BPM · key · structure]
     MIDI[midi.js<br/>Web MIDI · mappings · soft takeover]
-    UI[i18n.js · amview.js · playlists.js]
+    UI[i18n.js · amview.js · playlists.js · floor.js]
   end
   PHONE1([Guest phones]) -- QR / HTTP --> GS
   PHONE2([DJ phone]) -- secret link / SSE --> GS
   CTRL([DJ controller]) -- MIDI --> MIDI
+  CAM([Webcam · optional]) -- 160×90 greyscale, local --> UI
   DZ[(Deezer API)] -. artist + title only .- POP
   M <-->|preload.js · contextBridge| APP
   APP --> ENG --> WL --> OUT([Audio out · 2 or 4 channels])
@@ -117,6 +119,7 @@ flowchart LR
 | `midi.js` | Web MIDI, DDJ-ERGO preset, MIDI learn, LEDs, soft takeover after automix moves |
 | `i18n.js` | German source texts, English via dictionary + patterns, live DOM translation (MutationObserver) |
 | `amview.js`, `playlists.js` | full-screen cover flow, cover cache; playlists and “automix only from playlist” |
+| `floor.js` | dance-floor sensor: frame differencing on 160×90 greyscale (global brightness removed, strobe frames dropped) → activity + 8×5 occupancy → score 0–100; slow mood levels with hysteresis; per-song score; optional learning per genre/decade and early mix-out |
 
 **A transition, step by step:** `autoTick()` (≈5×/s) → `pickNext()` scores candidates (popularity, target energy of the evening phase,
 tempo/key distance, era, genre, playlist, variety; excludes played works and other versions) → `planTransition()` picks the exit bar
@@ -141,11 +144,12 @@ The app has been used with a 10,000-song library on macOS and Windows; first rea
 | **Beat grid correction** | fix half/double tempo or a shifted downbeat by hand (½, ×2, nudge grid, “downbeat here”) – the most important gap |
 | **Effects row** | echo, reverb, flanger, bitcrusher, trans gate, brake – under the loop row, with a mix knob |
 | **Other controllers** | export/import mappings, a short controller wizard, ready-made mappings for common models (today: MIDI learn works with any MIDI controller) |
-| **Dance-floor sensor** | optional webcam measuring how full and active the dance floor is (locally, no images stored) – the automix reacts and learns |
 
 **Ideas:** club profile for house/techno (long blends, BPM blocks), time-based event planner (reception, dinner, speeches, party),
 thumbs up/down from guests and on the remote, microphone ducking, set recording, keyboard shortcuts, filling in missing titles of untagged
 compilation CDs via Deezer track lists, merging duplicate files.
+
+**Recently added:** dance-floor sensor (experimental – please test at a real party: camera angle, party lights, calibration).
 
 **To be tested on real hardware:** DDJ-ERGO jog wheels/LEDs/pre-listening, request system with many phones on venue Wi-Fi (client
 isolation → own router/hotspot), DJ remote on a real phone, long automix runs with set-log review.
@@ -157,6 +161,7 @@ Full German to-do list: [docs/OFFENE-PUNKTE.md](docs/OFFENE-PUNKTE.md) · projec
 ## Privacy & network
 - Everything runs locally. The request server only listens in your local Wi-Fi and only while you start it.
 - Guest names are kept in memory for the running session only.
+- The optional dance-floor camera only runs after you switch it on (red dot in the top bar); it analyses 160×90 greyscale frames locally, stores and sends no images and recognises no faces or persons. Please tell your guests (e.g. a small sign).
 - The optional popularity/genre lookup sends **only artist and title** to the public Deezer search API
   (free, non-commercial use – check Deezer's terms before using LazyDJ commercially).
 - Playing music in public may require a licence (e.g. GEMA in Germany) – check with the venue or organiser.
@@ -166,7 +171,7 @@ Full German to-do list: [docs/OFFENE-PUNKTE.md](docs/OFFENE-PUNKTE.md) · projec
 src/main/        Electron main process: window, files, tags, request server, DJ remote, QR codes, Deezer lookup
 src/renderer/    UI & audio: i18n.js, engine.js (decks, mixer, transitions), deck-worklet.js (keylock player),
                  analyzer.js (BPM/key/structure), app.js (library, automix, requests), midi.js (controller),
-                 amview.js (automix view & covers), playlists.js (playlists)
+                 amview.js (automix view & covers), playlists.js (playlists), floor.js (dance-floor sensor)
 src/data/        repertoire.csv – curated party hits 1976–2026 (role, energy, sing-along)
 test/            simulations without audio hardware (npm test)
 docs/            documentation (English in docs/en, German in docs/)

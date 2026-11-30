@@ -1,6 +1,6 @@
 # Projektstand LazyDJ (früher Abi-DJ) – Übergabe für neue Sitzungen
 
-**Stand:** 30.11.2026 · **Eigentümer:** Robert Martens · **Aktueller Zweig:** `main` = stabile Version **v0.17.0** (Tag) – neue Funktionen auf `feature/…`-Zweigen (siehe VERSIONIERUNG.md)
+**Stand:** 30.11.2026 · **Eigentümer:** Robert Martens · **Aktueller Zweig:** `main` = stabile Version **v0.20.0** (Tag) – neue Funktionen auf `feature/…`-Zweigen (siehe VERSIONIERUNG.md)
 **Ziel:** KI-gestützte DJ-App für das 40-jährige Abi-Jubiläum (Abi 1986) in 2026, später für beliebige Partys.
 
 ## So geht es in einer neuen Sitzung weiter
@@ -21,7 +21,8 @@
 | `feature/lazydj` (Zweig) | + Name LazyDJ, Deutsch/Englisch umschaltbar, Gäste-Seite/Fernbedienung zweisprachig, englische Doku – v0.14.0-beta, wartet auf Test/Freigabe; danach privates GitHub-Repo durch den Nutzer |
 | ~~`feature/automix-sichtbar`~~ (in `main`) | + Crossfader/Regler zeigen den Automix live, Übernahme ohne Pegelsprung, Soft-Takeover am Pult – Paket v0.13.0-beta |
 | ~~`feature/genres`~~ (in `main`) | + Genre-Erkennung (alle Formate + Deezer), 12 Familien, Genre-Chips (bevorzugen/nur), Genre-Sprung → Echo/Cut – Paket v0.12.0-beta |
-Erledigt 30.11.2026: `feature/kopieren` + `feature/playlists` nach `main`, Tag **`v0.17.0`**. Experimentell offen: `experimental/tanzflaeche` (Webcam-Sensor, funktioniert beim Nutzer, Party-Test ausstehend).
+Erledigt 30.11.2026: `experimental/tanzflaeche` nach `main` übernommen, Tag **`v0.20.0`** (Tanzflächen-Sensor, beim Nutzer getestet und für gut befunden; Party-Test steht noch aus).
+Erledigt 30.11.2026: `feature/kopieren` + `feature/playlists` nach `main`, Tag **`v0.17.0`**.
 Erledigt 30.11.2026: `feature/lazydj`, `feature/import-status`, `feature/automix-ansicht`, `feature/entfernen` nach `main` übernommen, Tag **`v0.16.0`** (Freigabe durch Nutzer).
 Erledigt 29.11.2026: `feature/genres` + `feature/automix-sichtbar` nach `main` übernommen, Tag **`v0.13.0`** (Freigabe durch Nutzer).
 Erledigt 29.11.2026: `dj-auswahl` (inkl. `fernbedienung`) nach `main` übernommen, Tag `v0.11.0`. Nebenzweige gelöscht (Inhalt in `main`).

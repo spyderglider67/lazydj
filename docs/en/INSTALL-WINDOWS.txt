@@ -51,6 +51,12 @@ STEP 4 - Set up in the app
 6. Requests: "Requests" -> "Start request system". Windows Firewall asks -> allow "Private networks".
    Guests must be on the same Wi-Fi.
 7. DJ remote (phone): after starting the request system, "DJ remote" -> scan the QR code with YOUR phone only.
+8. Dance-floor sensor (optional, experimental): point a USB webcam at the dance floor from above,
+   "Setup" -> "Dance-floor sensor" -> "Switch camera on", then "Calibrate" while the floor is empty.
+   Windows asks for camera access the first time -> allow
+   (Settings -> Privacy -> Camera -> "Let desktop apps access your camera").
+   Mood messages appear in the top bar and, big with emojis, in the automix view.
+   No images are stored. Please tell your guests.
 
 
 DJ CONTROLLER (Pioneer DDJ-ERGO)

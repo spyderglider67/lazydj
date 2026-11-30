@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.18.0-experimental (Zweig `experimental/tanzflaeche`, auf v0.17.0) – Tanzflächen-Sensor
+## 0.20.0 – stabile Version (30.11.2026) · Tanzflächen-Sensor (experimentelle Funktion, standardmäßig aus)
 - **Webcam misst die Tanzfläche** (⚙ Setup → „🕺 Tanzflächen-Sensor“, nur nach Einschalten): 160×90 Graustufen, Bilddifferenz mit herausgerechneter Helligkeit der Lichtanlage, Strobo-Bilder verworfen → Aktivität + Füllgrad (8×5 Felder) → Wert 0–100; Kalibrieren auf leere Fläche; Vorschau mit grün markierten Bewegungsfeldern
 - **Anzeige:** rotes „● 🕺 62“ oben, solange die Kamera läuft; Wert pro Song im 🕘 Verlauf und im Set-Protokoll (Spalte „Tanzfläche“, Mittelteil des Songs)
 - **Automix reagiert (abschaltbar, Standard aus):** lernt je Genre-Familie und Jahrzehnt, was heute ankommt, und bevorzugt es; läuft die Fläche während eines Songs deutlich leer, wird früher gewechselt (höchstens alle 10 Min.)

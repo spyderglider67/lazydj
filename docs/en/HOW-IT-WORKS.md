@@ -14,6 +14,9 @@ Main process (Node.js) – src/main        Interface (Chromium) – src/renderer
   guest-server   request page in local Wi-Fi  engine.js       decks, mixer, effects, transitions
   dj-remote      phone remote (secret link)   app.js          library, automix, requests
   qr.js          QR codes                     midi.js         DJ controller, LEDs, MIDI learn
+                                              amview.js       automix view, covers
+                                              playlists.js    playlists
+                                              floor.js        dance-floor sensor (optional)
 ```
 
 ## 1. Import and analysis
@@ -52,7 +55,15 @@ A small web server in the **local Wi-Fi** serves two pages: the **guest page** (
 max. 3 requests per device per 15 minutes; follows the phone's language) and the **DJ remote** (separate QR code with secret key).
 All input is validated; guest texts are only displayed as plain text. Guest names are not stored permanently.
 
-## 5. Controller
+## 5. Dance-floor sensor (optional, experimental)
+A webcam pointed at the dance floor delivers 160×90 greyscale frames (5 per second, via `ImageCapture`). Each frame is compared with the previous one;
+the change in overall brightness (party lights) is subtracted first and flash/strobe frames are dropped. What remains is the share of moving pixels
+(activity) and how many of 40 floor cells are busy (occupancy) → a score 0–100 relative to a calibration on the empty floor.
+A slow average (≈ 40 s) with hysteresis drives six mood levels with witty messages and a trend arrow – in the top bar and, big and animated,
+in the automix view. Every song gets an average score (shown in history and set log). Optionally the automix learns which genres and decades
+work tonight and mixes out earlier if the floor clearly empties. Nothing is stored or sent; no faces or persons are recognised.
+
+## 6. Controller
 Via **Web MIDI** the app receives the messages of the Pioneer DDJ-ERGO, maps them to app functions and sends LED states back.
 Every function can be re-mapped with **MIDI learn**; a MIDI monitor shows all incoming messages.
 

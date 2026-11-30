@@ -63,6 +63,12 @@ SCHRITT 4 – Einrichten in der App
    "🎛 DJ-Fernbedienung" -> QR-Code mit DEINEM Handy scannen (nicht den Gästen zeigen!).
    Damit steuerst du vom Handy: nächster Song, Übergang jetzt, Übergangsstil,
    Crossfader, Filter, Echo-Out, Wünsche. Seite als Lesezeichen speichern.
+7. Tanzflaechen-Sensor (optional, experimentell): USB-Webcam erhoeht auf die Tanzflaeche richten,
+   "⚙ Setup" -> "Tanzflaechen-Sensor" -> "Kamera einschalten", bei leerer Flaeche "Kalibrieren".
+   Windows fragt beim ersten Mal nach dem Kamera-Zugriff -> erlauben
+   (Einstellungen -> Datenschutz -> Kamera -> "Desktop-Apps den Zugriff erlauben").
+   Oben erscheinen dann Stimmungs-Meldungen, in der Automix-Ansicht gross mit Emojis.
+   Es werden keine Bilder gespeichert. Gaeste bitte informieren.
 
 
 DJ-PULT (Pioneer DDJ-ERGO)

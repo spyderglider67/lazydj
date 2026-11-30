@@ -4,7 +4,10 @@
 ┌──────────────── Electron-Hauptprozess (src/main) ─────────────────┐
 │ main.js        Fenster, Rechte (MIDI/Audio), Dateidialoge, Bibliothek (userData/library.json)
 │ preload.js     sichere Brücke → window.api
-│ tags.js        ID3-Tags / Dateiname → Titel, Interpret, Jahr, Genre
+│ tags.js        Tags aller Formate / Dateiname → Titel, Interpret, Jahr, Genre, Album; Platzhalter-Erkennung
+│ cover.js       eingebettete Cover (ID3/MP4/FLAC), Deezer-Bild-Download
+│ importer.js    Ordner-Scan asynchron, Tag-Leser im worker_thread mit Zeitlimit
+│ popularity.js  Deezer-Suche: Bekanntheit, Album-Genre, Cover-Adresse
 │ guest-server.js Wunsch-Server im WLAN (Suche, Wünsche, „Läuft gerade“, Vorschläge)
 │ dj-remote.js   DJ-Fernbedienung: Schlüssel, Befehls-Whitelist, Status per SSE (Seite: dj-remote-page.js)
 │ qr.js          QR-Code-Generator (ohne Abhängigkeiten)
@@ -16,6 +19,10 @@
 │                Übergangsplanung & -automation, Jog/Scratch
 │ app.js         Oberfläche, Bibliothek, Automix-DJ, Wünsche, Vorschläge, Setup
 │ midi.js        Web-MIDI: DDJ-ERGO-Belegung, Soft-Takeover, LEDs, MIDI-Learn, Monitor
+│ amview.js      Automix-Ansicht (Cover-Band), Cover-Zwischenspeicher, Stimmungs-Pille
+│ playlists.js   Playlists (Pfade), „Automix nur aus Playlist“ (Pool für pickNext)
+│ floor.js       Tanzflächen-Sensor: ImageCapture → 160×90 Graustufen → Bilddifferenz (Helligkeit/Strobo bereinigt) →
+│                Wert 0–100, Stimmungsstufen mit Hysterese, Wert pro Song (history.floor), floorBonus für pickNext, früher Ausstieg
 └───────────────────────────────────────────────────────────────────┘
 ```
 

@@ -41,14 +41,14 @@
 
 ## 3b. Ideen (nach Windows-Test entscheiden)
 - [ ] **Party-Profil** „Generationen-Party“ vs. „Club House/Techno“ (keine Atempausen/Mitsing-Logik, Stil-/BPM-Blöcke, Set-Tempo mit langsamer Steigerung, Blends 32–64 Takte) + Auswahl nur aus Ordner/Playlist
-- [ ] **Webcam-Tanzflächen-Sensor**: Bewegungsanalyse (Füllgrad/Intensität) lokal in niedriger Auflösung, Score pro Song → Automix reagiert und lernt; keine Bildspeicherung, keine Gesichts-/Emotionserkennung, Anzeige „Kamera aktiv“ + Aus-Schalter; Gäste informieren (DSGVO)
+- [x] **Webcam-Tanzflächen-Sensor** (umgesetzt v0.20): Bewegungsanalyse (Füllgrad/Intensität) lokal in niedriger Auflösung, Score pro Song → Automix reagiert und lernt; keine Bildspeicherung, keine Gesichts-/Emotionserkennung, Anzeige „Kamera aktiv“ + Aus-Schalter; Gäste informieren (DSGVO)
 - [ ] Universelle Wunsch-Suche über iTunes Search API (Deezer als Reserve) – zurückgestellt, erst eigene Bibliothek
 
 ## 3d. Als Nächstes (nach LazyDJ-Freigabe)
 - [ ] **Effekt-Reihe** unter den Loops: Echo, Reverb, Flanger, Bitcrusher, Trans-Gate, Brake (+ MIX-Regler) – vom Nutzer gewünscht, noch nicht begonnen
 - [ ] **Andere Pulte** (zurückgestellt 30.11.2026, Pult des Kollegen unbekannt): Belegung exportieren/importieren, Pult-Assistent, fertige Belegungen (DDJ-FLX4/400/FLX6/SB3, Numark Mixtrack, Hercules Inpulse, Traktor S2/S4 MIDI-Modus); heute geht MIDI-Learn mit jedem MIDI-Pult
 - [ ] Fehlende Titel der „Track NN“-Sampler (Fetenhits) über Deezer-Album-Titelliste ergänzen (Ordnername + CD/Track-Nummer) – angeboten
-- [~] **Webcam-Tanzflächen-Sensor** – Stufe 1+2 experimentell im Zweig `experimental/tanzflaeche` (v0.18.0-experimental): zu Hause und auf einer Party testen (Licht, Kamerawinkel, Kalibrierung, ob „früher wechseln“ sinnvoll greift)
+- [x] **Webcam-Tanzflächen-Sensor** in v0.20.0 (experimentell, standardmäßig aus) – offen: Party-Test (Licht, Kamerawinkel, Kalibrierung, greift „früher wechseln“ sinnvoll?), danach Gewichte anhand des Set-Protokolls nachstellen
 - [ ] Privates GitHub-Repo anlegen (macht der Nutzer mit eigenem Konto) – Anleitung im Chat vom 29.11.2026
 
 ## 3c. Wunschliste (vom Nutzer gemerkt – bei passender Gelegenheit daran erinnern)

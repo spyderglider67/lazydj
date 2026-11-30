@@ -18,6 +18,7 @@ Gäste-Wünsche per QR-Code, Handy-Fernbedienung für den DJ und Unterstützung 
 | **Analyse** | BPM, Beatgrid, Tonart (Camelot), Energie, Intro/Outro, Refrain und Gesang – im Hintergrund |
 | **Automix-Ansicht** | Cover-Band im Vollbild (🖼 neben AUTOMIX): gespielte, laufende und nächste Albumcover – das Band wandert bei jedem Übergang von rechts nach links; ideal für den Beamer |
 | **Playlists** | eigene Playlists in der Seitenleiste (Rechtsklick oder Drag & Drop); in Reihenfolge in die Automix-Liste übernehmen oder den Automix nur daraus wählen lassen |
+| **Tanzflächen-Sensor** | optionale Webcam (experimentell): misst, wie voll und aktiv die Tanzfläche ist, zeigt witzige Stimmungs-Meldungen mit Tendenz („Gähnende Leere“ … „Die Hütte brennt! 🔥“), groß und animiert in der Automix-Ansicht; kann den Automix bevorzugen lassen, was heute ankommt, und früher wechseln, wenn die Fläche leer läuft |
 | **Sprachen** | Deutsch und Englisch, folgt der Systemsprache, jederzeit umschaltbar (Knopf neben dem Logo) |
 
 Läuft unter **Windows 10/11** und **macOS**. Kein Abo, keine Cloud – die Musik bleibt auf deinem Rechner.
@@ -88,11 +89,12 @@ flowchart LR
     WL[deck-worklet.js<br/>AudioWorklet · WSOLA-Keylock]
     AN[analyzer.js<br/>Web Worker · BPM · Tonart · Struktur]
     MIDI[midi.js<br/>Web MIDI · Belegung · Soft-Takeover]
-    UI[i18n.js · amview.js · playlists.js]
+    UI[i18n.js · amview.js · playlists.js · floor.js]
   end
   PHONE1([Handys der Gäste]) -- QR / HTTP --> GS
   PHONE2([Handy des DJs]) -- geheimer Link / SSE --> GS
   CTRL([DJ-Pult]) -- MIDI --> MIDI
+  CAM([Webcam · optional]) -- 160×90 Graustufen, lokal --> UI
   DZ[(Deezer-API)] -. nur Interpret + Titel .- POP
   M <-->|preload.js · contextBridge| APP
   APP --> ENG --> WL --> OUT([Audio-Ausgang · 2 oder 4 Kanäle])
@@ -115,6 +117,7 @@ flowchart LR
 | `midi.js` | Web MIDI, DDJ-ERGO-Belegung, MIDI-Learn, LEDs, Soft-Takeover nach Automix-Bewegungen |
 | `i18n.js` | deutsche Quelltexte, Englisch per Wörterbuch + Muster, Live-Übersetzung im DOM (MutationObserver) |
 | `amview.js`, `playlists.js` | Cover-Band im Vollbild, Cover-Zwischenspeicher; Playlists und „Automix nur aus Playlist“ |
+| `floor.js` | Tanzflächen-Sensor: Bilddifferenz auf 160×90 Graustufen (Gesamthelligkeit herausgerechnet, Strobo-Bilder verworfen) → Aktivität + 8×5-Belegung → Wert 0–100; träge Stimmungsstufen mit Hysterese; Wert pro Song; optional Lernen je Genre/Jahrzehnt und früher Ausstieg |
 
 **Ein Übergang, Schritt für Schritt:** `autoTick()` (≈5×/s) → `pickNext()` bewertet die Kandidaten (Bekanntheit, Ziel-Energie der
 Abendphase, Tempo-/Tonart-Abstand, Ära, Genre, Playlist, Abwechslung; schließt Gespieltes und andere Versionen aus) → `planTransition()`
@@ -139,11 +142,12 @@ Im Einsatz mit einer Bibliothek von rund 10.000 Songs auf macOS und Windows; ers
 | **Beatgrid-Korrektur** | halbes/doppeltes Tempo und verschobene „Eins“ von Hand korrigieren (½, ×2, Raster schieben, „Eins hier“) – wichtigste Lücke |
 | **Effekt-Reihe** | Echo, Reverb, Flanger, Bitcrusher, Trans-Gate, Brake – unter der Loop-Reihe, mit MIX-Regler |
 | **Andere Pulte** | Belegung exportieren/importieren, kurzer Pult-Assistent, fertige Belegungen für verbreitete Modelle (heute: MIDI-Learn mit jedem MIDI-Pult) |
-| **Tanzflächen-Sensor** | optionale Webcam misst, wie voll und aktiv die Tanzfläche ist (lokal, keine Bilder gespeichert) – der Automix reagiert und lernt |
 
 **Ideen:** Club-Profil für House/Techno (lange Blends, BPM-Blöcke), Phasen-Planer mit Uhrzeiten (Empfang, Essen, Reden, Party),
 Daumen hoch/runter von Gästen und auf der Fernbedienung, Mikrofon-Ducking, Set-Aufnahme, Tastaturkürzel, fehlende Titel von
 Sampler-CDs ohne Tags über Deezer-Titellisten ergänzen, doppelte Dateien zusammenführen.
+
+**Neu dazugekommen:** Tanzflächen-Sensor (experimentell – bitte auf einer echten Party testen: Kamerawinkel, Partylicht, Kalibrierung).
 
 **Noch am echten Gerät zu testen:** DDJ-ERGO (Jogwheels, LEDs, Vorhören), Wunschsystem mit vielen Handys im WLAN der Location
 (Client-Isolation → eigener Router/Hotspot), DJ-Fernbedienung auf dem Handy, lange Automix-Läufe mit Auswertung des Set-Protokolls.
@@ -155,6 +159,7 @@ Vollständige Liste: [docs/OFFENE-PUNKTE.md](docs/OFFENE-PUNKTE.md) · Projektst
 ## Datenschutz & Netzwerk
 - Alles läuft lokal. Der Wunsch-Server lauscht nur im lokalen WLAN und nur, wenn du ihn startest.
 - Gästenamen bleiben nur im Speicher der laufenden Sitzung.
+- Die optionale Tanzflächen-Kamera läuft nur nach Einschalten (roter Punkt oben); sie wertet 160×90 Graustufen lokal aus, speichert und sendet keine Bilder und erkennt keine Gesichter oder Personen. Gäste bitte informieren (z. B. kleines Schild).
 - Die optionale Bekanntheits-/Genre-Abfrage sendet **nur Interpret und Titel** an die öffentliche Deezer-Suche
   (kostenlos, nicht-kommerziell – bei kommerzieller Nutzung die Bedingungen von Deezer prüfen).
 - Öffentliches Abspielen von Musik kann GEMA-pflichtig sein – mit Veranstalter bzw. Location klären.

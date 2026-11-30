@@ -1,6 +1,6 @@
 # So funktioniert LazyDJ
 
-Verständliche Beschreibung von Aufbau, Arbeitsweise und verwendeten Bibliotheken (Stand v0.14).
+Verständliche Beschreibung von Aufbau, Arbeitsweise und verwendeten Bibliotheken (Stand v0.20).
 Technische Details: [ARCHITEKTUR.md](ARCHITEKTUR.md) · Pult-Belegung: [MIDI-DDJ-ERGO.md](MIDI-DDJ-ERGO.md) · Fernbedienung: [FERNBEDIENUNG.md](FERNBEDIENUNG.md)
 
 ## Grundprinzip
@@ -28,6 +28,9 @@ Die App besteht aus zwei getrennten Teilen, die über eine schmale, abgesicherte
 │ engine.js        Decks, Mixer, Effekte, Übergänge planen     │
 │ app.js           Oberfläche, Bibliothek, Automix-DJ, Wünsche │
 │ midi.js          DJ-Pult (DDJ-ERGO), LEDs, MIDI-Learn        │
+│ amview.js        Automix-Ansicht, Cover                       │
+│ playlists.js     eigene Playlists                             │
+│ floor.js         Tanzflächen-Sensor (optional)                │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -109,7 +112,17 @@ Ein kleiner Webserver im **lokalen WLAN** liefert zwei Seiten aus:
 Alle Eingaben werden geprüft; die Gäste-Seite stellt Texte nur als reinen Text dar. Gästenamen werden nicht dauerhaft
 gespeichert.
 
-### 5. DJ-Pult
+### 5. Tanzflächen-Sensor (optional, experimentell)
+
+Eine Webcam auf der Tanzfläche liefert 5 Bilder pro Sekunde in 160×90 Graustufen (über `ImageCapture`). Jedes Bild wird mit dem vorigen
+verglichen; vorher wird die Helligkeitsänderung des ganzen Bildes (Lichtanlage) abgezogen, Blitz-/Strobo-Bilder werden verworfen. Übrig bleibt
+der Anteil bewegter Pixel (Aktivität) und wie viele der 40 Felder belegt sind (Füllgrad) → Wert 0–100, bezogen auf eine Kalibrierung bei leerer Fläche.
+Ein träger Mittelwert (ca. 40 s) mit Hysterese steuert sechs Stimmungsstufen mit witzigen Meldungen und Trendpfeil – oben in der Leiste und groß
+und animiert in der Automix-Ansicht. Jeder Song bekommt einen Durchschnittswert (Verlauf, Set-Protokoll). Optional lernt der Automix, welche
+Genres und Jahrzehnte heute ankommen, und wechselt früher, wenn sich die Fläche deutlich leert. Es wird nichts gespeichert oder gesendet,
+es gibt keine Gesichts- oder Personenerkennung.
+
+### 6. DJ-Pult
 
 Über **Web-MIDI** empfängt die App die Nachrichten des Pioneer DDJ-ERGO (Belegung laut Handbuch, Jogwheels in beiden
 Formaten), übersetzt sie in App-Funktionen und schickt die LED-Zustände zurück. Jede Funktion lässt sich per
