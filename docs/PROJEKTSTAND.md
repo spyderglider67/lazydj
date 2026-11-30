@@ -23,7 +23,7 @@ GitHub: **https://github.com/spyderglider67/lazydj** (Remote `origin`, Konto `sp
 | `feature/lazydj` (Zweig) | + Name LazyDJ, Deutsch/Englisch umschaltbar, Gäste-Seite/Fernbedienung zweisprachig, englische Doku – v0.14.0-beta, wartet auf Test/Freigabe; danach privates GitHub-Repo durch den Nutzer |
 | ~~`feature/automix-sichtbar`~~ (in `main`) | + Crossfader/Regler zeigen den Automix live, Übernahme ohne Pegelsprung, Soft-Takeover am Pult – Paket v0.13.0-beta |
 | ~~`feature/genres`~~ (in `main`) | + Genre-Erkennung (alle Formate + Deezer), 12 Familien, Genre-Chips (bevorzugen/nur), Genre-Sprung → Echo/Cut – Paket v0.12.0-beta |
-Erledigt 30.11.2026: `feature/logo` nach `main`, Tag **`v0.21.0`** (Logo & Startbild). Offen: App-Symbol (PNG/ICNS) aus `src/renderer/img/mascot.svg` erzeugen.
+Erledigt 30.11.2026: `feature/logo` nach `main`, Tag **`v0.21.0`** (Logo & Startbild).
 Erledigt 30.11.2026: `experimental/tanzflaeche` nach `main` übernommen, Tag **`v0.20.0`** (Tanzflächen-Sensor, beim Nutzer getestet und für gut befunden; Party-Test steht noch aus).
 Erledigt 30.11.2026: `feature/kopieren` + `feature/playlists` nach `main`, Tag **`v0.17.0`**.
 Erledigt 30.11.2026: `feature/lazydj`, `feature/import-status`, `feature/automix-ansicht`, `feature/entfernen` nach `main` übernommen, Tag **`v0.16.0`** (Freigabe durch Nutzer).

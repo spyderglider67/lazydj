@@ -1,6 +1,6 @@
 {
   "name": "lazydj",
-  "version": "0.21.1",
+  "version": "0.21.2-beta",
   "description": "LazyDJ – DJ mixer & player with a smart automix that plays the party for you",
   "main": "src/main/main.js",
   "scripts": {
@@ -25,10 +25,18 @@
       "target": "dmg",
       "extendInfo": {
         "NSCameraUsageDescription": "LazyDJ misst optional, wie voll die Tanzfläche ist (nur lokal, keine Bilder werden gespeichert)."
-      }
+      },
+      "icon": "build/icon.png"
     },
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "directories": {
+      "buildResources": "build"
+    },
+    "linux": {
+      "icon": "build/icon.png"
     }
   }
 }

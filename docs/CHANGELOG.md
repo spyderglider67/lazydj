@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.21.2-beta (Zweig `feature/app-icon`)
+- **App-Symbol** statt Electron-Logo: Faultier auf dunklem, abgerundetem Quadrat (`build/icon.png` 1024 px für macOS, `build/icon.ico` für Windows; erzeugt mit `build/make-icon.py`); auch beim Start aus dem Projektordner im Dock bzw. in der Taskleiste
+
 ## 0.21.1 – stabile Version (30.11.2026) · README-Screenshots
 - **README mit Screenshots** (EN/DE): Hauptfenster mitten im Übergang und Automix-Ansicht mit Stimmung – automatisch aus dem echten HTML/CSS mit Beispieldaten erzeugt (`docs/screenshots/make.js`)
 - Fix: Schriftzug „LAZY·DJ“ oben links war komplett orange (nur „·“ soll orange sein)

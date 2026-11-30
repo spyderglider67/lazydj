@@ -103,7 +103,7 @@ ipcMain.on('set-dj-state', (_e, s) => guestServer().setDjState(s));
 
 function createWindow() {
   mainWin = new BrowserWindow({
-    width: 1500, height: 940, minWidth: 1180, minHeight: 760, backgroundColor: '#0b0c10', title: 'LazyDJ',
+    width: 1500, height: 940, minWidth: 1180, minHeight: 760, backgroundColor: '#0b0c10', title: 'LazyDJ', icon: path.join(__dirname, '..', 'renderer', 'img', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
   });
   mainWin.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
@@ -113,6 +113,7 @@ app.whenReady().then(() => {
   const ALLOW = ['midi', 'midiSysex', 'media', 'speaker-selection', 'audioCapture'];   // MIDI-Controller & Wahl des Audio-Ausgangs
   session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(ALLOW.includes(perm)));
   session.defaultSession.setPermissionCheckHandler((_wc, perm) => ALLOW.includes(perm));
+  if (process.platform === 'darwin' && app.dock) try { app.dock.setIcon(path.join(__dirname, '..', 'renderer', 'img', 'icon.png')); } catch (e) {}   // Dock-Symbol auch beim Start aus dem Projektordner
   createWindow(); app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); }); });
 app.on('before-quit', () => guests && guests.stop());
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
