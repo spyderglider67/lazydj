@@ -40,16 +40,24 @@ Läuft unter **Windows 10/11** und **macOS**. Kein Abo, keine Cloud – die Musi
 
 ## Schnellstart
 
+### Herunterladen
+- **Neueste Version als ZIP:** auf dieser Seite oben den grünen Knopf **Code** → **Download ZIP**,
+  oder unter **[Releases](../../releases)** bzw. **[Tags](../../tags)** bei der neuesten Version *Source code (zip)* herunterladen.
+- **Oder mit Git:** `git clone https://github.com/spyderglider67/lazydj.git`
+
+In der ZIP steckt der Ordner `lazydj-main` (bzw. `lazydj-0.21.2` o. ä.) – der Name spielt keine Rolle.
+
 ### Windows
 1. **Node.js LTS** von <https://nodejs.org> installieren (einmalig).
-2. LazyDJ-Ordner entpacken (Rechtsklick → *Alle extrahieren*) – nicht direkt aus der ZIP starten.
-3. **`start.bat`** doppelklicken. Beim ersten Start wird Electron geladen (1–3 Minuten).
+2. Die heruntergeladene ZIP entpacken (Rechtsklick → *Alle extrahieren*) – nicht direkt aus der ZIP starten.
+3. Im entpackten Ordner **`start.bat`** doppelklicken. Beim ersten Start wird Electron geladen (1–3 Minuten).
 
 Schritt für Schritt mit Problemlösungen: [docs/LIESMICH-WINDOWS.txt](docs/LIESMICH-WINDOWS.txt)
 
 ### macOS
 1. **Node.js LTS** von <https://nodejs.org> installieren (einmalig).
-2. Im Finder **`start.command`** doppelklicken (falls macOS blockiert: Rechtsklick → *Öffnen*).
+2. Die heruntergeladene ZIP entpacken (Doppelklick im Finder).
+3. Im entpackten Ordner **`start.command`** doppelklicken (falls macOS blockiert: Rechtsklick → *Öffnen*).
    Oder im Terminal: `npm install && npm start`.
 
 ### Aus dem Quellcode (Entwickler)
