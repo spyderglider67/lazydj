@@ -17,8 +17,8 @@ const label = t => t ? (t.artist ? `${t.artist} – ${t.title}` : t.title) : '�
 function deckHTML(n) {
   return `<div class="dmain">
   <div class="dhead"><div class="dnum">${n}</div><div class="dtitle"><b id="t${n}">Kein Track</b><span id="a${n}">Song aus der Bibliothek laden</span></div>
-    <div class="dbpm"><b id="bpm${n}">—</b><span id="pv${n}">±0.0 %</span></div></div>
-  <div class="dinfo"><span class="badge key" id="k${n}">—</span><span class="badge" id="e${n}">E –</span><span class="badge" id="c${n}" title="Beat-Zuverlässigkeit">♩ –</span><span class="dtime" id="tm${n}">-0:00</span></div>
+    <div class="dtime" id="tm${n}" title="Restspielzeit">-0:00</div><div class="dbpm"><b id="bpm${n}">—</b><span id="pv${n}">±0.0 %</span></div></div>
+  <div class="dinfo" hidden><span class="badge key" id="k${n}">—</span><span class="badge" id="e${n}">E –</span><span class="badge" id="c${n}" title="Beat-Zuverlässigkeit">♩ –</span></div>
   <canvas class="over" id="o${n}"></canvas>
   <div class="trans"><button class="rbtn cue" data-cue="${n}">CUE</button><button class="rbtn play" data-play="${n}">▶</button><button class="sbtn" data-sync="${n}">SYNC</button>
     <div class="jump"><button data-jmp="${n}:-16">◀ 4T</button><button data-jmp="${n}:-4">◀ 1T</button><button data-jmp="${n}:4">1T ▶</button><button data-jmp="${n}:16">4T ▶</button></div></div>
@@ -28,7 +28,7 @@ function deckHTML(n) {
     <button data-lmv="${n}:-1" title="Loop um eine Länge zurück">◀</button><button data-lmv="${n}:1" title="Loop um eine Länge vor">▶</button><button data-fx="${n}" id="fx${n}" class="fxb" title="Beat-synchrones Echo (am Pult: FX ON, Regler für Anteil/Zeit/Feedback)">ECHO</button></div>
   <div class="pads">${[0,1,2,3,4,5,6,7].map(i => `<button class="pad" data-hc="${n}:${i}" id="hc${n}${i}" title="Klick: setzen bzw. anspringen · Shift-Klick oder Rechtsklick: löschen">${i + 1}</button>`).join('')}</div>
   <div class="dstat" id="st${n}"></div></div>
-  <div class="pitch"><button class="kbtn on" data-key="${n}" id="key${n}" title="Master Tempo / Keylock: Tempo ändern ohne Tonhöhe">🔒 KEY</button><label>PITCH</label><input type="range" class="vfader pf" id="p${n}" min="-800" max="800" value="0"><span id="pp${n}">0.0</span></div>`;
+  <div class="pitch"><button class="kbtn on" data-key="${n}" id="key${n}" title="Master Tempo / Keylock: Tempo ändern ohne Tonhöhe"><svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>KEY</button><label>PITCH</label><input type="range" class="vfader pf" id="p${n}" min="-800" max="800" value="0"><span id="pp${n}">0.0</span></div>`;
 }
 function stripHTML(n) {
   const k = (key, l, cls = '') => `<div class="kn ${cls}"><div class="knob" data-k="${key}" data-d="${n}"></div><label>${l}</label></div>`;

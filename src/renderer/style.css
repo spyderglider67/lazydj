@@ -232,3 +232,15 @@ input.vfader.pf::-webkit-slider-thumb{background:linear-gradient(#7d8494 0,#c9ce
 input.vfader.auto{filter:none}input.vfader.auto::-webkit-slider-thumb{box-shadow:0 0 0 2px #3ddc84aa,0 3px 6px #000c}
 /* Decks: Zeilen gleichmäßig über die Höhe der Box verteilen (kein Leerraum unten) */
 .dmain{justify-content:space-between;gap:6px}
+
+/* Deck-Kopf: Restzeit groß neben BPM, Analyse-Plaketten ausgeblendet; dezenter Keylock; monochromes Icon für die Automix-Ansicht */
+.dinfo[hidden]{display:none}
+.dhead{align-items:center}
+.dhead .dtime{margin-left:auto;font:700 22px/1 ui-monospace,Menlo,monospace;color:var(--tx);padding:0 12px;border-right:1px solid var(--bd);letter-spacing:-.02em}
+.dhead .dtime.warn{color:var(--er);animation:remwarn 1s steps(2) infinite}@keyframes remwarn{50%{opacity:.45}}
+.dbpm b{font-size:22px}
+.kbtn{display:flex;align-items:center;justify-content:center;gap:3px;padding:4px 0;font-size:10px;font-weight:700;letter-spacing:.04em;width:42px;
+  background:#16181d;color:var(--mu);border:1px solid var(--bd)}
+.kbtn.on{background:#1d1a12;color:#e2b04a;border-color:#5a4824;box-shadow:none}
+.amvbtn{display:grid;place-items:center;padding:5px 8px;color:var(--mu)}.amvbtn:hover{color:var(--tx)}
+.amvbtn.on{background:#1f2a22;color:var(--ok);border-color:#2f6b45}

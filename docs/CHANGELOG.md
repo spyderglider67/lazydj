@@ -6,6 +6,7 @@
 - Bekanntheits-Abruf speichert die Cover-Adresse gleich mit (`dzc`)
 - **Fader wie am Mischpult:** Kanalfader, Pitch und Crossfader mit schmaler Schiene und rechteckiger Kappe mit Mittelstrich (Pitch: gelber Strich) statt runder Punkte
 - **Bibliothek:** Spalten neu geordnet – Titel, Interpret, BPM, Länge, Genre, Jahr, Energie, Bekanntheit, Key, ⭐/⛔, Status; Genre und Bekanntheit sind jetzt sortierbar
+- **Deck-Kopf aufgeräumt:** Restspielzeit groß neben BPM (blinkt rot in den letzten 30 s); Tonart/Energie/Beat-Plaketten ausgeblendet (Werte stehen weiter in der Bibliothek); dezenter KEY-Knopf mit Schloss-Symbol; Automix-Ansicht-Knopf als schlichtes Symbol statt Emoji
 - **Kopfleiste entlastet:** „Jahrgang“ und „Wünsche automatisch einplanen“ sitzen jetzt im Bereich 📱 Wünsche neben „Wunschsystem starten“
 - Tests: Cover aus allen Formaten, Deezer-Adresse/Download-Prüfung, Band-Bewegung beim Übergang
 
