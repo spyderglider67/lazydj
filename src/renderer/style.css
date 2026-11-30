@@ -277,3 +277,7 @@ td.cov{width:30px;padding:2px 4px}
 .automix-info b{font-size:11px;letter-spacing:.06em}
 .dstat{height:14px;min-height:14px;line-height:14px;font-size:10.5px;color:var(--mu);opacity:.85;transition:color .3s}
 .dstat.live{color:var(--wa);opacity:1}
+/* Automix-Ansicht: Hinweiszeile dezent, feste Höhe (kein Springen) */
+.amv-next{color:var(--mu);font-size:clamp(11px,1.05vw,14px);height:20px;line-height:20px;min-height:0;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:900px;margin-left:auto;margin-right:auto;transition:color .4s}
+.amv-next.live{color:#c9b27a;opacity:.95}
+.amv-time{opacity:.7}

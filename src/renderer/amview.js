@@ -115,7 +115,7 @@ function amvTick() {
   if (mix) nx = tx('Übergang läuft') + ' · ' + tx(mix.label);
   else if (auto && nextPlan && D[nextPlan.to].item) nx = `${tx('Als Nächstes')}: ${D[nextPlan.to].item.title} · ${tx('in ' + fmt(nextPlan.t0 - now))} · ${tx(nextPlan.label)}`;
   else if (queue[0]) nx = `${tx('Als Nächstes')}: ${queue[0].title}`;
-  $('#amvNext').textContent = nx;
+  $('#amvNext').textContent = nx; $('#amvNext').classList.toggle('live', !!mix);
   $('#amvAuto').classList.toggle('on', auto);
   const qr = $('#gImg'); $('#amvQr').hidden = !(typeof guestOn !== 'undefined' && guestOn && qr && qr.src); if (!$('#amvQr').hidden) $('#amvQrImg').src = qr.src;
   AMV.raf = requestAnimationFrame(amvTick);
