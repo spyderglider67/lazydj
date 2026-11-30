@@ -60,7 +60,8 @@
   - Stärke (Nutzerwahl): **deutlich mit Ausnahmen** – ca. 3 von 4 Songs aus dem Genre, gelegentlich ein passender Hit außerhalb
   - Bei Genre-Wechsel eher Echo-Out/Cut statt langem Blend; Grundlage auch für Party-Profil House/Techno
 - [x] Import-Bericht „neu / unverändert / aktualisiert“ + Fortschritt/Abbrechen (v0.15.0-beta)
-- [ ] Vorgeschlagen: doppelte Dateien an mehreren Orten zusammenführen, Aufräumen von Einträgen mit fehlender Datei
+- [x] Songs aus der Bibliothek entfernen + Einträge ohne Datei aufräumen (v0.16-beta, Zweig `feature/entfernen`)
+- [ ] Vorgeschlagen: doppelte Dateien an mehreren Orten zusammenführen
 
 ## 4. Zurückgestellt
 - [ ] Apple-Music-Songs über Music.app abspielen (Prototyp existierte, nicht übernommen)

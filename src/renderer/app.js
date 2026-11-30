@@ -172,6 +172,7 @@ function mergeInfos(infos, st = { neu: 0, upd: 0, same: 0, cloud: 0, err: 0 }) {
     if (!f || !f.path) continue;
     if (f.cloud) { st.cloud = (st.cloud || 0) + 1; continue; }                 // nur in iCloud – erst laden lassen
     if (f.error) { st.err = (st.err || 0) + 1; continue; }                     // hing beim Lesen (Zeitlimit)
+    if (REMOVED.has(f.path)) { st.removed = (st.removed || 0) + 1; continue; } // vom Nutzer entfernt
     const ex = pathMap.get(f.path);
     if (ex) { if (ex.size !== f.size || ex.mtime !== f.mtime) { Object.assign(ex, f, { status: 'neu' }); st.upd++; } else st.same++; continue; }
     addItem({ ...f, id: nid + 1, status: 'neu', plays: 0 }); st.neu++;
@@ -199,7 +200,8 @@ async function importFolder() {
   if (!r || !r.report) { IMP = null; impShow(''); return; }                     // Dialog abgebrochen
   const files = Array.isArray(r) ? r : r.files, st = { neu: 0, upd: 0, same: 0, cloud: 0, err: 0 }, todo = [];
   for (const f of files) { const ex = pathMap.get(f.path);
-    if (ex && ex.size === f.size && ex.mtime === f.mtime) st.same++;            // Unverändertes nicht neu lesen
+    if (REMOVED.has(f.path)) st.removed = (st.removed || 0) + 1;              // vom Nutzer entfernt – nicht wieder aufnehmen
+    else if (ex && ex.size === f.size && ex.mtime === f.mtime) st.same++;       // Unverändertes nicht neu lesen
     else if (f.cloud) st.cloud++;                                               // nur in iCloud: Lesen würde den Download erzwingen
     else todo.push(f); }
   IMP.phase = 'tags'; const t0 = Date.now();
@@ -212,7 +214,7 @@ async function importFolder() {
   }
   const stopped = IMP.stop || r.report.cancelled; IMP = null;
   annotateAll(); scheduleSave(); renderLibSoon(); kickAnalysis();
-  const sum = `${st.neu} neu · ${st.upd} aktualisiert · ${st.same} unverändert` + (st.cloud ? ` · ${st.cloud} nur in iCloud` : '') + (st.err ? ` · ${st.err} nicht lesbar` : '');
+  const sum = `${st.neu} neu · ${st.upd} aktualisiert · ${st.same} unverändert` + (st.cloud ? ` · ${st.cloud} nur in iCloud` : '') + (st.err ? ` · ${st.err} nicht lesbar` : '') + (st.removed ? ` · ${st.removed} entfernt (übersprungen)` : '');
   impShow((stopped ? 'Import abgebrochen: ' : 'Import fertig: ') + sum + (st.neu + st.upd ? ' – Analyse läuft im Hintergrund' : ''), 1);
   setTimeout(() => { if (!IMP) impShow(''); }, 12000);
   if (!stopped) importReport(r.report, st.neu + st.upd, st);
@@ -330,7 +332,7 @@ function renderLib() {
     ['key', 'Key', t => `<td>${t.key || ''}</td>`],
     [null, '', t => `<td class="act"><button data-fav="${t.id}" class="mk${t.fav ? ' on' : ''}" title="⭐ Party-Hit: bevorzugt spielen">⭐</button><button data-ban="${t.id}" class="mk${t.ban ? ' on' : ''}" title="⛔ nie automatisch spielen">⛔</button></td>`],
     ['status', 'Status', t => `<td>${statusChip(t)}</td>`]];
-  const rows = L.slice(0, 4000).map(t => `<tr data-id="${t.id}" class="${D.A.item === t ? 'playA' : D.B.item === t ? 'playB' : ''}${t.status !== 'ok' ? ' dim' : ''}${t.id === selId ? ' sel' : ''}">
+  const rows = L.slice(0, 4000).map(t => `<tr data-id="${t.id}" class="${D.A.item === t ? 'playA' : D.B.item === t ? 'playB' : ''}${t.status !== 'ok' ? ' dim' : ''}${selSet.has(t.id) || t.id === selId ? ' sel' : ''}">
     <td class="act">${t.status === 'ok' ? `<button data-ld="A:${t.id}">A</button> <button data-ld="B:${t.id}">B</button> <button data-qa="${t.id}">＋</button>` : ''}</td>${COLS.map(c => c[2](t)).join('')}</tr>`).join('');
   $('#libTbl').innerHTML = `<table><thead><tr><th style="width:96px"></th>${COLS.map(c => c[0] ? th(c[0], c[1]) : '<th></th>').join('')}</tr></thead><tbody>${rows}</tbody></table>`
     + (lib.length ? '' : '<div class="hint" style="padding:20px">Noch keine Songs – „＋ Ordner“ wählen oder Dateien hierher ziehen. Die Analyse (BPM, Beatgrid, Tonart, Intro/Outro) läuft automatisch im Hintergrund.</div>');
@@ -339,14 +341,73 @@ function renderLib() {
 }
 $('#q').addEventListener('input', renderLibSoon);
 $('#libTbl').addEventListener('click', e => { const h = e.target.closest('th[data-sort]'); if (!h) return; const k = h.dataset.sort; sortBy = { k, dir: sortBy.k === k ? -sortBy.dir : 1 }; renderLib(); });
-let selId = null, libView = [];
+let selId = null, libView = [], selAnchor = null;
+const selSet = new Set();                 // Mehrfachauswahl in der Bibliothek (Cmd/Strg-Klick, Shift-Klick)
 function selItem() { return selId != null ? byId(selId) : null; }
 function moveSel(n) {
   if (!$('#v-lib').classList.contains('act')) $('.side>button[data-v=lib]').click();
-  if (!libView.length) return; let i = libView.indexOf(selId); i = clamp((i < 0 ? -1 : i) + n, 0, libView.length - 1); selId = libView[i];
+  if (!libView.length) return; let i = libView.indexOf(selId); i = clamp((i < 0 ? -1 : i) + n, 0, libView.length - 1); selId = libView[i]; selSet.clear(); selSet.add(selId); selAnchor = selId;
   $$('#libTbl tr.sel').forEach(r => r.classList.remove('sel')); const tr = $(`#libTbl tr[data-id="${selId}"]`); if (tr) { tr.classList.add('sel'); tr.scrollIntoView({ block: 'nearest' }); }
 }
-$('#libTbl').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (!tr || e.target.closest('button')) return; selId = +tr.dataset.id; $$('#libTbl tr.sel').forEach(r => r.classList.remove('sel')); tr.classList.add('sel'); });
+function libSelect(id, e) {               // Klick = eins, Cmd/Strg = dazu/weg, Shift = Bereich
+  if (e && (e.metaKey || e.ctrlKey)) { selSet.has(id) ? selSet.delete(id) : selSet.add(id); selAnchor = id; }
+  else if (e && e.shiftKey && selAnchor != null) { const a = libView.indexOf(selAnchor), b = libView.indexOf(id); if (a >= 0 && b >= 0) { selSet.clear(); for (let i = Math.min(a, b); i <= Math.max(a, b); i++) selSet.add(libView[i]); } }
+  else { selSet.clear(); selSet.add(id); selAnchor = id; }
+  selId = id; $$('#libTbl tr[data-id]').forEach(r => r.classList.toggle('sel', selSet.has(+r.dataset.id)));
+}
+$('#libTbl').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (!tr || e.target.closest('button')) return; libSelect(+tr.dataset.id, e); });
+/* ---------- Songs aus der Bibliothek entfernen (Datei bleibt auf der Festplatte) ---------- */
+const REMOVED = new Map();               // Pfad → gespeicherter Eintrag (für „wiederherstellen“; erneuter Import überspringt ihn)
+try { for (const o of JSON.parse(localStorage.getItem('abidj-removed') || '[]')) if (o && o.path) REMOVED.set(o.path, o); } catch (e) {}
+function saveRemoved() { try { localStorage.setItem('abidj-removed', JSON.stringify([...REMOVED.values()])); } catch (e) {} renderRemovedInfo(); }
+function renderRemovedInfo() { const b = $('#restoreBtn'); if (b) { b.disabled = !REMOVED.size; b.textContent = tx(`Entfernte Songs wiederherstellen (${REMOVED.size})`); } }
+function dropItems(items, remember) {    // aus Bibliothek, Warteschlange und Wünschen nehmen
+  const ids = new Set(items.map(t => t.id));
+  for (const t of items) { if (remember) { const o = {}; for (const k of SAVE_KEYS) if (t[k] !== undefined) o[k] = t[k]; REMOVED.set(t.path, o); } libMap.delete(t.id); pathMap.delete(t.path); selSet.delete(t.id); }
+  lib = lib.filter(t => !ids.has(t.id)); queue = queue.filter(t => !ids.has(t.id));
+  for (const w of wishes) if (ids.has(w.id) && w.state !== 'gespielt') { w.state = 'verworfen'; w.note = 'aus der Bibliothek entfernt'; wishOf.delete(w.id); }
+  if (selId != null && ids.has(selId)) selId = null;
+  if (remember) saveRemoved();
+  if (auto) refill(); scheduleSave(); renderLib(); renderQueue(); renderWishes(); renderGenres(); renderRep(); pushLibGuests(); pushNow();
+}
+function removeSongs(ids) {
+  const items = [...new Set(ids)].map(byId).filter(Boolean), busy = items.filter(t => D.A.item === t || D.B.item === t), del = items.filter(t => !busy.includes(t));
+  if (busy.length) toast(`${busy.length} Song(s) liegen auf einem Deck und bleiben in der Bibliothek`);
+  if (!del.length) return 0;
+  const what = del.length === 1 ? `„${del[0].title}“` : `${del.length} Songs`;
+  if (!confirm(tx(`${what} aus der Bibliothek entfernen?`) + '\n\n' + tx('Die Dateien bleiben auf der Festplatte. Beim nächsten Import werden sie übersprungen; unter ⚙ Setup lassen sie sich wiederherstellen.'))) return 0;
+  dropItems(del, true); toast(`${del.length} Song(s) aus der Bibliothek entfernt`); return del.length;
+}
+function restoreRemoved() {
+  if (!REMOVED.size) return; let n = 0;
+  for (const o of REMOVED.values()) if (!pathMap.has(o.path)) { addItem({ ...o, id: nid + 1 }); n++; }
+  REMOVED.clear(); saveRemoved(); annotateAll(); scheduleSave(); renderLibSoon(); kickAnalysis(); toast(`${n} Song(s) wiederhergestellt`);
+}
+async function cleanMissing() {          // Einträge, deren Datei nicht mehr existiert
+  if (!API.fileExists) return; const b = $('#cleanBtn'); if (b) b.disabled = true; const gone = [];
+  for (let i = 0; i < lib.length; i++) { const t = lib[i]; if (D.A.item === t || D.B.item === t) continue; if (!(await API.fileExists(t.path))) gone.push(t);
+    if (i % 200 === 0) { toast(`Prüfe Dateien … ${i} von ${lib.length}`); await new Promise(r => setTimeout(r, 0)); } }
+  if (b) b.disabled = false;
+  if (!gone.length) { toast('Alle Dateien vorhanden – nichts aufzuräumen'); return 0; }
+  if (!confirm(tx(`${gone.length} Einträge ohne Datei gefunden (gelöscht oder verschoben). Aus der Bibliothek entfernen?`))) return 0;
+  dropItems(gone, false); toast(`${gone.length} Einträge ohne Datei entfernt`); return gone.length;
+}
+document.addEventListener('keydown', e => {
+  if ((e.key !== 'Delete' && e.key !== 'Backspace') || !$('#v-lib').classList.contains('act') || !selSet.size) return;
+  const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  e.preventDefault(); removeSongs([...selSet]);
+});
+let libMenu = null;
+$('#libTbl').addEventListener('contextmenu', e => {
+  const tr = e.target.closest('tr[data-id]'); if (!tr) return; e.preventDefault(); const id = +tr.dataset.id; if (!selSet.has(id)) libSelect(id);
+  if (!libMenu) { libMenu = document.createElement('div'); libMenu.className = 'ctxmenu'; document.body.append(libMenu); document.addEventListener('click', () => { libMenu.hidden = true; }); }
+  libMenu.textContent = ''; const n = selSet.size;
+  const item = (label, fn) => { const b = document.createElement('button'); b.textContent = tx(label); b.onclick = ev => { ev.stopPropagation(); libMenu.hidden = true; fn(); }; libMenu.append(b); };
+  const one = byId(id);
+  if (n === 1 && one && one.status === 'ok') { item('Auf Deck A laden', () => loadDeck('A', one)); item('Auf Deck B laden', () => loadDeck('B', one)); item('In die Automix-Liste', () => { if (!queue.includes(one)) { queue.push(one); renderQueue(); } }); }
+  item(n > 1 ? `🗑 ${n} Songs aus Bibliothek entfernen` : '🗑 Aus Bibliothek entfernen', () => removeSongs([...selSet]));
+  libMenu.style.left = Math.min(e.clientX, innerWidth - 240) + 'px'; libMenu.style.top = Math.min(e.clientY, innerHeight - 140) + 'px'; libMenu.hidden = false;
+});
 $('#libTbl').addEventListener('dblclick', e => { const tr = e.target.closest('tr[data-id]'); if (!tr) return; const it = byId(+tr.dataset.id); if (!it || it.status !== 'ok') return;
   loadDeck(!D.A.playing && (D.B.playing || !D.A.item) ? 'A' : !D.B.playing ? 'B' : 'A', it); });
 
@@ -1059,6 +1120,7 @@ $('#langBtn').onclick = () => setLang(I18N.lang === 'en' ? 'de' : 'en');
 $('#langSel').onchange = () => setLang($('#langSel').value);
 (async function start() {
   initLang();
+  $('#cleanBtn').onclick = cleanMissing; $('#restoreBtn').onclick = restoreRemoved; renderRemovedInfo();
   try { $('#eventName').value = localStorage.getItem('abidj-event') || ''; } catch (e) {}
   $('#eventName').onchange = () => { try { localStorage.setItem('abidj-event', $('#eventName').value); } catch (e) {} pushNow(); };
   initAudio(); epoch = Date.now() - ctx.currentTime * 1000; masterAn = ctx.createAnalyser(); masterAn.fftSize = 512; master.connect(masterAn);

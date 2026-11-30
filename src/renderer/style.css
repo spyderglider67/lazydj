@@ -264,3 +264,7 @@ td.cov{width:30px;padding:2px 4px}
 .setup details.diag>*{margin-top:6px}
 .setup #midiTbl{max-height:320px;overflow:auto;border:1px solid var(--bd);border-radius:6px}
 .setup #midiLog{white-space:pre-wrap}
+
+/* Kontextmenü der Bibliothek */
+.ctxmenu{position:fixed;z-index:70;background:#1c1f26;border:1px solid #343947;border-radius:8px;box-shadow:0 10px 30px #000a;padding:4px;display:flex;flex-direction:column;min-width:220px}
+.ctxmenu[hidden]{display:none}.ctxmenu button{background:none;border:0;text-align:left;padding:7px 10px;border-radius:5px}.ctxmenu button:hover{background:#2a3242}

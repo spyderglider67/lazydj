@@ -55,7 +55,7 @@
     <button data-v="setup">⚙ Setup <em id="ctlStat">🎛</em></button>
   </nav>
   <div class="view act" id="v-lib">
-    <div class="tools"><input id="q" type="search" placeholder="Suchen: Titel, Interpret, BPM, Key…"><button id="addFiles">＋ Dateien</button><button id="addFolder">＋ Ordner</button><span class="impbox" id="impBox" hidden><span class="impbar"><i id="impBar"></i></span><span id="impTxt"></span><button id="impStop" class="small" title="Import abbrechen – bereits eingelesene Songs bleiben erhalten">✕ Abbrechen</button></span><span class="hint">Doppelklick = auf freies Deck laden</span></div>
+    <div class="tools"><input id="q" type="search" placeholder="Suchen: Titel, Interpret, BPM, Key…"><button id="addFiles">＋ Dateien</button><button id="addFolder">＋ Ordner</button><span class="impbox" id="impBox" hidden><span class="impbar"><i id="impBar"></i></span><span id="impTxt"></span><button id="impStop" class="small" title="Import abbrechen – bereits eingelesene Songs bleiben erhalten">✕ Abbrechen</button></span><span class="hint">Doppelklick = auf freies Deck laden · Entf/Rechtsklick = entfernen</span></div>
     <div class="tbl" id="libTbl"></div>
   </div>
   <div class="view" id="v-auto">
@@ -92,6 +92,7 @@
         <div class="row" style="margin:0"><button id="popBtn">🌐 Bekanntheit & Genre abrufen (Deezer)</button></div>
         <div class="hint" id="popInfo"></div>
         <label class="chk" title="Für Songs ohne eingebettetes Cover: Cover-Adresse über die Deezer-Suche nachschlagen (gesendet werden nur Interpret und Titel) und das Bild laden. Wird gespeichert."><input type="checkbox" id="dzCover" checked> Fehlende Albumcover von Deezer laden</label>
+        <div class="row" style="margin:0;gap:6px"><button id="cleanBtn" class="small" title="Prüft alle Einträge und entfernt die, deren Datei gelöscht oder verschoben wurde">🧹 Einträge ohne Datei entfernen</button><button id="restoreBtn" class="small" title="Holt Songs zurück, die du mit Entf/Rechtsklick aus der Bibliothek entfernt hast">Entfernte Songs wiederherstellen (0)</button></div>
         <div class="row" style="margin:0"><button id="retagBtn" class="small" title="Liest Titel, Interpret, Jahr und Genre aller Songs neu aus den Dateien (MP3, M4A, FLAC, WAV …)">🏷 Tags & Genre neu einlesen</button></div>
         <div class="hint">Kostenlos, nicht-kommerziell; gesendet werden nur Interpret und Titel. Ergebnis wird gespeichert – auf der Party ist kein Internet nötig.</div>
         <details class="diag"><summary>Diagnose</summary>

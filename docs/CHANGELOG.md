@@ -8,6 +8,7 @@
 - **Fader wie am Mischpult:** Kanalfader, Pitch und Crossfader mit schmaler Schiene und rechteckiger Kappe mit Mittelstrich (Pitch: gelber Strich) statt runder Punkte
 - **Bibliothek:** Spalten neu geordnet – Titel, Interpret, BPM, Länge, Genre, Jahr, Energie, Bekanntheit, Key, ⭐/⛔, Status; Genre und Bekanntheit sind jetzt sortierbar
 - **Deck-Kopf aufgeräumt:** Restspielzeit groß neben BPM (blinkt rot in den letzten 30 s); Tonart/Energie/Beat-Plaketten ausgeblendet (Werte stehen weiter in der Bibliothek); dezenter KEY-Knopf mit Schloss-Symbol; Automix-Ansicht-Knopf als schlichtes Symbol statt Emoji
+- **Songs entfernen:** in der Bibliothek auswählen (Klick, Cmd/Strg-Klick, Shift-Klick) → Entf/Backspace oder Rechtsklick → „Aus Bibliothek entfernen“; Datei bleibt auf der Festplatte, Rückfrage, Songs auf einem Deck bleiben; erneuter Import überspringt sie; ⚙ Setup: „Entfernte Songs wiederherstellen“ und „🧹 Einträge ohne Datei entfernen“; Rechtsklick-Menü auch mit „Auf Deck A/B laden“, „In die Automix-Liste“
 - **Setup aufgeräumt:** vier Karten – Audio & Sprache, Automix, Bibliothek & Online-Daten, DJ-Controller; Test-Abfrage, Cover-Test/-Zähler sowie Zuordnungen, MIDI-Learn und Monitor in aufklappbaren „Diagnose“-Bereichen
 - **Cover von Deezer:** Bild wird notfalls direkt im App-Fenster geladen (Chromium-Netz), wenn der Hintergrund-Download scheitert; Fehlergrund im Cover-Test
 - **Kopfleiste entlastet:** „Jahrgang“ und „Wünsche automatisch einplanen“ sitzen jetzt im Bereich 📱 Wünsche neben „Wunschsystem starten“
