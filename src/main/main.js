@@ -58,7 +58,8 @@ ipcMain.handle('cover-get', async (_e, p, dzUrl) => {
     else { const c = readCover(p); if (c) return { mime: c.mime, b64: c.data.toString('base64'), src: 'datei' }; why = 'kein Cover in der Datei'; } }
   catch (e) { why = 'Datei nicht lesbar: ' + (e.code || e.message); }
   if (dzUrl) { if (!coverUrlOk(dzUrl)) return { none: true, why: why + ' · Deezer-Adresse ungültig' };
-    const c = await downloadCover(dzUrl); if (c) return { mime: c.mime, b64: c.data.toString('base64'), src: 'deezer' }; why += ' · Deezer-Bild nicht ladbar'; }
+    let fw = ''; const c = await downloadCover(dzUrl, { onFail: w => { fw = w; } }); if (c) return { mime: c.mime, b64: c.data.toString('base64'), src: 'deezer' };
+    return { none: true, why: why + ' · Deezer-Bild nicht ladbar', detail: fw, web: dzUrl }; }
   return { none: true, why };
 });
 ipcMain.handle('cover-put', async (_e, p, dataUrl) => {      // verkleinertes JPEG (von der Oberfläche) speichern

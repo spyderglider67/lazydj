@@ -84,18 +84,19 @@ function readCover(file) {
 /* ---------- Deezer-Cover (nur erlaubte Bild-Server) ---------- */
 function coverUrlOk(u) { try { const x = new URL(String(u)); return x.protocol === 'https:' && /(^|\.)dzcdn\.net$/i.test(x.hostname); } catch { return false; } }
 // Lädt über dieselbe Netzwerk-Schnittstelle wie die Deezer-Suche (fetch: folgt Weiterleitungen, nutzt System-Proxy-Einstellungen)
-async function downloadCover(u, { fetchFn = globalThis.fetch, limit = 2 * 1024 * 1024, timeoutMs = 10000 } = {}) {
-  if (!coverUrlOk(u) || typeof fetchFn !== 'function') return null;
+async function downloadCover(u, { fetchFn = globalThis.fetch, limit = 2 * 1024 * 1024, timeoutMs = 10000, onFail = () => {} } = {}) {
+  const fail = w => { onFail(w); return null; };
+  if (!coverUrlOk(u) || typeof fetchFn !== 'function') return fail('Adresse/Netz nicht verfügbar');
   const ac = typeof AbortController !== 'undefined' ? new AbortController() : null, to = setTimeout(() => ac && ac.abort(), timeoutMs);
   try {
     const r = await fetchFn(u, { redirect: 'follow', signal: ac ? ac.signal : undefined, headers: { 'Accept': 'image/*', 'User-Agent': 'LazyDJ' } });
-    if (!r || !r.ok) return null;
-    if (r.url && !coverUrlOk(r.url)) return null;                         // Weiterleitung nur zu Deezer-Bildservern
+    if (!r || !r.ok) return fail('HTTP ' + (r && r.status));
+    if (r.url && !coverUrlOk(r.url)) return fail('Weiterleitung zu ' + new URL(r.url).hostname);   // nur Deezer-Bildserver
     const type = (r.headers && r.headers.get && r.headers.get('content-type')) || '';
-    if (type && !/^image\//i.test(type)) return null;
-    const len = +((r.headers && r.headers.get && r.headers.get('content-length')) || 0); if (len > limit) return null;
-    const data = Buffer.from(await r.arrayBuffer()); if (data.length > limit) return null;
-    return ok(data) ? { mime: mimeOf(data, type), data } : null;
-  } catch { return null; } finally { clearTimeout(to); }
+    if (type && !/^image\//i.test(type)) return fail('kein Bild (' + type + ')');
+    const len = +((r.headers && r.headers.get && r.headers.get('content-length')) || 0); if (len > limit) return fail('zu groß');
+    const data = Buffer.from(await r.arrayBuffer()); if (data.length > limit) return fail('zu groß');
+    return ok(data) ? { mime: mimeOf(data, type), data } : fail('leer');
+  } catch (e) { return fail((e && (e.cause && e.cause.code || e.code || e.message)) || 'Netzwerkfehler'); } finally { clearTimeout(to); }
 }
 module.exports = { readCover, id3Picture, flacPicture, coverUrlOk, downloadCover };

@@ -64,8 +64,14 @@ async function amvFetchCover(t, log) {
       const q = await withTimeout(API.popLookup(t.artist || '', t.title), 20000); t.dzc = (q && q.cover) || '';
       note(t.dzc ? 'Deezer-Adresse: ' + t.dzc : 'Deezer: ' + (q && q.error ? 'Fehler ' + q.error : q && q.found ? 'gefunden, aber ohne Cover' : 'Song nicht gefunden'));
       if (q && q.found && t.pop == null) { t.pop = q.pop; t.dzg = q.dzGenre || ''; t._gf = null; }
-      scheduleSave(); if (t.dzc) { r = await withTimeout(API.coverGet(t.path, t.dzc), 15000); note(r && !r.none ? 'Deezer-Bild geladen' : 'Deezer-Bild: ' + (r && r.why || 'nichts')); }
+      scheduleSave(); if (t.dzc) { r = await withTimeout(API.coverGet(t.path, t.dzc), 15000); note(r && !r.none ? 'Deezer-Bild geladen' : 'Deezer-Bild: ' + (r && r.why || 'nichts') + (r && r.detail ? ' – ' + r.detail : '')); }
     } else if ((!r || r.none) && t.dzc === '') note('Deezer kennt kein Cover (gespeichert)');
+    if (r && r.none && r.web) {                                           // Hauptprozess kam nicht durch → Bild direkt im Fenster laden (Chromium-Netz)
+      note('Hauptprozess: ' + (r.detail || '?') + ' → lade direkt');
+      const ok = await withTimeout(amvProbe(r.web), 12000).catch(() => false);
+      if (ok) { COVER_STAT.deezer++; note('✓ direkt geladen'); const small = await withTimeout(amvShrink(r.web, 320, true), 8000).catch(() => null); if (small && API.coverPut) API.coverPut(t.path, small); return small || r.web; }
+      note('direkt: nicht ladbar');
+    }
     if (!r || r.none) { COVER_STAT.none++; const w = (r && r.why) || 'nichts'; COVER_STAT.why[w] = (COVER_STAT.why[w] || 0) + 1; return null; }
     COVER_STAT[r.src] = (COVER_STAT[r.src] || 0) + 1;
     if (r.url) return r.url;
@@ -77,8 +83,9 @@ async function amvFinish(t, r) {
   if (small && API.coverPut) API.coverPut(t.path, small);
   return small || src;
 }
-function amvShrink(src, size = 320) {     // auf 320×320 verkleinern (Speicher und Zwischenspeicher klein halten)
-  return new Promise(res => { if (typeof Image === 'undefined') return res(null); const im = new Image();
+function amvProbe(u) { return new Promise(res => { if (typeof Image === 'undefined') return res(false); const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = u; }); }
+function amvShrink(src, size = 320, cors) {     // auf 320×320 verkleinern (Speicher und Zwischenspeicher klein halten)
+  return new Promise(res => { if (typeof Image === 'undefined') return res(null); const im = new Image(); if (cors) im.crossOrigin = 'anonymous';
     im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), s = Math.min(im.width, im.height);
       g.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, size, size); res(c.toDataURL('image/jpeg', .86)); } catch (e) { res(null); } };
     im.onerror = () => res(null); im.src = src; });

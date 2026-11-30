@@ -29,7 +29,7 @@ const EN = new Map(Object.entries({
   'Keine (nur eigene Zuordnungen)': 'None (own mappings only)', 'Eigene Zuordnungen löschen': 'Delete own mappings', 'Letzte Nachricht': 'Last message',
   'MIDI-Learn: „Lernen“ klicken, dann am Pult die gewünschte Taste drücken oder den Regler bewegen.': 'MIDI learn: click “Learn”, then press the button or move the control on the controller.',
   'Anlass für die Gäste-Seite, z. B. „40 Jahre Abi“': 'Occasion for the guest page, e.g. “Class of ’86 reunion”', 'Erscheint als Überschrift auf der Gäste-Seite (leer = allgemeiner Text)': 'Shown as heading on the guest page (empty = general text)',
-  'Sprache': 'Language', 'gefunden': 'found', 'Datei/Cache': 'file/cache', 'gefunden, aber ohne Cover': 'found, but without cover', 'Song nicht gefunden': 'song not found', 'Cover-Test': 'Cover test', '🖼 Cover-Test (ausgewählter Song)': '🖼 Cover test (selected song)', 'Prüft Schritt für Schritt, woher das Cover des ausgewählten Songs kommt': 'Checks step by step where the cover of the selected song comes from',
+  'Sprache': 'Language', '→ lade direkt': '→ loading directly', '✓ direkt geladen': '✓ loaded directly', 'direkt: nicht ladbar': 'directly: not loadable', 'gefunden': 'found', 'Datei/Cache': 'file/cache', 'gefunden, aber ohne Cover': 'found, but without cover', 'Song nicht gefunden': 'song not found', 'Cover-Test': 'Cover test', '🖼 Cover-Test (ausgewählter Song)': '🖼 Cover test (selected song)', 'Prüft Schritt für Schritt, woher das Cover des ausgewählten Songs kommt': 'Checks step by step where the cover of the selected song comes from',
   'Erst einen Song in der Bibliothek anklicken': 'Click a song in the library first', '✓ Cover wird angezeigt': '✓ cover is shown', '✗ kein Cover': '✗ no cover', 'kein Cover in der Datei': 'no cover in the file', 'Datei nur in iCloud': 'file only in iCloud',
   'Deezer-Bild nicht ladbar': 'Deezer image could not be loaded', 'Deezer-Adresse ungültig': 'Deezer address invalid', 'Deezer-Bild geladen': 'Deezer image loaded', 'Deezer kennt kein Cover (gespeichert)': 'Deezer has no cover (saved)', 'Zeitüberschreitung': 'timeout', 'Restspielzeit': 'Time remaining', '👥 Jahrgang': '👥 Birth year', 'Wünsche automatisch einplanen': 'Plan requests automatically', '⛶ Vollbild': '⛶ Full screen', '✕ Zurück zum Mixer': '✕ Back to mixer', 'Wünsch dir einen Song!': 'Request a song!', 'Übergang läuft': 'Transition running',
   'Automix-Ansicht: Cover der laufenden und nächsten Songs (Esc = zurück)': 'Automix view: covers of the current and next songs (Esc = back)', 'Fehlende Albumcover von Deezer laden': 'Load missing album covers from Deezer',
@@ -130,6 +130,7 @@ const EN = new Map(Object.entries({
 }));
 
 const EN_PAT = [
+  [/^Hauptprozess: (.+) → lade direkt$/, 'main process: $1 → loading directly'],
   [/^Cover: (\d+) aus Dateien$/, 'Covers: $1 from files'], [/^(\d+) von Deezer$/, '$1 from Deezer'], [/^(\d+) gespeichert$/, '$1 cached'], [/^(\d+) ohne(.*)$/, m => `${m[1]} without${m[2]}`],
   [/^gefunden: (.+)$/, 'found: $1'], [/^Datei\/Cache: (.+)$/, m => `file/cache: ${txPart(m[1])}`], [/^Deezer-Adresse: (.+)$/, 'Deezer address: $1'], [/^Deezer: (.+)$/, 'Deezer: $1'],
   [/^(\d+) nur in iCloud$/, '$1 only in iCloud'], [/^(\d+) nicht lesbar$/, '$1 not readable'],
