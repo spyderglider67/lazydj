@@ -312,14 +312,25 @@ const th = (k, l) => `<th data-sort="${k}">${l}${sortBy.k === k ? (sortBy.dir > 
 function renderLib() {
   const w = $('#q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const L = lib.filter(t => !w.length || w.every(x => `${t.title} ${t.artist || ''} ${t.bpm ? Math.round(t.bpm) : ''} ${t.key || ''} ${t.genre || ''} ${t.year || ''}`.toLowerCase().includes(x)));
-  const k = sortBy.k, dir = sortBy.dir;
-  L.sort((a, b) => { const x = a[k] ?? '', y = b[k] ?? ''; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'de')) * dir; });
+  const k = sortBy.k, dir = sortBy.dir, val = (t, k) => k === 'gfam' ? (genreFamily(t) === 'other' ? '' : GENRE_LABEL[genreFamily(t)]) : k === 'pop' ? known(t) : t[k];
+  L.sort((a, b) => { const x = val(a, k) ?? '', y = val(b, k) ?? ''; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'de')) * dir; });
   libView = L.slice(0, 4000).map(t => t.id);
+  // Spalten in der gewünschten Reihenfolge: Titel, Interpret, BPM, Länge, Genre, Jahr, Energie, Bekanntheit, Key, ⭐/⛔, Status
+  const COLS = [
+    ['title', 'Titel', t => `<td><span translate="no">${esc(t.title)}</span>${versionOf(t) ? ` <span class="chip mu" title="Keine Originalversion – Automix spielt sie nur mit ⭐ oder als Wunsch">${esc(versionOf(t))}</span>` : ''}</td>`],
+    ['artist', 'Interpret', t => `<td><span translate="no">${esc(t.artist || '')}</span></td>`],
+    ['bpm', 'BPM', t => `<td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td>`],
+    ['dur', 'Länge', t => `<td class="num">${t.dur ? fmt(t.dur) : ''}</td>`],
+    ['gfam', 'Genre', t => `<td title="${esc([t.genre, t.dzg].filter(Boolean).join(' · '))}">${genreFamily(t) === 'other' ? '<span class="hint">–</span>' : GENRE_LABEL[genreFamily(t)]}</td>`],
+    ['year', 'Jahr', t => `<td class="num">${t.year || ''}</td>`],
+    ['en', 'Energie', t => `<td>${t.en ? `<span class="en"><i style="width:${t.en * 10}%"></i></span>` : ''}</td>`],
+    ['pop', 'Bekanntheit', t => `<td>${popCell(t)}</td>`],
+    ['key', 'Key', t => `<td>${t.key || ''}</td>`],
+    [null, '', t => `<td class="act"><button data-fav="${t.id}" class="mk${t.fav ? ' on' : ''}" title="⭐ Party-Hit: bevorzugt spielen">⭐</button><button data-ban="${t.id}" class="mk${t.ban ? ' on' : ''}" title="⛔ nie automatisch spielen">⛔</button></td>`],
+    ['status', 'Status', t => `<td>${statusChip(t)}</td>`]];
   const rows = L.slice(0, 4000).map(t => `<tr data-id="${t.id}" class="${D.A.item === t ? 'playA' : D.B.item === t ? 'playB' : ''}${t.status !== 'ok' ? ' dim' : ''}${t.id === selId ? ' sel' : ''}">
-    <td class="act">${t.status === 'ok' ? `<button data-ld="A:${t.id}">A</button> <button data-ld="B:${t.id}">B</button> <button data-qa="${t.id}">＋</button>` : ''}</td>
-    <td><span translate="no">${esc(t.title)}</span>${versionOf(t) ? ` <span class="chip mu" title="Keine Originalversion – Automix spielt sie nur mit ⭐ oder als Wunsch">${esc(versionOf(t))}</span>` : ''}</td><td><span translate="no">${esc(t.artist || '')}</span></td><td class="num">${t.bpm ? t.bpm.toFixed(1) : ''}</td><td>${t.key || ''}</td>
-    <td>${t.en ? `<span class="en"><i style="width:${t.en * 10}%"></i></span>` : ''}</td><td class="num">${t.dur ? fmt(t.dur) : ''}</td><td class="num">${t.year || ''}</td><td title="${esc([t.genre, t.dzg].filter(Boolean).join(' · '))}">${genreFamily(t) === 'other' ? '<span class="hint">–</span>' : GENRE_LABEL[genreFamily(t)]}</td><td>${popCell(t)}</td><td class="act"><button data-fav="${t.id}" class="mk${t.fav ? ' on' : ''}" title="⭐ Party-Hit: bevorzugt spielen">⭐</button><button data-ban="${t.id}" class="mk${t.ban ? ' on' : ''}" title="⛔ nie automatisch spielen">⛔</button></td><td>${statusChip(t)}</td></tr>`).join('');
-  $('#libTbl').innerHTML = `<table><thead><tr><th style="width:96px"></th>${th('title', 'Titel')}${th('artist', 'Interpret')}${th('bpm', 'BPM')}${th('key', 'Key')}${th('en', 'Energie')}${th('dur', 'Länge')}${th('year', 'Jahr')}<th>Genre</th>${th('pop', 'Bekanntheit')}<th></th>${th('status', 'Status')}</tr></thead><tbody>${rows}</tbody></table>`
+    <td class="act">${t.status === 'ok' ? `<button data-ld="A:${t.id}">A</button> <button data-ld="B:${t.id}">B</button> <button data-qa="${t.id}">＋</button>` : ''}</td>${COLS.map(c => c[2](t)).join('')}</tr>`).join('');
+  $('#libTbl').innerHTML = `<table><thead><tr><th style="width:96px"></th>${COLS.map(c => c[0] ? th(c[0], c[1]) : '<th></th>').join('')}</tr></thead><tbody>${rows}</tbody></table>`
     + (lib.length ? '' : '<div class="hint" style="padding:20px">Noch keine Songs – „＋ Ordner“ wählen oder Dateien hierher ziehen. Die Analyse (BPM, Beatgrid, Tonart, Intro/Outro) läuft automatisch im Hintergrund.</div>');
   $('#nLib').textContent = lib.length;
 }

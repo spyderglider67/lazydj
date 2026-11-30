@@ -5,6 +5,7 @@
 - **Albumcover:** eingebettete Bilder aus MP3 (ID3 APIC/PIC), M4A (covr) und FLAC (PICTURE); fehlt eins, wird (abschaltbar, ⚙ Setup) die Cover-Adresse über die Deezer-Suche nachgeschlagen – gesendet nur Interpret + Titel, Bild nur von Deezer-Bildservern; verkleinert (320 px) im Datenordner `covers/` zwischengespeichert; sonst farbige Kachel mit Initialen
 - Bekanntheits-Abruf speichert die Cover-Adresse gleich mit (`dzc`)
 - **Fader wie am Mischpult:** Kanalfader, Pitch und Crossfader mit schmaler Schiene und rechteckiger Kappe mit Mittelstrich (Pitch: gelber Strich) statt runder Punkte
+- **Bibliothek:** Spalten neu geordnet – Titel, Interpret, BPM, Länge, Genre, Jahr, Energie, Bekanntheit, Key, ⭐/⛔, Status; Genre und Bekanntheit sind jetzt sortierbar
 - **Kopfleiste entlastet:** „Jahrgang“ und „Wünsche automatisch einplanen“ sitzen jetzt im Bereich 📱 Wünsche neben „Wunschsystem starten“
 - Tests: Cover aus allen Formaten, Deezer-Adresse/Download-Prüfung, Band-Bewegung beim Übergang
 
