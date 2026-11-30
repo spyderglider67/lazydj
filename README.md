@@ -68,21 +68,69 @@ More: [How it works](docs/en/HOW-IT-WORKS.md) · [DJ remote](docs/en/REMOTE.md) 
 
 ---
 
-## How it works (in short)
-1. **Analysis** – every song is decoded and analysed in a background worker: tempo and beat grid (onset comb filter), downbeat and
-   8-bar phrases, key (FFT → pitch-class profile → Camelot code), energy, intro/outro, and per bar: bass, vocals and repeated parts (choruses).
-   Tags and covers are read from the files; popularity and album genre can be fetched once from Deezer.
-2. **Song choice** – about five times per second the automix scores every candidate: popularity (only hits at peak time, the biggest
-   saved for later), target energy of the evening phase, tempo and key match, era blocks, sing-along moments, breathers, variety and the chosen
-   genre/playlist. Already played songs and other versions of them (remix, maxi, live …) are excluded.
-3. **Mix points** – out inside a play window (peak time ≈ 2:15–3:15) at a phrase boundary, ideally after a chorus; in so that the new
-   song's bass enters exactly at the bass swap. Vocals over vocals are avoided.
-4. **Transition** – blend 8/16/32 bars, filter blend, riser, drop mix, cut or echo out, varied and never three times the same in a row.
-   All fader/EQ/filter moves are sample-accurate Web Audio automation; the app records them and shows them on screen.
-5. **Playback** – an AudioWorklet player with WSOLA time stretching (keylock). The position is a pure function of time, so engine,
-   player, loops and hot cues always agree.
+## How it works – architecture for the curious
 
-Details: [docs/en/HOW-IT-WORKS.md](docs/en/HOW-IT-WORKS.md)
+LazyDJ is a plain **Electron** app: no framework, no bundler, no runtime npm packages. Two processes talk over a narrow, whitelisted IPC bridge.
+
+```mermaid
+flowchart LR
+  subgraph MAIN["Main process · Node.js (src/main)"]
+    direction TB
+    M[main.js<br/>window, dialogs, IPC whitelist,<br/>library.json + hourly backups]
+    IMP[importer.js<br/>async folder scan,<br/>tag reader thread]
+    TAG[tags.js · cover.js<br/>ID3 · MP4 · FLAC · Vorbis · RIFF]
+    POP[popularity.js<br/>Deezer search · throttled]
+    GS[guest-server.js · dj-remote.js<br/>HTTP + SSE, local Wi-Fi only]
+    QR[qr.js]
+  end
+  subgraph REN["Renderer · Chromium (src/renderer)"]
+    direction TB
+    APP[app.js<br/>library · automix brain ·<br/>requests · set log]
+    ENG[engine.js<br/>2 decks · mixer · FX ·<br/>transition scheduler]
+    WL[deck-worklet.js<br/>AudioWorklet · WSOLA keylock]
+    AN[analyzer.js<br/>Web Worker · BPM · key · structure]
+    MIDI[midi.js<br/>Web MIDI · mappings · soft takeover]
+    UI[i18n.js · amview.js · playlists.js]
+  end
+  PHONE1([Guest phones]) -- QR / HTTP --> GS
+  PHONE2([DJ phone]) -- secret link / SSE --> GS
+  CTRL([DJ controller]) -- MIDI --> MIDI
+  DZ[(Deezer API)] -. artist + title only .- POP
+  M <-->|preload.js · contextBridge| APP
+  APP --> ENG --> WL --> OUT([Audio out · 2 or 4 channels])
+  APP <--> AN
+  MIDI --> ENG
+```
+
+| Module | Responsibility |
+|---|---|
+| `main.js` | window, file dialogs, the only place with disk access; persists `library.json` (+ hourly backups) and set logs |
+| `preload.js` | `contextBridge` → `window.api`: a fixed list of commands, nothing else reaches Node |
+| `importer.js` | non-blocking folder scan with progress/cancel; tags read in a `worker_thread` with a per-file timeout (iCloud-safe) |
+| `tags.js`, `cover.js` | own parsers for ID3v1/v2.2–2.4, MP4/M4A atoms, FLAC/OGG Vorbis comments, WAV/AIFF; embedded covers; placeholder-tag repair |
+| `popularity.js` | optional Deezer search (popularity, album genre, cover URL), throttled and cached |
+| `guest-server.js`, `dj-remote*.js` | tiny HTTP server for the guest request page and the DJ remote (token, rate limit, lockout, SSE status) |
+| `analyzer.js` | Web Worker: decode → mono 11 kHz → onset envelope → comb-filter BPM, beat grid, downbeat, phrases; FFT chroma → Krumhansl key → Camelot; per-bar bass/vocal/repetition |
+| `engine.js` | Web Audio graph per deck (gain → 3-band EQ → filter → automix gain → fader → crossfader → master → limiter), echo send, PFL bus; plans transitions as **AudioParam automation** and records it (`trackParam`) so the UI can show it |
+| `deck-worklet.js` | the player: AudioWorklet with WSOLA time stretching; position is a pure function of time `p(t) = off + (t − t0) · rate`, folded into loops |
+| `app.js` | library, sorting/search, **automix brain** (`djScore`, `pickNext`, mix points, play windows), requests with veto, set log, setup |
+| `midi.js` | Web MIDI, DDJ-ERGO preset, MIDI learn, LEDs, soft takeover after automix moves |
+| `i18n.js` | German source texts, English via dictionary + patterns, live DOM translation (MutationObserver) |
+| `amview.js`, `playlists.js` | full-screen cover flow, cover cache; playlists and “automix only from playlist” |
+
+**A transition, step by step:** `autoTick()` (≈5×/s) → `pickNext()` scores candidates (popularity, target energy of the evening phase,
+tempo/key distance, era, genre, playlist, variety; excludes played works and other versions) → `planTransition()` picks the exit bar
+(phrase boundary inside the play window, after a chorus) and entry bar (bass entry hits the bass swap) and the type (blend 8/16/32, filter,
+riser, drop, echo, cut) → `commitMix()` schedules every fader/EQ/filter move sample-accurately → a phase correction keeps both decks locked
+→ `finishMix()` stops the old deck. Nothing in this path uses timers for audio.
+
+**Data:** everything lives in the app data folder – `library.json` (analysis, tags, popularity, flags), `covers/` (320 px JPEGs),
+`set-protokolle/` (CSV per evening), `dj-token`; UI settings in `localStorage`. Music files are only read, never modified.
+
+**Tests:** `npm test` runs 20+ Node-only simulations with a mocked Web Audio/DOM: analysis accuracy on synthetic songs, keylock pitch,
+transition automation, loops, whole automix evenings in seconds, MIDI, servers, i18n coverage, import, covers.
+
+Plain-language version: [docs/en/HOW-IT-WORKS.md](docs/en/HOW-IT-WORKS.md)
 
 ## Status & roadmap
 **Current stable version:** see the latest tag (`git tag`) and [docs/CHANGELOG.md](docs/CHANGELOG.md) (German).

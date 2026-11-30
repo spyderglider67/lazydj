@@ -66,21 +66,69 @@ Mehr: [So funktioniert es](docs/SO-FUNKTIONIERT-ES.md) · [Fernbedienung](docs/F
 
 ---
 
-## So funktioniert es (kurz)
-1. **Analyse** – jeder Song wird im Hintergrund dekodiert und untersucht: Tempo und Beatgrid (Onset-Kammfilter), Downbeat und
-   8-Takt-Phrasen, Tonart (FFT → Tonstufen-Profil → Camelot-Code), Energie, Intro/Outro und pro Takt Bass, Gesang und Wiederholungen (Refrains).
-   Tags und Cover kommen aus den Dateien; Bekanntheit und Album-Genre auf Wunsch einmalig von Deezer.
-2. **Songauswahl** – etwa fünfmal pro Sekunde bewertet der Automix alle Kandidaten: Bekanntheit (zur Hauptzeit nur Hits, die größten
-   Knaller aufheben), Ziel-Energie der Abendphase, Tempo- und Tonart-Passung, Blöcke nach Ära, Mitsing-Momente, Atempausen, Abwechslung und
-   gewähltes Genre bzw. Playlist. Bereits gespielte Songs und andere Versionen davon (Remix, Maxi, Live …) sind ausgeschlossen.
-3. **Mix-Punkte** – Ausstieg im Spielzeit-Fenster (Hauptzeit ca. 2:15–3:15) an einer Phrasengrenze, gern nach dem Refrain; Einstieg so,
-   dass der Bass des neuen Songs genau beim Bass-Swap einsetzt. Gesang über Gesang wird vermieden.
-4. **Übergang** – Blend 8/16/32 Takte, Filter-Blend, Riser, Drop-Mix, Cut oder Echo-Out, abwechslungsreich (nie dreimal dasselbe).
-   Alle Fader-, EQ- und Filterbewegungen sind sample-genaue Web-Audio-Zeitpläne; die App zeichnet sie auf und zeigt sie live an.
-5. **Wiedergabe** – AudioWorklet-Player mit WSOLA-Time-Stretching (Keylock). Die Position ist eine reine Funktion der Zeit – Engine,
-   Player, Loops und Hot Cues sind dadurch immer synchron.
+## So funktioniert es – Architektur für Neugierige
 
-Ausführlich: [docs/SO-FUNKTIONIERT-ES.md](docs/SO-FUNKTIONIERT-ES.md)
+LazyDJ ist eine schlichte **Electron**-App: kein Framework, kein Bundler, keine npm-Pakete zur Laufzeit. Zwei Prozesse sprechen über eine schmale, freigegebene IPC-Brücke.
+
+```mermaid
+flowchart LR
+  subgraph MAIN["Hauptprozess · Node.js (src/main)"]
+    direction TB
+    M[main.js<br/>Fenster, Dialoge, IPC-Freigaben,<br/>library.json + stündliche Sicherung]
+    IMP[importer.js<br/>Ordner-Scan asynchron,<br/>Tag-Leser im Thread]
+    TAG[tags.js · cover.js<br/>ID3 · MP4 · FLAC · Vorbis · RIFF]
+    POP[popularity.js<br/>Deezer-Suche · gedrosselt]
+    GS[guest-server.js · dj-remote.js<br/>HTTP + SSE, nur lokales WLAN]
+    QR[qr.js]
+  end
+  subgraph REN["Oberfläche · Chromium (src/renderer)"]
+    direction TB
+    APP[app.js<br/>Bibliothek · Automix-Gehirn ·<br/>Wünsche · Set-Protokoll]
+    ENG[engine.js<br/>2 Decks · Mixer · FX ·<br/>Übergangs-Planer]
+    WL[deck-worklet.js<br/>AudioWorklet · WSOLA-Keylock]
+    AN[analyzer.js<br/>Web Worker · BPM · Tonart · Struktur]
+    MIDI[midi.js<br/>Web MIDI · Belegung · Soft-Takeover]
+    UI[i18n.js · amview.js · playlists.js]
+  end
+  PHONE1([Handys der Gäste]) -- QR / HTTP --> GS
+  PHONE2([Handy des DJs]) -- geheimer Link / SSE --> GS
+  CTRL([DJ-Pult]) -- MIDI --> MIDI
+  DZ[(Deezer-API)] -. nur Interpret + Titel .- POP
+  M <-->|preload.js · contextBridge| APP
+  APP --> ENG --> WL --> OUT([Audio-Ausgang · 2 oder 4 Kanäle])
+  APP <--> AN
+  MIDI --> ENG
+```
+
+| Modul | Aufgabe |
+|---|---|
+| `main.js` | Fenster, Dateidialoge, einziger Ort mit Festplattenzugriff; speichert `library.json` (+ stündliche Sicherung) und Set-Protokolle |
+| `preload.js` | `contextBridge` → `window.api`: feste Befehlsliste, sonst erreicht nichts Node |
+| `importer.js` | Ordner-Scan ohne Blockieren, mit Fortschritt/Abbrechen; Tags im `worker_thread` mit Zeitlimit pro Datei (iCloud-sicher) |
+| `tags.js`, `cover.js` | eigene Leser für ID3v1/v2.2–2.4, MP4/M4A-Atome, FLAC/OGG-Vorbis, WAV/AIFF; eingebettete Cover; Platzhalter-Reparatur |
+| `popularity.js` | optionale Deezer-Suche (Bekanntheit, Album-Genre, Cover-Adresse), gedrosselt und zwischengespeichert |
+| `guest-server.js`, `dj-remote*.js` | kleiner HTTP-Server für Gäste-Wunschseite und DJ-Fernbedienung (Schlüssel, Limits, Sperre, SSE-Status) |
+| `analyzer.js` | Web Worker: dekodieren → Mono 11 kHz → Onset-Hüllkurve → Kammfilter-BPM, Beatgrid, Downbeat, Phrasen; FFT-Chroma → Krumhansl-Tonart → Camelot; pro Takt Bass/Gesang/Wiederholung |
+| `engine.js` | Web-Audio-Kette je Deck (Gain → 3-Band-EQ → Filter → Automix-Gain → Fader → Crossfader → Master → Limiter), Echo-Send, Kopfhörer-Bus; plant Übergänge als **AudioParam-Automation** und zeichnet sie auf (`trackParam`), damit die Oberfläche sie zeigen kann |
+| `deck-worklet.js` | der Player: AudioWorklet mit WSOLA-Time-Stretching; Position ist eine reine Funktion der Zeit `p(t) = off + (t − t0) · rate`, gefaltet in Loops |
+| `app.js` | Bibliothek, Sortieren/Suchen, **Automix-Gehirn** (`djScore`, `pickNext`, Mix-Punkte, Spielzeit-Fenster), Wünsche mit Veto, Set-Protokoll, Setup |
+| `midi.js` | Web MIDI, DDJ-ERGO-Belegung, MIDI-Learn, LEDs, Soft-Takeover nach Automix-Bewegungen |
+| `i18n.js` | deutsche Quelltexte, Englisch per Wörterbuch + Muster, Live-Übersetzung im DOM (MutationObserver) |
+| `amview.js`, `playlists.js` | Cover-Band im Vollbild, Cover-Zwischenspeicher; Playlists und „Automix nur aus Playlist“ |
+
+**Ein Übergang, Schritt für Schritt:** `autoTick()` (≈5×/s) → `pickNext()` bewertet die Kandidaten (Bekanntheit, Ziel-Energie der
+Abendphase, Tempo-/Tonart-Abstand, Ära, Genre, Playlist, Abwechslung; schließt Gespieltes und andere Versionen aus) → `planTransition()`
+wählt Ausstiegstakt (Phrasengrenze im Spielzeit-Fenster, nach dem Refrain), Einstiegstakt (Bass-Einsatz trifft den Bass-Swap) und Art
+(Blend 8/16/32, Filter, Riser, Drop, Echo, Cut) → `commitMix()` plant jede Fader-/EQ-/Filterbewegung sample-genau → eine Phasenkorrektur
+hält beide Decks im Takt → `finishMix()` stoppt das alte Deck. Kein Timer steuert dabei den Ton.
+
+**Daten:** alles im App-Datenordner – `library.json` (Analyse, Tags, Bekanntheit, Markierungen), `covers/` (JPEGs mit 320 px),
+`set-protokolle/` (CSV je Abend), `dj-token`; Oberflächen-Einstellungen im `localStorage`. Musikdateien werden nur gelesen, nie verändert.
+
+**Tests:** `npm test` startet über 20 reine Node-Simulationen mit nachgebautem Web Audio/DOM: Analyse-Genauigkeit an synthetischen Songs,
+Keylock-Tonhöhe, Übergangs-Automation, Loops, ganze Automix-Abende in Sekunden, MIDI, Server, Übersetzungs-Abdeckung, Import, Cover.
+
+Verständliche Fassung: [docs/SO-FUNKTIONIERT-ES.md](docs/SO-FUNKTIONIERT-ES.md) · Details: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md)
 
 ## Stand & nächste Schritte
 **Aktuelle stabile Version:** siehe neuester Tag (`git tag`) und [docs/CHANGELOG.md](docs/CHANGELOG.md).
