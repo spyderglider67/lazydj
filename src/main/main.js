@@ -51,12 +51,15 @@ ipcMain.handle('file-info', async (_e, p) => fileInfo(p));
 const COVER_DIR = () => path.join(app.getPath('userData'), 'covers');
 const coverKey = p => require('crypto').createHash('sha1').update(String(p)).digest('hex');
 ipcMain.handle('cover-get', async (_e, p, dzUrl) => {
-  if (typeof p !== 'string' || !AUDIO.test(p)) return null;
-  const f = path.join(COVER_DIR(), coverKey(p) + '.jpg');
-  try { await fs.promises.access(f); return { url: require('url').pathToFileURL(f).href }; } catch {}
-  try { const st = await fs.promises.stat(p); if (!cloudOnly(st)) { const c = readCover(p); if (c) return { mime: c.mime, b64: c.data.toString('base64') }; } } catch {}
-  if (dzUrl && coverUrlOk(dzUrl)) { const c = await downloadCover(dzUrl); if (c) return { mime: c.mime, b64: c.data.toString('base64'), web: true }; }
-  return null;
+  if (typeof p !== 'string' || !AUDIO.test(p)) return { none: true, why: 'kein Audio-Pfad' };
+  const f = path.join(COVER_DIR(), coverKey(p) + '.jpg'); let why = '';
+  try { await fs.promises.access(f); return { url: require('url').pathToFileURL(f).href, src: 'cache' }; } catch {}
+  try { const st = await fs.promises.stat(p); if (cloudOnly(st)) why = 'Datei nur in iCloud';
+    else { const c = readCover(p); if (c) return { mime: c.mime, b64: c.data.toString('base64'), src: 'datei' }; why = 'kein Cover in der Datei'; } }
+  catch (e) { why = 'Datei nicht lesbar: ' + (e.code || e.message); }
+  if (dzUrl) { if (!coverUrlOk(dzUrl)) return { none: true, why: why + ' · Deezer-Adresse ungültig' };
+    const c = await downloadCover(dzUrl); if (c) return { mime: c.mime, b64: c.data.toString('base64'), src: 'deezer' }; why += ' · Deezer-Bild nicht ladbar'; }
+  return { none: true, why };
 });
 ipcMain.handle('cover-put', async (_e, p, dataUrl) => {      // verkleinertes JPEG (von der Oberfläche) speichern
   const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));

@@ -44,22 +44,36 @@ function coverWant(t, cb, urgent) {
   else if (urgent) { const i = AMV.todo.indexOf(t); if (i > 0) { AMV.todo.splice(i, 1); AMV.todo.unshift(t); } }
 }
 function amvWantCover(t) { coverWant(t, () => amvSetArt(t), true); }
-async function amvPump() {
-  if (AMV.loading) return; AMV.loading = true;
-  while (AMV.todo.length) { const t = AMV.todo.shift(); try { COVERS.set(t.id, (await amvFetchCover(t)) || 'none'); } catch (e) { COVERS.set(t.id, 'none'); }
-    const u = COVERS.get(t.id), cbs = COVER_CB.get(t.id) || []; COVER_CB.delete(t.id); if (u !== 'none') for (const f of cbs) try { f(u); } catch (e) {} }
-  AMV.loading = false;
-}
-async function amvFetchCover(t) {
-  if (!API.coverGet) return null;
-  let r = await API.coverGet(t.path, t.dzc || '');
-  if (!r && dzCoverOn() && t.dzc === undefined && API.popLookup && t.title) {       // fehlt: Cover-Adresse einmalig bei Deezer nachschlagen (nur Interpret + Titel)
-    const q = await API.popLookup(t.artist || '', t.title); t.dzc = (q && q.cover) || '';
-    if (q && q.found && t.pop == null) { t.pop = q.pop; t.dzg = q.dzGenre || ''; t._gf = null; }
-    scheduleSave(); if (t.dzc) r = await API.coverGet(t.path, t.dzc);
+async function amvPump() {                // bis zu 3 Cover gleichzeitig; jedes mit Zeitlimit, damit nichts hängen bleibt
+  while (AMV.todo.length && (AMV.active || 0) < 3) {
+    const t = AMV.todo.shift(); AMV.active = (AMV.active || 0) + 1;
+    amvFetchCover(t).catch(() => null).then(u => { COVERS.set(t.id, u || 'none');
+      const cbs = COVER_CB.get(t.id) || []; COVER_CB.delete(t.id); if (u) for (const f of cbs) try { f(u); } catch (e) {}
+      AMV.active--; amvPump(); });
   }
-  if (!r) return null; if (r.url) return r.url;
-  const src = `data:${r.mime};base64,${r.b64}`, small = await amvShrink(src);
+}
+const COVER_STAT = { cache: 0, datei: 0, deezer: 0, none: 0, err: 0, why: {}, last: '' };
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('Zeitüberschreitung')), ms))]);
+async function amvFetchCover(t, log) {
+  if (!API.coverGet) { if (log) log.push('Cover-Funktion fehlt (Hauptprozess zu alt? App neu starten)'); return null; }
+  const note = s => { if (log) log.push(s); };
+  try {
+    let r = await withTimeout(API.coverGet(t.path, t.dzc || ''), 15000);
+    note(r && !r.none ? 'gefunden: ' + (r.src || '?') : 'Datei/Cache: ' + (r && r.why || 'nichts'));
+    if ((!r || r.none) && dzCoverOn() && t.dzc === undefined && API.popLookup && t.title) {   // fehlt: Cover-Adresse einmalig bei Deezer nachschlagen (nur Interpret + Titel)
+      const q = await withTimeout(API.popLookup(t.artist || '', t.title), 20000); t.dzc = (q && q.cover) || '';
+      note(t.dzc ? 'Deezer-Adresse: ' + t.dzc : 'Deezer: ' + (q && q.error ? 'Fehler ' + q.error : q && q.found ? 'gefunden, aber ohne Cover' : 'Song nicht gefunden'));
+      if (q && q.found && t.pop == null) { t.pop = q.pop; t.dzg = q.dzGenre || ''; t._gf = null; }
+      scheduleSave(); if (t.dzc) { r = await withTimeout(API.coverGet(t.path, t.dzc), 15000); note(r && !r.none ? 'Deezer-Bild geladen' : 'Deezer-Bild: ' + (r && r.why || 'nichts')); }
+    } else if ((!r || r.none) && t.dzc === '') note('Deezer kennt kein Cover (gespeichert)');
+    if (!r || r.none) { COVER_STAT.none++; const w = (r && r.why) || 'nichts'; COVER_STAT.why[w] = (COVER_STAT.why[w] || 0) + 1; return null; }
+    COVER_STAT[r.src] = (COVER_STAT[r.src] || 0) + 1;
+    if (r.url) return r.url;
+    return await amvFinish(t, r);
+  } catch (e) { COVER_STAT.err++; COVER_STAT.last = String(e && e.message || e); note('Fehler: ' + COVER_STAT.last); return null; }
+}
+async function amvFinish(t, r) {
+  const src = `data:${r.mime};base64,${r.b64}`, small = await withTimeout(amvShrink(src), 8000).catch(() => null);
   if (small && API.coverPut) API.coverPut(t.path, small);
   return small || src;
 }
@@ -121,4 +135,14 @@ function libCovers() {
 }
 function deckCover(n) { const el = $('#cov' + n), t = D[n].item; if (!el) return; el.style.backgroundImage = ''; el.classList.remove('has');
   if (t) coverWant(t, u => { if (D[n].item === t) { el.style.backgroundImage = `url("${u}")`; el.classList.add('has'); } }, true); }
+/* Cover-Diagnose (⚙ Setup): Zähler + Test für den ausgewählten Song */
+function coverInfo() { const s = COVER_STAT, w = Object.entries(s.why).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${v}× ${k}`).join(', ');
+  return `Cover: ${s.datei} aus Dateien · ${s.deezer} von Deezer · ${s.cache} gespeichert · ${s.none} ohne` + (w ? ` (${w})` : '') + (s.err ? ` · ${s.err} Fehler: ${s.last}` : ''); }
+setInterval(() => { const el = $('#coverInfo'); if (el && el.offsetParent !== null) el.textContent = tx(coverInfo()); }, 1000);
+if ($('#coverTest')) $('#coverTest').onclick = async () => {
+  const t = selItem() || (D.A.item || D.B.item); if (!t) { toast('Erst einen Song in der Bibliothek anklicken'); return; }
+  const log = [`${t.artist || ''} – ${t.title}`, t.path]; COVERS.delete(t.id); const u = await amvFetchCover(t, log);
+  if (u) { COVERS.set(t.id, u); log.push('✓ Cover wird angezeigt'); } else log.push('✗ kein Cover');
+  alert(tx('Cover-Test') + '\n\n' + log.join('\n'));
+};
 if ($('#dzCover')) { $('#dzCover').checked = dzCoverOn(); $('#dzCover').onchange = () => { try { localStorage.setItem('abidj-dzcover', $('#dzCover').checked ? '1' : '0'); } catch (e) {} }; }
