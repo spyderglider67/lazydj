@@ -69,7 +69,18 @@ ipcMain.handle('cover-put', async (_e, p, dataUrl) => {      // verkleinertes JP
 });
 ipcMain.handle('read-file', async (_e, p) => { const b = await fs.promises.readFile(p); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); });
 ipcMain.handle('lib-load', async () => { try { return JSON.parse(await fs.promises.readFile(LIB_FILE(), 'utf8')); } catch { return []; } });
-ipcMain.handle('lib-save', async (_e, data) => { const tmp = LIB_FILE() + '.tmp'; await fs.promises.writeFile(tmp, JSON.stringify(data)); await fs.promises.rename(tmp, LIB_FILE()); return true; });
+async function backupLibrary() {          // stündlich eine Sicherung, die letzten 5 bleiben (library-sicherung-1.json = neueste)
+  const f = LIB_FILE(), b = i => path.join(path.dirname(f), `library-sicherung-${i}.json`);
+  try { const st = await fs.promises.stat(b(1)); if (Date.now() - st.mtimeMs < 3600e3) return; } catch {}
+  try { await fs.promises.access(f); } catch { return; }
+  for (let i = 4; i >= 1; i--) { try { await fs.promises.rename(b(i), b(i + 1)); } catch {} }
+  try { await fs.promises.copyFile(f, b(1)); } catch {}
+}
+ipcMain.handle('lib-save', async (_e, data) => { await backupLibrary(); const tmp = LIB_FILE() + '.tmp'; await fs.promises.writeFile(tmp, JSON.stringify(data)); await fs.promises.rename(tmp, LIB_FILE()); return true; });
+ipcMain.handle('lib-backups', async () => { const d = path.dirname(LIB_FILE()), out = [];   // für „Bibliothek aus Sicherung wiederherstellen“
+  for (let i = 1; i <= 5; i++) { const f = path.join(d, `library-sicherung-${i}.json`); try { const st = await fs.promises.stat(f); out.push({ i, t: st.mtimeMs, size: st.size }); } catch {} } return out; });
+ipcMain.handle('lib-backup-load', async (_e, i) => { const n = parseInt(i, 10); if (!(n >= 1 && n <= 5)) return null;
+  try { return JSON.parse(await fs.promises.readFile(path.join(path.dirname(LIB_FILE()), `library-sicherung-${n}.json`), 'utf8')); } catch { return null; } });
 ipcMain.handle('repertoire', async () => { try { return await fs.promises.readFile(path.join(__dirname, '..', 'data', 'repertoire.csv'), 'utf8'); } catch { return ''; } });
 ipcMain.handle('pop-lookup', async (_e, a, t) => { try { return await popularity.lookup(a, t); } catch (e) { return { found: false, error: String(e.message || e) }; } });
 ipcMain.handle('save-text', async (_e, name, text) => {

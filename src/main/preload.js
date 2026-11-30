@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld('api', {
   readFile: (p) => inv('read-file', p),
   fileExists: (p) => inv('file-exists', p),
   libLoad: () => inv('lib-load'),
+  libBackups: () => inv('lib-backups'),
+  libBackupLoad: (i) => inv('lib-backup-load', i),
   repertoire: () => inv('repertoire'),
   popLookup: (a, t) => inv('pop-lookup', a, t),
   saveText: (n, t) => inv('save-text', n, t),

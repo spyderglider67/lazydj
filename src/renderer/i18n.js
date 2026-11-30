@@ -29,7 +29,9 @@ const EN = new Map(Object.entries({
   'Keine (nur eigene Zuordnungen)': 'None (own mappings only)', 'Eigene Zuordnungen löschen': 'Delete own mappings', 'Letzte Nachricht': 'Last message',
   'MIDI-Learn: „Lernen“ klicken, dann am Pult die gewünschte Taste drücken oder den Regler bewegen.': 'MIDI learn: click “Learn”, then press the button or move the control on the controller.',
   'Anlass für die Gäste-Seite, z. B. „40 Jahre Abi“': 'Occasion for the guest page, e.g. “Class of ’86 reunion”', 'Erscheint als Überschrift auf der Gäste-Seite (leer = allgemeiner Text)': 'Shown as heading on the guest page (empty = general text)',
-  'Sprache': 'Language', 'Klicken: nicht analysierbare Songs in der Bibliothek oben anzeigen': 'Click: show songs that could not be analysed at the top of the library', 'Entf/Rechtsklick = entfernen': 'Del/right-click = remove', 'aus der Bibliothek entfernt': 'removed from library',
+  'Sprache': 'Language', 'Sicherungen …': 'Backups …', 'Sicherung wählen …': 'Choose backup …', 'Noch keine Sicherung': 'No backup yet', 'Erst eine Sicherung wählen': 'Choose a backup first', 'Sicherung nicht lesbar': 'Backup not readable', 'Keine Unterschiede zur Sicherung': 'No differences to the backup',
+  '↺ Titel & Interpreten aus Sicherung': '↺ Titles & artists from backup', 'Automatische Sicherungen der Bibliothek (stündlich, die letzten 5)': 'Automatic library backups (hourly, last 5)',
+  'Übernimmt Titel, Interpret, Jahr, Album und Genre aus der gewählten Sicherung – Analyse und Bekanntheit bleiben': 'Takes title, artist, year, album and genre from the chosen backup – analysis and popularity stay', 'Klicken: nicht analysierbare Songs in der Bibliothek oben anzeigen': 'Click: show songs that could not be analysed at the top of the library', 'Entf/Rechtsklick = entfernen': 'Del/right-click = remove', 'aus der Bibliothek entfernt': 'removed from library',
   'Die Dateien bleiben auf der Festplatte. Beim nächsten Import werden sie übersprungen; unter ⚙ Setup lassen sie sich wiederherstellen.': 'The files stay on disk. They are skipped on the next import; you can restore them under ⚙ Setup.',
   'Alle Dateien vorhanden – nichts aufzuräumen': 'All files present – nothing to clean up', 'Auf Deck A laden': 'Load to deck A', 'Auf Deck B laden': 'Load to deck B', 'In die Automix-Liste': 'Add to automix list',
   '🗑 Aus Bibliothek entfernen': '🗑 Remove from library', '🧹 Einträge ohne Datei entfernen': '🧹 Remove entries without file',
@@ -135,6 +137,8 @@ const EN = new Map(Object.entries({
 }));
 
 const EN_PAT = [
+  [/^(\d+) Songs mit Platzhalter-Tags \(„Track 01“, „artist“\) aus dem Dateinamen korrigiert$/, '$1 songs with placeholder tags (“Track 01”, “artist”) corrected from the file name'],
+  [/^(\d+) Songs aus der Sicherung korrigiert$/, '$1 songs corrected from the backup'],
   [/^✓ (\d+) Songs$/, '✓ $1 songs'], [/^(\d+) nicht analysierbar$/, '$1 could not be analysed'],
   [/^Entfernte Songs wiederherstellen \((\d+)\)$/, 'Restore removed songs ($1)'], [/^(\d+) Song\(s\) liegen auf einem Deck und bleiben in der Bibliothek$/, '$1 song(s) are loaded on a deck and stay in the library'],
   [/^„(.+)“ aus der Bibliothek entfernen\?$/, 'Remove “$1” from the library?'], [/^(\d+) Songs aus der Bibliothek entfernen\?$/, 'Remove $1 songs from the library?'],

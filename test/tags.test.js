@@ -49,5 +49,13 @@ t = readTags(W('03 - Nena - 99 Luftballons.mp3', Buffer.alloc(300)));
 check('Ohne Tags: Dateiname „Interpret - Titel“', t.artist === 'Nena' && t.title === '99 Luftballons' && !t.genre);
 check('Kaputte Datei stürzt nicht ab', !!readTags(W('kaputt.m4a', Buffer.from('xxxxftypM4A ÿÿÿÿ', 'latin1'))));
 check('Genre-Nummern-Varianten', cleanGenre('(13)') === 'Pop' && cleanGenre('(17)Rock') === 'Rock' && cleanGenre('35') === 'House' && cleanGenre('Deep House') === 'Deep House');
+// Platzhalter-Tags („Track 01“, „artist“, „VA“) → Dateiname
+const junk = id3([id3frame('TIT2', 'Track 01'), id3frame('TPE1', 'artist'), id3frame('TALB', 'title'), id3frame('TCON', 'genre')]);
+t = readTags(W('Stefan Raab - Flasche Bier.mp3', Buffer.concat([junk, Buffer.alloc(200)])));
+check('Platzhalter-Tags werden ignoriert, Dateiname „Interpret - Titel“ zählt', t.title === 'Flasche Bier' && t.artist === 'Stefan Raab' && !t.album && !t.genre, JSON.stringify(t));
+t = readTags(W('107-dj_tom-bitter_sweet_symphony_(club_mix).mp3', Buffer.concat([id3([id3frame('TIT2', 'dj tom-bitter sweet symphony (club mix)'), id3frame('TPE1', 'VA')]), Buffer.alloc(200)])));
+check('Sampler „VA“ im Szene-Stil: Interpret und Titel aus dem Dateinamen', t.artist === 'Dj Tom' && t.title === 'Bitter Sweet Symphony (Club Mix)', JSON.stringify(t));
+t = readTags(W('Seeed - 05 - Pressure.mp3', Buffer.alloc(300)));
+check('Tracknummer im Dateinamen wird übersprungen', t.artist === 'Seeed' && t.title === 'Pressure', JSON.stringify(t));
 fs.rmSync(dir, { recursive: true, force: true });
 done();

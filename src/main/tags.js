@@ -162,13 +162,33 @@ function readFileTags(file) {
   } catch { return {}; } finally { if (fd !== undefined) try { fs.closeSync(fd); } catch {} }
 }
 
+// Platzhalter-Tags, wie sie manche Ripper schreiben („Track 01“, „artist“, „Unbekannter Künstler“, „VA“) – zählen als „fehlt“
+const JUNK_TITLE = /^(track|titel|title|audio ?track|untitled|unbenannt|unknown|unbekannt(er)?( titel)?)\s*\d*$/i;
+const JUNK_ARTIST = /^(artist|interpret|künstler|unknown( artist)?|unbekannte[rn]?( künstler| interpret)?|various( artists?)?|va|v\.a\.|n\/a|-)$/i;
+const JUNK_ALBUM = /^(title|album|unknown( album)?|unbekannt(es)?( album)?)$/i;
+const titleCase = s => s === s.toLowerCase() ? s.replace(/(^|[\s(\[-])([a-zäöü])/g, (m, a, b) => a + b.toUpperCase()) : s;
+function fromFileName(file) {             // „Interpret - Titel“, „Interpret - 05 - Titel“, Szene-Stil „107-dj_tom-bitter_sweet_(club_mix)“
+  const raw = path.basename(file).replace(/\.[^.]+$/, '');
+  const scene = raw.match(/^\d{2,3}-([^-]+)-(.+)$/);
+  if (scene && raw.includes('_')) return { artist: titleCase(scene[1].replace(/_/g, ' ').trim()), title: titleCase(scene[2].replace(/_/g, ' ').trim()) };
+  const base = raw.replace(/^\d{1,3}[\s._-]+/, '').replace(/_/g, ' ');
+  const parts = base.split(/\s+[-–]\s+/).filter(p => p && !/^\d{1,3}$/.test(p.trim()));
+  while (parts.length > 2 && JUNK_ARTIST.test(parts[0].trim())) parts.shift();       // „Various Artists - Nick Straker - Titel“
+  if (parts.length > 1 && !JUNK_ARTIST.test(parts[0].trim())) return { artist: parts[0].trim(), title: parts.slice(1).join(' - ').trim() };
+  return { title: (parts.length > 1 ? parts.slice(1).join(' - ') : base).trim() };
+}
 function readTags(file) {
   const t = readFileTags(file);
   for (const k of Object.keys(t)) if (t[k] === undefined || t[k] === '') delete t[k];
-  const base = path.basename(file).replace(/\.[^.]+$/, '').replace(/^\d{1,3}[\s._-]+/, '').replace(/_/g, ' ');
-  const m = base.split(/\s+[-–]\s+/);
-  if (!t.title) t.title = m.length > 1 ? m.slice(1).join(' - ') : base;
-  if (!t.artist && m.length > 1) t.artist = m[0];
+  if (t.title && JUNK_TITLE.test(t.title.trim())) delete t.title;
+  if (t.artist && JUNK_ARTIST.test(t.artist.trim())) delete t.artist;
+  if (t.album && JUNK_ALBUM.test(t.album.trim())) delete t.album;
+  if (t.genre && /^genre$/i.test(t.genre.trim())) delete t.genre;
+  const f = fromFileName(file);
+  if (!t.artist && t.title && / - /.test(t.title) && !f.artist) { const [a, ...r] = t.title.split(' - '); if (!JUNK_ARTIST.test(a.trim())) { t.artist = a.trim(); t.title = r.join(' - ').trim(); } }
+  if (!t.title) { t.title = f.title; t.nameOnly = true; }                              // Titel nur aus dem Dateinamen (keine brauchbaren Tags)
+  if (!t.artist && f.artist) { t.artist = f.artist;
+    const lt = t.title.toLowerCase(), la = f.artist.toLowerCase(); if (lt.startsWith(la) && /^[\s-–]+/.test(t.title.slice(la.length))) t.title = f.title; }   // „dj tom-bitter sweet …“ → nur Titel
   return t;
 }
-module.exports = { readTags, parseId3, parseId3v1, parseVorbis, parseIlst, cleanGenre, ID3_GENRES };
+module.exports = { readTags, fromFileName, JUNK_TITLE, JUNK_ARTIST, parseId3, parseId3v1, parseVorbis, parseIlst, cleanGenre, ID3_GENRES };

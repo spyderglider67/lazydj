@@ -167,15 +167,21 @@ function scheduleSave() {
   saveT = setTimeout(() => { if (!API.libSave) return; API.libSave(lib.map(it => { const o = {}; for (const k of SAVE_KEYS) if (it[k] !== undefined) o[k] = it[k]; if (o.status === 'analysiere') o.status = 'neu'; return o; })).catch(() => {}); }, 1500);
 }
 function addItem(o) { lib.push(o); libMap.set(o.id, o); pathMap.set(o.path, o); nid = Math.max(nid, o.id); }
+const TAG_JUNK = { title: /^(track|titel|title|audio ?track|untitled|unbenannt|unknown|unbekannt(er)?( titel)?)\s*\d*$/i,
+  artist: /^(artist|interpret|künstler|unknown( artist)?|unbekannte[rn]?( künstler| interpret)?|various( artists?)?|va|v\.a\.|n\/a|-)$/i,
+  album: /^(title|album|unknown( album)?|unbekannt(es)?( album)?)$/i, genre: /^genre$/i };
+const tagJunk = (k, v) => !v || !!(TAG_JUNK[k] && TAG_JUNK[k].test(String(v).trim()));
 function mergeInfos(infos, st = { neu: 0, upd: 0, same: 0, cloud: 0, err: 0 }) {   // in die Bibliothek übernehmen, zählt neu/aktualisiert/unverändert
   for (const f of infos) {
     if (!f || !f.path) continue;
     if (f.cloud) { st.cloud = (st.cloud || 0) + 1; continue; }                 // nur in iCloud – erst laden lassen
     if (f.error) { st.err = (st.err || 0) + 1; continue; }                     // hing beim Lesen (Zeitlimit)
     if (REMOVED.has(f.path)) { st.removed = (st.removed || 0) + 1; continue; } // vom Nutzer entfernt
-    const ex = pathMap.get(f.path);
-    if (ex) { if (ex.size !== f.size || ex.mtime !== f.mtime) { Object.assign(ex, f, { status: 'neu' }); st.upd++; } else st.same++; continue; }
-    addItem({ ...f, id: nid + 1, status: 'neu', plays: 0 }); st.neu++;
+    const ex = pathMap.get(f.path), { nameOnly, ...g } = f;
+    if (ex) { if (ex.size !== f.size || ex.mtime !== f.mtime) {
+        for (const k of ['title', 'artist', 'year', 'genre', 'album']) if (!tagJunk(k, ex[k]) && (nameOnly || !g[k])) delete g[k];   // gute vorhandene Angaben nicht durch Dateinamen/leere Tags ersetzen
+        Object.assign(ex, g, { status: 'neu' }); st.upd++; } else st.same++; continue; }
+    addItem({ ...g, id: nid + 1, status: 'neu', plays: 0 }); st.neu++;
   }
   return st;
 }
@@ -649,19 +655,26 @@ let retagRunning = false;
 async function retagLibrary(force) {     // force = Knopf „Tags & Genre neu einlesen“: alle Songs, Genre aus der Datei überschreibt
   if (retagRunning || !API.fileInfo) return; retagRunning = true; let n = 0, withG = 0, missing = 0;
   if (force) { for (const t of lib) t.tagV = 0; const b = $('#retagBtn'); if (b) b.disabled = true; }
+  let fixed = 0;
   for (const t of lib) {
-    if ((t.tagV || 0) >= 2 || !t.path) continue;
+    const junk = ['title', 'artist', 'album', 'genre'].filter(k => t[k] && tagJunk(k, t[k]));
+    if ((t.tagV || 0) >= 3 || !t.path || ((t.tagV || 0) >= 2 && !junk.length)) { t.tagV = 3; continue; }   // v3: Platzhalter-Tags („Track 01“, „artist“) reparieren
     try { const f = await API.fileInfo(t.path);
       if (!f) missing++;
-      if (f) { if (f.genre) withG++; if (f.genre && (force || !t.genre)) t.genre = f.genre; if (f.year && !t.year) t.year = f.year; if (f.album && !t.album) t.album = f.album; if (f.artist && !t.artist) t.artist = f.artist; t._gf = null; } } catch (e) {}
-    t.tagV = 2;
+      if (f) { if (f.genre) withG++; if (f.genre && (force || !t.genre)) t.genre = f.genre; if (f.year && !t.year) t.year = f.year; if (f.album && !t.album) t.album = f.album; if (f.artist && !t.artist) t.artist = f.artist;
+        if ((junk.includes('artist') || junk.includes('title')) && f.artist && !tagJunk('artist', f.artist)) { t.artist = f.artist; if (f.title && !tagJunk('title', f.title)) t.title = f.title; }
+        for (const k of junk) { if (f[k] && !tagJunk(k, f[k])) t[k] = f[k]; else if (k !== 'title' && tagJunk(k, t[k])) delete t[k]; }   // Platzhalter durch Dateiname/echte Tags ersetzen
+        if (junk.length) { fixed++; t._wk = null; t._vo = null; }
+        t._gf = null; } } catch (e) {}
+    t.tagV = 3;
     if (++n % 200 === 0) { scheduleSave(); renderGenres(); if (force) toast(`Tags lesen … ${n} von ${lib.length}`); await new Promise(r => setTimeout(r, 20)); }
   }
-  retagRunning = false; if (n) { scheduleSave(); renderGenres(); renderLibSoon(); }
+  retagRunning = false; if (n || fixed) { scheduleSave(); renderGenres(); renderLibSoon(); annotateAll(); }
+  if (fixed && !force) toast(`${fixed} Songs mit Platzhalter-Tags („Track 01“, „artist“) aus dem Dateinamen korrigiert`);
   if (force) { const b = $('#retagBtn'); if (b) b.disabled = false;
     const noG = lib.filter(t => t.status === 'ok' && genreFamily(t) === 'other').length;
     toast(`Tags neu gelesen: ${withG} von ${n} Dateien haben ein Genre-Tag` + (missing ? ` · ${missing} Dateien nicht gefunden` : '') + (noG ? ` · ${noG} Songs ohne Genre → „Bekanntheit & Genre abrufen (Deezer)“` : '')); }
-  return { n, withG, missing };
+  return { n, withG, missing, fixed };
 }
 
 /* Bekanntheit 0–100: ⭐ = 100, Repertoire-Hit ≥ 80, sonst Deezer-Wert; unbekannt = null */
@@ -1126,6 +1139,18 @@ $('#langBtn').onclick = () => setLang(I18N.lang === 'en' ? 'de' : 'en');
 $('#langSel').onchange = () => setLang($('#langSel').value);
 (async function start() {
   initLang();
+  if (API.libBackups) { const fill = async () => { const L = await API.libBackups(), s = $('#bakSel'); s.textContent = '';
+      const o0 = document.createElement('option'); o0.value = ''; o0.textContent = tx(L.length ? 'Sicherung wählen …' : 'Noch keine Sicherung'); s.append(o0);
+      for (const b of L) { const o = document.createElement('option'); o.value = b.i; o.textContent = new Date(b.t).toLocaleString(I18N.lang === 'en' ? 'en-GB' : 'de-DE', { dateStyle: 'short', timeStyle: 'short' }); s.append(o); } };
+    $('#bakSel').onfocus = fill; fill();
+    $('#bakRestore').onclick = async () => { const i = $('#bakSel').value; if (!i) { toast('Erst eine Sicherung wählen'); return; }
+      const old = await API.libBackupLoad(i); if (!Array.isArray(old)) { toast('Sicherung nicht lesbar'); return; }
+      const byPath = new Map(old.map(o => [o.path, o])); let n = 0;
+      for (const t of lib) { const o = byPath.get(t.path); if (!o) continue; let ch = false;
+        for (const k of ['title', 'artist', 'year', 'album', 'genre']) if (o[k] && o[k] !== t[k]) { t[k] = o[k]; ch = true; }
+        if (ch) { t._gf = null; t._wk = null; t._vo = null; n++; } }
+      if (!n) { toast('Keine Unterschiede zur Sicherung'); return; }
+      annotateAll(); scheduleSave(); renderLib(); toast(`${n} Songs aus der Sicherung korrigiert`); }; }
   $('#cleanBtn').onclick = cleanMissing; $('#restoreBtn').onclick = restoreRemoved; renderRemovedInfo();
   try { $('#eventName').value = localStorage.getItem('abidj-event') || ''; } catch (e) {}
   $('#eventName').onchange = () => { try { localStorage.setItem('abidj-event', $('#eventName').value); } catch (e) {} pushNow(); };
