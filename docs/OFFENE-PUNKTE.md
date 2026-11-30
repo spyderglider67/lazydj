@@ -45,6 +45,9 @@
 - [ ] Universelle Wunsch-Suche über iTunes Search API (Deezer als Reserve) – zurückgestellt, erst eigene Bibliothek
 
 ## 3d. Als Nächstes (nach LazyDJ-Freigabe)
+- [ ] **Effekt-Reihe** unter den Loops: Echo, Reverb, Flanger, Bitcrusher, Trans-Gate, Brake (+ MIX-Regler) – vom Nutzer gewünscht, noch nicht begonnen
+- [ ] **Andere Pulte** (zurückgestellt 30.11.2026, Pult des Kollegen unbekannt): Belegung exportieren/importieren, Pult-Assistent, fertige Belegungen (DDJ-FLX4/400/FLX6/SB3, Numark Mixtrack, Hercules Inpulse, Traktor S2/S4 MIDI-Modus); heute geht MIDI-Learn mit jedem MIDI-Pult
+- [ ] Fehlende Titel der „Track NN“-Sampler (Fetenhits) über Deezer-Album-Titelliste ergänzen (Ordnername + CD/Track-Nummer) – angeboten
 - [ ] **Webcam-Tanzflächen-Sensor** Stufe 1 (Messung + Anzeige, Zweig `feature/tanzflaeche`) – Nutzer hat die Idee am 29.11.2026 aufgegriffen; Konzept siehe 3b
 - [ ] Privates GitHub-Repo anlegen (macht der Nutzer mit eigenem Konto) – Anleitung im Chat vom 29.11.2026
 

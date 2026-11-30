@@ -15,6 +15,7 @@
 | `v0.7.0` (Tag, = `main`) | Automix-Dramaturgie, Repertoire-Abgleich |
 | `fernbedienung` (Zweig) | + DJ-Fernbedienung fürs Handy, Übergangsstil inkl. Cut, Windows-Paket v0.8.1 (Windows-Test positiv) |
 | `dj-auswahl` (Zweig) | + Bekanntheit (Deezer), Hit-Pool, Ausschlüsse, ⭐/⛔, Set-Protokoll (v0.9) + Struktur-Analyse & Mix-Punkte (v0.10) + Versionen/kürzere Spielzeiten/Abwechslung (v0.11) – Paket v0.11 |
+| `feature/entfernen` (Zweig, auf `feature/automix-ansicht`) | + Songs entfernen/wiederherstellen, Aufräumen, Platzhalter-Tags reparieren, Bibliotheks-Sicherung, Setup aufgeräumt, Cover in Bibliothek/Deck, Layout-Feinschliff – v0.16.0-beta; **alle Beta-Zweige warten auf Freigabe zur Übernahme nach `main`** |
 | `feature/automix-ansicht` (Zweig, auf `feature/import-status`) | + Automix-Ansicht mit Cover-Band, Albumcover (Datei/Deezer) – v0.16.0-beta |
 | `feature/import-status` (Zweig, auf `feature/lazydj`) | + Ordner-Import asynchron mit Fortschritt, Abbrechen, nur Neues lesen – v0.15.0-beta |
 | `feature/lazydj` (Zweig) | + Name LazyDJ, Deutsch/Englisch umschaltbar, Gäste-Seite/Fernbedienung zweisprachig, englische Doku – v0.14.0-beta, wartet auf Test/Freigabe; danach privates GitHub-Repo durch den Nutzer |
