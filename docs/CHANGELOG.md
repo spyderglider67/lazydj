@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.1-beta (Zweig `feature/screenshots`)
+- **README mit Screenshots** (EN/DE): Hauptfenster mitten im Übergang und Automix-Ansicht mit Stimmung – automatisch aus dem echten HTML/CSS mit Beispieldaten erzeugt (`docs/screenshots/make.js`)
+- Fix: Schriftzug „LAZY·DJ“ oben links war komplett orange (nur „·“ soll orange sein)
+
 ## 0.21.0 – stabile Version (30.11.2026) · Logo & Startbild
 - **Maskottchen-Logo** im Cartoon-Stil: entspanntes Faultier mit Kopfhörern vor einer Schallplatte, Zz und Note (`src/renderer/img/mascot.svg`, eigener Entwurf)
 - **Startbild:** beim Start ca. 2 s groß mit sich drehenden Rillen, wippendem Maskottchen, Schriftzug „Lazy DJ“ und „Legt auf, während du feierst.“; Klick überspringt

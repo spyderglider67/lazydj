@@ -25,6 +25,17 @@ song requests from guests via QR code, a phone remote for the DJ and support for
 
 Runs on **Windows 10/11** and **macOS**. No subscription, no cloud: your music stays on your computer.
 
+## Screenshots
+**Mixer in the middle of an automix transition** – crossfader and EQs move on their own (green), covers in the library, genre chips and the dance-floor mood at the top:
+
+![LazyDJ main window during an automix transition](docs/screenshots/main-en.svg)
+
+**Automix view** (🖼 next to AUTOMIX) – the cover band slides from right to left during the transition; the dance-floor sensor reports “The house is on fire!”:
+
+![LazyDJ automix view with cover flow and dance-floor mood](docs/screenshots/automix-en.svg)
+
+<sub>Rendered from the app's real HTML/CSS with sample data (`node docs/screenshots/make.js`).</sub>
+
 ---
 
 ## Quick start

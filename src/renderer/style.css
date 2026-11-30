@@ -354,3 +354,4 @@ tr[draggable=true]{cursor:default}
 @keyframes spBob{50%{transform:translateY(-8px) rotate(-2deg)}}
 @keyframes spSpin{to{transform:rotate(360deg)}}
 @keyframes spFade{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+.logo .logo-t{color:var(--tx)}.logo .logo-t span{color:var(--B)}

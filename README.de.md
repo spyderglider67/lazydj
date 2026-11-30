@@ -25,6 +25,17 @@ Gäste-Wünsche per QR-Code, Handy-Fernbedienung für den DJ und Unterstützung 
 
 Läuft unter **Windows 10/11** und **macOS**. Kein Abo, keine Cloud – die Musik bleibt auf deinem Rechner.
 
+## Screenshots
+**Mixer mitten in einem Automix-Übergang** – Crossfader und EQs bewegen sich von selbst (grün), Cover in der Bibliothek, Genre-Chips und oben die Tanzflächen-Stimmung:
+
+![LazyDJ-Hauptfenster während eines Automix-Übergangs](docs/screenshots/main-de.svg)
+
+**Automix-Ansicht** (🖼 neben AUTOMIX) – das Cover-Band wandert beim Übergang von rechts nach links; der Tanzflächen-Sensor meldet „Die Hütte brennt!“:
+
+![LazyDJ-Automix-Ansicht mit Cover-Band und Tanzflächen-Stimmung](docs/screenshots/automix-de.svg)
+
+<sub>Aus dem echten HTML/CSS der App mit Beispieldaten erzeugt (`node docs/screenshots/make.js`).</sub>
+
 ---
 
 ## Schnellstart
