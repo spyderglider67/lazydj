@@ -230,3 +230,5 @@ input.vfader::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:16p
   background:linear-gradient(#9aa0ab 0,#e9ecf2 30%,#cfd3db 44%,#1b1d22 45%,#1b1d22 55%,#cfd3db 56%,#e9ecf2 70%,#8a909b 100%);box-shadow:0 3px 6px #000c}
 input.vfader.pf::-webkit-slider-thumb{background:linear-gradient(#7d8494 0,#c9ced8 30%,#b2b7c2 44%,#ffc94a 45%,#ffc94a 55%,#b2b7c2 56%,#c9ced8 70%,#6d7380 100%)}
 input.vfader.auto{filter:none}input.vfader.auto::-webkit-slider-thumb{box-shadow:0 0 0 2px #3ddc84aa,0 3px 6px #000c}
+/* Decks: Zeilen gleichmäßig über die Höhe der Box verteilen (kein Leerraum unten) */
+.dmain{justify-content:space-between;gap:6px}
