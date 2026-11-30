@@ -45,6 +45,35 @@ function floorEmpties(hist, now, songStart) {             // Fläche läuft leer
   return a >= 25 && b < a * 0.5;
 }
 
+/* ---------- Stimmungs-Meldungen: langsame Tendenz statt Zappeln ---------- */
+const FLOOR_MOODS = [          // [Schwelle ab, Emoji, Meldungen …] – pro Stufe wird bei jedem Wechsel zufällig eine gewählt
+  [0, '😴', 'Tanzfläche leer – alle am Buffet', 'Gähnende Leere', 'Nix los … noch', 'Die Tanzfläche wartet'],
+  [10, '🙂', 'Ein paar Mutige trauen sich', 'Die ersten Füße wippen', 'Vorsichtiges Antanzen'],
+  [24, '🕺', 'Es wird voller', 'Die Hüften lockern sich', 'Es kommt Bewegung rein'],
+  [40, '💃', 'Jetzt geht’s los!', 'Die Stimmung steigt', 'Die Fläche füllt sich'],
+  [58, '🎉', 'Party läuft!', 'Alle auf der Fläche', 'Das rockt!'],
+  [76, '🔥', 'Die Hütte brennt!', 'Ausnahmezustand!', 'Dach fliegt gleich weg!']];
+function floorMoodStep(m, score, now) {   // m = Zustand; gibt m zurück (rein, testbar). Glättung ~40 s, Stufenwechsel erst nach Bestätigung
+  if (!m.t) { m.t = now; m.slow = score; m.lvl = 0; m.since = now - 60000; m.cand = null; m.trend = 0; m.hist = []; }
+  const dt = Math.min(5, (now - m.t) / 1000); m.t = now;
+  m.slow += (score - m.slow) * (1 - Math.exp(-dt / 40));                                   // langsamer gleitender Mittelwert
+  m.hist.push({ t: now, v: m.slow }); while (m.hist.length && m.hist[0].t < now - 120000) m.hist.shift();
+  const old = m.hist.find(h => h.t >= now - 60000); m.trend = old ? m.slow - old.v : 0;     // Veränderung in der letzten Minute
+  let want = 0; for (let i = 0; i < FLOOR_MOODS.length; i++) if (m.slow >= FLOOR_MOODS[i][0]) want = i;
+  const lo = FLOOR_MOODS[m.lvl][0] - 4, hi = m.lvl + 1 < FLOOR_MOODS.length ? FLOOR_MOODS[m.lvl + 1][0] + 3 : 999;   // Hysterese
+  if (want !== m.lvl && (m.slow < lo || m.slow > hi)) {
+    if (m.cand !== want) { m.cand = want; m.candSince = now; }
+    const need = want > m.lvl ? 15000 : 30000;                                               // hoch nach 15 s, runter erst nach 30 s
+    if (now - m.candSince >= need && now - m.since >= 30000) { m.lvl = want; m.since = now; m.cand = null; m.pick = null; }
+  } else m.cand = null;
+  if (m.pick == null) m.pick = 2 + Math.floor(Math.random() * (FLOOR_MOODS[m.lvl].length - 2));
+  return m;
+}
+function floorMoodText(m) {
+  const row = FLOOR_MOODS[m.lvl || 0], arrow = m.trend > 6 ? ' ↗' : m.trend < -6 ? ' ↘' : '';
+  return { emoji: row[1], text: tx(row[m.pick || 2]), arrow };
+}
+
 /* ---------- Kamera ---------- */
 async function floorStart() {
   if (FLOOR.on) return true;
@@ -104,6 +133,7 @@ function floorAnalyse() {
   const hot = FLOOR.cells.filter(c => c > 0.02).length;
   FLOOR.score = floorScore(FLOOR.ema, hot, FLOOR.base, FLOOR.span);
   const now = Date.now(); FLOOR.hist.push({ t: now, v: FLOOR.score }); if (FLOOR.hist.length > 9000) FLOOR.hist.splice(0, 1000);   // ca. 30 Min. im Speicher
+  FLOOR.mood = floorMoodStep(FLOOR.mood || {}, FLOOR.score, now);
   floorReact(now);
 }
 async function floorCalibrate() {                         // 6 s Ruhe/leere Fläche messen → Ruhepegel
@@ -135,7 +165,9 @@ function floorUi() {
   const b = $('#flBadge'); if (b) { b.hidden = !FLOOR.on; b.title = tx('Kamera aktiv – Tanzflächen-Sensor (nur Bewegung, nichts wird gespeichert)'); }
   if ($('#flOn')) $('#flOn').checked = FLOOR.on; if ($('#flReact')) $('#flReact').checked = FLOOR.react;
 }
-setInterval(() => { const v = $('#flVal'); if (v) v.textContent = FLOOR.on ? String(FLOOR.score) : '';
+setInterval(() => { const v = $('#flVal'); if (v) { const mt = FLOOR.on && FLOOR.mood ? floorMoodText(FLOOR.mood) : null;
+    v.textContent = mt ? `${mt.emoji} ${mt.text}${mt.arrow}` : '';
+    const b = $('#flBadge'); if (b && mt) { b.dataset.lvl = FLOOR.mood.lvl; b.title = tx('Kamera aktiv – Tanzflächen-Sensor (nur Bewegung, nichts wird gespeichert)') + ` · ${tx('Tanzfläche')} ${Math.round(FLOOR.mood.slow)}/100`; } }
   const m = $('#flMeter'); if (m) m.style.width = (FLOOR.on ? FLOOR.score : 0) + '%';
   const s = $('#flInfo'); if (s && s.offsetParent !== null) { const top = Object.entries(FLOOR.learn.fam).filter(([, o]) => o.n >= 2).sort((a, b) => b[1].d - a[1].d).slice(0, 3).map(([k, o]) => `${GENRE_LABEL[k] || k} ${o.d > 0 ? '+' : ''}${Math.round(o.d)}`);
     s.textContent = !FLOOR.on ? tx('Kamera aus') : FLOOR.still > 25 ? tx('Kamera liefert kein Live-Bild – andere Kamera wählen oder Kamera-Zugriff prüfen')

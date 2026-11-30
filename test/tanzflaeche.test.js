@@ -4,7 +4,7 @@ const { check, done, makeEnv } = require('./helpers');
   console.log('Tanzflächen-Sensor (experimentell)');
   const env = makeEnv({ quiet: true, worklet: false, api: { readFile: async () => ({ dur: 230 }) } });
   const T = env.load(['analyzer.js', 'engine.js', 'app.js', 'midi.js', 'amview.js', 'playlists.js', 'floor.js'],
-    'this.T={floorFrame,floorScore,floorSongAvg,floorLearn,floorBonus,floorEmpties,floorReact,FLOOR,addItem,byId,pickNext,genreFamily,hist:()=>history,setAuto,setMixNow:f=>{$("#mixNow").onclick=f}}').T;
+    'this.T={floorMoodStep,floorMoodText,FLOOR_MOODS,floorFrame,floorScore,floorSongAvg,floorLearn,floorBonus,floorEmpties,floorReact,FLOOR,addItem,byId,pickNext,genreFamily,hist:()=>history,setAuto,setMixNow:f=>{$("#mixNow").onclick=f}}').T;
   await new Promise(r => setTimeout(r, 30));
   const W = 160, H = 90, frame = (bg, box) => { const a = new Uint8Array(W * H).fill(bg); if (box) for (let y = box.y; y < box.y + 20; y++) for (let x = box.x; x < box.x + 20; x++) a[y * W + x] = 230; return a; };
   const f0 = frame(60), f1 = frame(60);
@@ -30,5 +30,13 @@ const { check, done, makeEnv } = require('./helpers');
   check('Fläche läuft leer → erkannt', T.floorEmpties(hst, t0 + 149000, t0) === true);
   check('Gleichbleibend voll → nicht ausgelöst', T.floorEmpties(hst.map(s => ({ ...s, v: 70 })), t0 + 149000, t0) === false);
   check('Ruhiger Song von Anfang an (z. B. Ballade) → nicht ausgelöst', T.floorEmpties(hst.map(s => ({ ...s, v: 12 })), t0 + 149000, t0) === false);
+  /* Stimmungs-Meldungen: Tendenz statt Zappeln */
+  let m = {}, t = 0; const run = (score, sec) => { for (let i = 0; i < sec * 5; i++) { t += 200; m = T.floorMoodStep(m, typeof score === 'function' ? score(i) : score, t); } };
+  run(0, 60); check('Leere Fläche → „leer“-Stufe', m.lvl === 0);
+  run(i => (i % 10 < 5 ? 90 : 0), 30); check('Kurzes Zappeln (an/aus alle 2 s) wechselt nicht hektisch', m.lvl <= 3);
+  run(85, 240); check('Volle Fläche über Minuten → „Die Hütte brennt“-Stufe', m.lvl === 5, `(Stufe ${m.lvl}, geglättet ${Math.round(m.slow)})`);
+  const lvl = m.lvl; run(0, 10); check('Kurzer Einbruch (10 s) ändert die Meldung nicht sofort', m.lvl === lvl);
+  run(30, 60); check('Trend wird angezeigt (↘ beim Leeren)', T.floorMoodText(m).arrow === ' ↘' || m.lvl < lvl);
+  check('Jede Stufe hat Emoji und mindestens 3 Meldungen', T.FLOOR_MOODS.every(r => r.length >= 5 && r[1]));
   done();
 })();
