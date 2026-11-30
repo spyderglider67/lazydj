@@ -57,12 +57,15 @@ Schritt für Schritt mit Problemlösungen: [docs/LIESMICH-WINDOWS.txt](docs/LIES
 ### macOS
 1. **Node.js LTS** von <https://nodejs.org> installieren (einmalig).
 2. Die heruntergeladene ZIP entpacken (Doppelklick im Finder).
-3. Im entpackten Ordner **`start.command`** doppelklicken (falls macOS blockiert: Rechtsklick → *Öffnen*).
-   Oder im Terminal: `npm install && npm start`.
+3. Im entpackten Ordner **`start.command`** doppelklicken. Beim ersten Start wird Electron geladen (1–3 Minuten).
+4. Meldet macOS, die Datei „kann nicht geöffnet werden“ (sie kommt aus dem Internet und ist nicht signiert):
+   **Systemeinstellungen → Datenschutz & Sicherheit** → nach unten scrollen → **Dennoch öffnen** bei `start.command`
+   (bei älterem macOS: Rechtsklick → *Öffnen*). Nur einmal nötig.
+   Alternativ im Terminal: mit `cd` in den Ordner wechseln, dann `npm install && npm start`.
 
 ### Aus dem Quellcode (Entwickler)
 ```bash
-git clone <repository-url> lazydj
+git clone https://github.com/spyderglider67/lazydj.git lazydj
 cd lazydj
 npm install
 npm start        # App starten
