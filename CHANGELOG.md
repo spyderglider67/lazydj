@@ -3,6 +3,11 @@
 All notable changes to LazyDJ. Newest first. Stable versions are tagged on `main` (`git tag`) and listed under
 [Releases](https://github.com/spyderglider67/lazydj/releases). Deutsche Fassung: [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
+## 0.24.0 – in progress (branch `feature/cue`) · CUE like a CDJ
+- **Cue point visible:** orange triangle with line in the large and small waveform
+- **Hold CUE = preview:** at the cue point the song plays while CUE is held; release = back to the cue; ▶ as well = keep playing (only then it counts as played). While playing, CUE jumps back and stops as before; stopped elsewhere, CUE sets a new cue
+- Controller: CUE reports press and release (preview on the DDJ-ERGO too)
+
 ## 0.23.0 – 2026-12-01 · Suggestions for manual mixing, era slider
 - **📅 ERA slider** next to the genres: decades from–to with two handles; drag = prefer (3 out of 4 songs), button: preferred → 🔒 only → all, right-click clears; ends taken from the library; saved
 - Genre and era work together (prefer: 3 out of 4 satisfy both; “only” as a hard filter); with an era chosen, the core era from the birth year steps back; suggestions use both as a bonus

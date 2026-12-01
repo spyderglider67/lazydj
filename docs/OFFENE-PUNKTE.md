@@ -1,5 +1,8 @@
 # Offene Punkte (Stand v0.7.0, 03.11.2026)
 
+## 0b. CUE (Zweig `feature/cue`)
+- [ ] In der echten App und am DDJ-ERGO testen: Marker, halten = vorhören, ▶ dazu = weiterspielen
+
 ## 0a. 💡 Vorschläge & 📅 Ära (v0.23.0)
 - [x] Vorschläge in der echten App getestet (Bezug nach Übergang korrigiert)
 - [ ] 🎧 Vorhören im 4-Kanal-Modus am Pult testen

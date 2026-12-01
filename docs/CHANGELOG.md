@@ -2,6 +2,11 @@
 
 *English: [CHANGELOG.md](../CHANGELOG.md)*
 
+## 0.24.0 – in Arbeit (Zweig `feature/cue`) · CUE wie am CDJ
+- **CUE-Punkt sichtbar:** oranges Dreieck mit Linie in großer und kleiner Wellenform
+- **CUE gedrückt halten = vorhören:** am Cue-Punkt spielt der Song, solange CUE gehalten wird; loslassen = zurück zum Cue; ▶ dazu = weiterspielen (zählt erst dann als gespielt). Läuft der Song, springt CUE wie bisher zurück und stoppt; im Stand woanders setzt CUE einen neuen Cue
+- Pult: CUE meldet Drücken und Loslassen (Vorhören auch am DDJ-ERGO)
+
 ## 0.23.0 – stabile Version (01.12.2026) · Vorschläge beim manuellen Mixen, Ära-Schieber
 - **📅 ÄRA-Schieber** oben neben den Genres: Jahrzehnte von–bis mit zwei Griffen; ziehen = bevorzugen (3 von 4 Songs), Knopf: bevorzugt → 🔒 nur → alle, Rechtsklick hebt auf; Enden aus der Bibliothek; gespeichert
 - Genre und Ära wirken zusammen (bevorzugt: 3 von 4 erfüllen beides; „nur“ als harter Filter); bei gewählter Ära tritt die Kern-Ära des Jahrgangs zurück; Vorschläge nutzen beides als Bonus

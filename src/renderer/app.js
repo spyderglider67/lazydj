@@ -24,7 +24,7 @@ function deckHTML(n) {
     <div class="dtime" id="tm${n}" title="Restspielzeit">-0:00</div><div class="dbpm"><b id="bpm${n}">—</b><span id="pv${n}">±0.0 %</span></div></div>
   <div class="dinfo" hidden><span class="badge key" id="k${n}">—</span><span class="badge" id="e${n}">E –</span><span class="badge" id="c${n}" title="Beat-Zuverlässigkeit">♩ –</span></div>
   <canvas class="over" id="o${n}"></canvas>
-  <div class="trans"><button class="rbtn cue" data-cue="${n}">CUE</button><button class="rbtn play" data-play="${n}">▶</button><button class="sbtn" data-sync="${n}">SYNC</button>
+  <div class="trans"><button class="rbtn cue" data-cue="${n}" title="CUE: läuft → zurück zum Cue · steht → Cue setzen · am Cue gedrückt halten = vorhören (▶ dazu = weiterspielen)">CUE</button><button class="rbtn play" data-play="${n}">▶</button><button class="sbtn" data-sync="${n}">SYNC</button>
     <div class="jump"><button data-jmp="${n}:-16">◀ 4T</button><button data-jmp="${n}:-4">◀ 1T</button><button data-jmp="${n}:4">1T ▶</button><button data-jmp="${n}:16">4T ▶</button></div></div>
   <div class="loops"><span class="lbl">LOOP</span><button data-lin="${n}" title="Loop-Start setzen">IN</button><button data-lout="${n}" title="Loop-Ende setzen – Loop startet">OUT</button>
     <button data-lrel="${n}" id="lrel${n}" title="Loop verlassen / letzten Loop wieder aktivieren">RELOOP</button>
@@ -100,11 +100,26 @@ for (const n of ['A', 'B']) {
   $('#p' + n).addEventListener('input', e => { const d = D[n]; manualTransport(d); d.setRate(1 + e.target.value / 10000); d.baseRate = d.rate; d.rateTarget = null; });
   $('#o' + n).addEventListener('click', e => { const d = D[n]; if (!d.buf) return; manualTransport(d); const r = e.currentTarget.getBoundingClientRect(); d.seek((e.clientX - r.left) / r.width * d.dur()); });
 }
+/* CUE wie am Pioneer-Player: läuft → zurück zum Cue und Stopp · steht woanders → Cue hier setzen ·
+   steht am Cue → gedrückt halten = vorhören, loslassen = zurück zum Cue (währenddessen ▶ = weiterspielen) */
+function cueDown(n) {
+  const d = D[n]; if (!d.buf || !d.item) return; manualTransport(d); const c = d.cue ?? d.item.firstBeat ?? 0;
+  if (d.playing) { d.pause(); d.seek(c); return 'back'; }
+  if (Math.abs(d.pos() - c) > .05) { d.cue = d.item.bpm ? d.timeAtBeat(Math.round(d.beatAt(d.pos()))) : d.pos(); d.seek(d.cue); toast('Cue gesetzt'); return 'set'; }
+  initAudio(); d.resetAuto(); d.play(); d._cueHold = { c }; return 'preview';
+}
+function cueUp(n) {
+  const d = D[n], h = d && d._cueHold; if (!h) return; d._cueHold = null;
+  if (!h.keep) { d.pause(); d.seek(h.c); }
+}
+document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('[data-cue]'); if (!b || e.button > 0) return; e.preventDefault(); cueDown(b.dataset.cue);
+  const up = () => { cueUp(b.dataset.cue); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); };
+  document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); });
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const ds = b.dataset;
-  if (ds.play) { const d = D[ds.play]; if (!d.buf) return; initAudio(); manualTransport(d); if (d.playing) d.pause(); else { d.resetAuto(); d.play(); onTrackStarted(d.item); } }
-  if (ds.cue) { const d = D[ds.cue]; if (!d.buf) return; manualTransport(d); const c = d.cue ?? d.item.firstBeat;
-    if (d.playing) { d.pause(); d.seek(c); } else if (Math.abs(d.pos() - c) > .05) { d.cue = d.timeAtBeat(Math.round(d.beatAt(d.pos()))); toast('Cue gesetzt'); } }
+  if (ds.play) { const d = D[ds.play]; if (!d.buf) return; initAudio(); manualTransport(d);
+    if (d._cueHold) { d._cueHold.keep = true; onTrackStarted(d.item); return; }   // CUE gehalten + ▶ = weiterspielen
+    if (d.playing) d.pause(); else { d.resetAuto(); d.play(); onTrackStarted(d.item); } }
   if (ds.sync) { const d = D[ds.sync], o = D[other(ds.sync)]; if (!syncDeck(d, o)) toast('Sync nicht möglich (Tempo zu verschieden oder Deck leer)'); else releaseTempo(ds.sync); }
   if (ds.pfl) { togglePfl(ds.pfl); }
   if (ds.fx) { const d = D[ds.fx]; d.fx.on = !d.fx.on; d.applyFx(); }
@@ -1170,6 +1185,7 @@ function drawZoom(n) {
     g.fillStyle = '#3ddc84'; g.fillRect(X(a) - dpr, 0, 2 * dpr, H); if (d.loop) g.fillRect(X(b) - dpr, 0, 2 * dpr, H); }
   d.cues().forEach((t, i) => { if (t == null) return; const x = X(t); if (x < -20 || x > W + 20) return; g.fillStyle = CUECOL[i]; g.fillRect(x - dpr, 0, 2 * dpr, H);
     g.fillRect(x, H - 15 * dpr, 13 * dpr, 15 * dpr); g.fillStyle = '#000'; g.font = `bold ${10 * dpr}px sans-serif`; g.fillText(i + 1, x + 3 * dpr, H - 4 * dpr); });
+  if (d.cue != null) { const x = X(d.cue); if (x > -20 && x < W + 20) cueMark(g, x, H, 9 * dpr); }   // CUE-Punkt
   g.fillStyle = '#fff'; g.fillRect(W / 2 - dpr, 0, 2 * dpr, H);
   g.fillStyle = col; g.font = `bold ${11 * dpr}px sans-serif`; g.fillText(n + (d.keylock && WL ? '  🔒 Keylock' : ''), 6 * dpr, 13 * dpr);
 }
@@ -1188,7 +1204,14 @@ function drawOver(n) {
     if (it.introBars) { g.fillStyle = '#3ddc84'; g.fillRect(bx(it.introBars), 0, dpr, H); } if (it.outroBar < it.nBars) { g.fillStyle = '#ff5a5a'; g.fillRect(bx(it.outroBar), 0, dpr, H); } }
   if (d.loop) { g.fillStyle = 'rgba(61,220,132,.5)'; g.fillRect(d.loop[0] / d.dur() * W, 0, Math.max(2 * dpr, (d.loop[1] - d.loop[0]) / d.dur() * W), H); }
   d.cues().forEach((t, i) => { if (t == null) return; g.fillStyle = CUECOL[i]; g.fillRect(t / d.dur() * W - dpr, 0, 2 * dpr, H * .45); });
+  if (d.cue != null) cueMark(g, d.cue / d.dur() * W, H, 5 * dpr);
   g.fillStyle = '#fff'; g.fillRect(p * W - dpr, 0, 2 * dpr, H);
+}
+const CUE_COL = '#ff9f1c';
+function cueMark(g, x, H, s) {           // CUE: orange Linie mit Dreieck oben und unten (wie am CDJ)
+  g.fillStyle = CUE_COL; g.fillRect(x - dpr / 2, 0, dpr, H);
+  g.beginPath(); g.moveTo(x - s, 0); g.lineTo(x + s, 0); g.lineTo(x, s * 1.1); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(x - s, H); g.lineTo(x + s, H); g.lineTo(x, H - s * 1.1); g.closePath(); g.fill();
 }
 const CUECOL = ['#ff3b30', '#ff9500', '#ffd60a', '#34c759', '#00c7be', '#0a84ff', '#bf5af2', '#ff375f'];
 const fmtBeats = b => b >= 1 ? String(Math.round(b * 100) / 100) : '1/' + Math.round(1 / b);

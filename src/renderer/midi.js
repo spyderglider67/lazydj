@@ -8,7 +8,7 @@ function defFn(id, label, type, fn, both) { MF[id] = { id, label, type, fn, both
 const deckFns = n => {
   const d = () => D[n], ok = () => d().buf && d().item && d().item.bpm;
   defFn(`${n}.play`, `Deck ${n}: Play/Pause`, 'btn', () => clickBtn(`[data-play=${n}]`));
-  defFn(`${n}.cue`, `Deck ${n}: CUE`, 'btn', () => clickBtn(`[data-cue=${n}]`));
+  defFn(`${n}.cue`, `Deck ${n}: CUE (halten = vorhören)`, 'btn', v => v ? cueDown(n) : cueUp(n), true);
   defFn(`${n}.cueStart`, `Deck ${n}: Zum Anfang (erster Beat)`, 'btn', () => { if (d().buf) { manualTransport(d()); d().seek(d().item.firstBeat || 0); } });
   defFn(`${n}.sync`, `Deck ${n}: SYNC`, 'btn', () => clickBtn(`[data-sync=${n}]`));
   defFn(`${n}.tempoReset`, `Deck ${n}: Tempo auf 0 %`, 'btn', () => { const x = d(); if (!x.buf) return; manualTransport(x); x.setRate(1); x.baseRate = 1; x.rateTarget = null; });

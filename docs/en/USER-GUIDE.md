@@ -170,7 +170,12 @@ Press **💡 Suggestions** in the library: the list gets narrower and **“Fits 
 - The list updates itself whenever deck, mood, genre or dance floor change.
 
 **Deck (A left, B right)**
-- **▶** play/pause, **CUE** (set/return), **SYNC** (match tempo and beat).
+- **▶** play/pause, **SYNC** (match tempo and beat).
+- **CUE** like on a Pioneer player – the cue point is marked with an **orange triangle** in both waveforms:
+  - song **playing** → CUE jumps back to the cue and stops.
+  - song **stopped elsewhere** → CUE sets a new cue there (snapped to the beat).
+  - song **stopped at the cue** → **hold** CUE = preview, release = back to the cue; **press ▶ as well** = keep playing.
+  - Same on the controller (DDJ-ERGO).
 - **PITCH** fader changes tempo; **KEY** = keylock (pitch stays the same).
 - **Beat jump** ◀ 4B / ◀ 1B / 1B ▶ / 4B ▶ jumps by bars.
 - **LOOP** of 4 bars, **IN/OUT** for your own loops, **RELOOP**, **½** and **×2** halve/double.
