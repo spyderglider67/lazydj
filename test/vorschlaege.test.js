@@ -3,7 +3,7 @@ const { check, done, makeEnv } = require('./helpers');
 function app(channels) {
   const env = makeEnv({ quiet: true, worklet: false, channels, api: { readFile: async () => ({ dur: 230 }) } });
   const T = env.load(['analyzer.js', 'engine.js', 'app.js', 'midi.js', 'amview.js', 'playlists.js', 'browse.js', 'suggest.js', 'floor.js'],
-    'this.T={addItem,lib:()=>lib,byId,D,SG,sgCompute,sgRef,sgFreeDeck,sgPreview,sgPreviewStop,keyOk,setGenre,genreFamily,FLOOR,outMode,initAudio,$,pickNext,toastMsg:()=>$("#toast").textContent}').T;
+    'this.T={addItem,lib:()=>lib,byId,D,SG,sgCompute,sgRef,sgFreeDeck,sgPreview,sgPreviewStop,keyOk,setGenre,genreFamily,FLOOR,outMode,initAudio,$,pickNext,history:()=>history,toastMsg:()=>$("#toast").textContent}').T;
   return { env, T };
 }
 let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
@@ -28,6 +28,11 @@ const avg = (L, f) => L.reduce((s, t) => s + f(t), 0) / L.length;
   const kf = L.slice(0, 5).filter(t => T.keyOk('8A', t.key)).length; check('Meist harmonische Tonart vorn', kf >= 3, `(${kf}/5)`);
   const nxt = T.byId(2); T.D.B.item = nxt; T.D.B.playing = false;
   const L3 = T.sgCompute(); check('Anderes Deck schon geladen → Vorschläge für den Song danach', T.SG.ref.item === nxt && T.SG.ref.after && !L3.includes(nxt) && !L3.includes(cur));
+  /* Nach dem Übergang: alter Song bleibt gestoppt auf dem anderen Deck liegen → Bezug ist der neue laufende Song */
+  T.history().push({ id: cur.id, t: Date.now() - 200000 }, { id: nxt.id, t: Date.now() });
+  T.D.A.playing = false; T.D.B.playing = true;
+  const L4 = T.sgCompute(); check('Nach dem Übergang: Vorschläge für den neuen laufenden Song, nicht für den alten', T.SG.ref.item === nxt && !T.SG.ref.after && !L4.includes(cur) && !L4.includes(nxt));
+  T.history().length = 0; T.D.A.playing = true; T.D.B.playing = false;
   check('Freies Deck = das nicht laufende', T.sgFreeDeck() === 'B'); T.D.B.playing = true; check('Beide spielen → kein freies Deck', T.sgFreeDeck() === null); T.D.B.playing = false; T.D.B.item = null;
   /* Publikum: Jahrgang verschiebt die Ära */
   T.$('#birth').value = '1955'; const yOld = avg(T.sgCompute(), t => t.year); T.$('#birth').value = '1995'; const yYoung = avg(T.sgCompute(), t => t.year);

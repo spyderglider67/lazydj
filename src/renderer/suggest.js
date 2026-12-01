@@ -9,9 +9,16 @@ try { SG.on = localStorage.getItem('abidj-sugg') === '1'; } catch (e) {}
 
 function sgRef() {                        // Bezugs-Song und was auf welchem Deck liegt
   const c = curDeck(), cur = c && c.item ? c : null;
-  if (cur) { const o = D[cur === D.A ? 'B' : 'A']; return o.item && !o.playing ? { item: o.item, deck: o.n, after: true } : { item: cur.item, deck: cur.n }; }
+  if (cur) { const o = D[cur === D.A ? 'B' : 'A'];
+    return sgQueued(o) ? { item: o.item, deck: o.n, after: true } : { item: cur.item, deck: cur.n }; }
   for (const n of ['A', 'B']) if (D[n].item) return { item: D[n].item, deck: n, idle: true };
   return null;
+}
+function sgQueued(d) {                   // liegt auf dem Deck der NÄCHSTE Song bereit? Nicht, wenn es der eben ausgeblendete (schon gespielte) ist
+  if (!d || !d.item || d.playing) return false;
+  if (playedIds().has(d.item.id)) return false;
+  const dur = typeof d.dur === 'function' ? d.dur() : 0, pos = typeof d.pos === 'function' ? d.pos() : 0;
+  return !(dur && pos > dur * .5);
 }
 function sgCompute() {
   const r = sgRef(), ex = new Set([D.A.item && D.A.item.id, D.B.item && D.B.item.id].filter(Boolean));
