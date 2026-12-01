@@ -15,7 +15,7 @@
   <div class="tset" title="Automix-Einstellungen – wirken sofort">
     <label title="Stimmung / Abendverlauf">🎚 <select id="mood"><option value="evening">Abendverlauf</option><option value="party">Party durchgehend</option><option value="peak">Peak-Time</option><option value="chill">Entspannt / Dinner</option></select></label>
   </div>
-  <div class="tgenre" title="Genre – Tippen: bevorzugen (ca. 3 von 4 Songs) · Gedrückt halten oder Rechtsklick: nur dieses Genre"><span class="plpool" id="plPool" hidden title="Automix spielt nur aus dieser Playlist – klicken zum Aufheben">🎯 <span translate="no"></span> ✕</span><span class="tlbl">GENRE</span><div class="gchips" id="gChips"></div></div>
+  <div class="tgenre" title="Genre – Tippen: bevorzugen (ca. 3 von 4 Songs) · Gedrückt halten oder Rechtsklick: nur dieses Genre"><span class="plpool" id="plPool" hidden title="Automix spielt nur aus dieser Playlist – klicken zum Aufheben">🎯 <span translate="no"></span> ✕</span><span class="tlbl">GENRE</span><div class="gchips" id="gChips"></div><span class="tera" title="Ära: Jahrzehnte von–bis am Schieber wählen = bevorzugen (3 von 4 Songs) · Knopf: bevorzugt → 🔒 nur → alle · Rechtsklick: aufheben"><span class="tlbl">ÄRA</span><span class="erasl"><span class="eratrack"><i id="eraFill"></i></span><input type="range" id="eraLo" aria-label="Ära von"><input type="range" id="eraHi" aria-label="Ära bis"></span><button class="gchip" id="eraBtn">alle Jahre</button></span></div>
   <div class="gstat" id="gstat">📱 Wünsche aus</div>
   <span class="flbadge" id="flBadge" hidden><i class="fldot"></i><b id="flVal"></b></span>
   <div class="clock" id="clock">--:--</div>
@@ -61,8 +61,11 @@
     <div class="plist" id="plList"></div>
   </nav>
   <div class="view act" id="v-lib">
-    <div class="tools"><span class="brcrumb" id="brCrumb" hidden>📂 <span></span><button id="brClear" class="small" title="Filter aufheben – ganze Bibliothek zeigen">✕</button></span><input id="q" type="search" placeholder="Suchen: Titel, Interpret, BPM, Key…"><button id="addFiles">＋ Dateien</button><button id="addFolder">＋ Ordner</button><span class="impbox" id="impBox" hidden><span class="impbar"><i id="impBar"></i></span><span id="impTxt"></span><button id="impStop" class="small" title="Import abbrechen – bereits eingelesene Songs bleiben erhalten">✕ Abbrechen</button></span><span class="hint">Doppelklick = auf freies Deck laden · Entf/Rechtsklick = entfernen</span></div>
-    <div class="tbl" id="libTbl"></div>
+    <div class="tools"><span class="brcrumb" id="brCrumb" hidden>📂 <span></span><button id="brClear" class="small" title="Filter aufheben – ganze Bibliothek zeigen">✕</button></span><input id="q" type="search" placeholder="Suchen: Titel, Interpret, BPM, Key…"><button id="sgBtn" title="Vorschläge für den nächsten Song einblenden – wie der Automix wählen würde (Party-Zeit, Publikum, Tempo, Tonart, Tanzfläche)">💡 Vorschläge</button><button id="addFiles">＋ Dateien</button><button id="addFolder">＋ Ordner</button><span class="impbox" id="impBox" hidden><span class="impbar"><i id="impBar"></i></span><span id="impTxt"></span><button id="impStop" class="small" title="Import abbrechen – bereits eingelesene Songs bleiben erhalten">✕ Abbrechen</button></span><span class="hint">Doppelklick = auf freies Deck laden · Entf/Rechtsklick = entfernen</span></div>
+    <div class="libwrap" id="libWrap"><div class="tbl" id="libTbl"></div>
+      <aside class="sgpanel" id="sgPanel" hidden><div class="sghead"><b>💡 Passt als Nächstes</b><button id="sgClose" class="small" title="Vorschläge ausblenden">✕</button></div>
+        <div class="sgref hint" id="sgRef"></div><div class="sglist" id="sgList"></div>
+        <div class="sgfoot hint">Doppelklick/▶ = auf das freie Deck · 🎧 = vorhören</div></aside></div>
   </div>
   <div class="view" id="v-auto">
     <div class="tools"><button id="refill">Neu planen</button><button id="qClear">Leeren</button><span class="hint" id="autoHint"></span></div>
@@ -162,6 +165,7 @@
 <script src="amview.js"></script>
 <script src="playlists.js"></script>
 <script src="browse.js"></script>
+<script src="suggest.js"></script>
 <script src="floor.js"></script>
 </body>
 </html>

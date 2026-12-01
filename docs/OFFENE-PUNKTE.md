@@ -1,5 +1,12 @@
 # Offene Punkte (Stand v0.7.0, 03.11.2026)
 
+## 0a. 💡 Vorschläge & 📅 Ära (v0.23.0)
+- [x] Vorschläge in der echten App getestet (Bezug nach Übergang korrigiert)
+- [ ] 🎧 Vorhören im 4-Kanal-Modus am Pult testen
+- [ ] Idee: Tanzflächen-Reaktion (leer → sichere Hits) auch für den Automix übernehmen
+- [ ] ÄRA-Schieber in der echten App testen (Ziehen, Knopf bevorzugt → nur → alle)
+- [ ] Ära auch auf der DJ-Fernbedienung wählbar machen
+
 ## 0. Songs bearbeiten & Durchsuchen (v0.22.0)
 - [x] Durchsuchen-Baum in der echten App getestet (nach Fix der Ladereihenfolge)
 - [ ] Bearbeiten-Dialog (Rechtsklick/F2) in der echten App testen: Speichern, Cover/Bekanntheit werden neu gesucht

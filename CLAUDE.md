@@ -17,7 +17,7 @@
 ## Technik
 - Electron, keine Build-Tools, keine npm-Abhängigkeiten zur Laufzeit (nur electron/electron-builder als devDependencies).
 - Renderer-Skripte sind klassische `<script>`-Dateien mit **gemeinsamem globalem Scope**:
-  Reihenfolge `i18n.js → errors.js → analyzer.js → engine.js → app.js → midi.js → amview.js → playlists.js → browse.js → floor.js` (Automix-Ansicht, Playlists, Durchsuchen-Baum, Tanzflächen-Sensor).
+  Reihenfolge `i18n.js → errors.js → analyzer.js → engine.js → app.js → midi.js → amview.js → playlists.js → browse.js → suggest.js → floor.js` (Automix-Ansicht, Playlists, Durchsuchen-Baum, Vorschläge, Tanzflächen-Sensor).
   - Keine doppelten Top-Level-Namen zwischen den Dateien.
   - App-Name „LazyDJ“; Datenordner: bestehender `abi-dj` wird weiterverwendet, sonst `LazyDJ` (main.js). localStorage-Schlüssel heißen weiter `abidj-*`.
   - **Niemals `api` als Variable deklarieren** – Electron legt `window.api` (contextBridge) als

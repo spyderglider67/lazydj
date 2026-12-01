@@ -5,7 +5,7 @@ Copy-ready texts for **GitHub → Releases → Draft a new release**. The full h
 **How to publish a release**
 1. Push first: `git push origin main --tags`
 2. Open <https://github.com/spyderglider67/lazydj/releases/new>
-3. **Choose a tag** → e.g. `v0.22.2` · **Release title** → the title below
+3. **Choose a tag** → e.g. `v0.23.0` · **Release title** → the title below
 4. Paste the text below the title into the description · keep **Set as the latest release** ticked · **Publish release**
 
 GitHub automatically attaches *Source code (zip)* and *(tar.gz)*. A built app (`npm run dist` → `dist/`) can be dragged into the
@@ -13,6 +13,25 @@ GitHub automatically attaches *Source code (zip)* and *(tar.gz)*. A built app (`
 
 For older tags a release is optional – usually only the newest version is published. The texts for the main milestones are
 here in case you want to publish them too.
+
+---
+
+## Title: `LazyDJ 0.23.0 – suggestions for manual mixing, era slider`
+
+```markdown
+LazyDJ plays while you party: it analyses your music, picks fitting songs and mixes them like a DJ – with guest requests from phones and a DJ remote.
+
+## What's new
+- **💡 Suggestions when you mix yourself:** one button next to the library search opens a slim “Fits next” list beside it – rated like the automix (party time, audience, tempo, key, energy, popularity, genre/era choice, playlist pool) and, with the sensor on, the dance floor (empty → safe hits, full → keep the direction). Double-click loads onto the free deck, 🎧 pre-listens 30 s from the chorus on headphones (4-channel mode).
+- **📅 Era slider** next to the genre chips: drag two handles to prefer decades (3 out of 4 songs) or lock them (“only”). Combines with the genre – e.g. 80s rock.
+
+## Install
+1. Install **Node.js LTS** from https://nodejs.org (once).
+2. Download **Source code (zip)** below and unzip it.
+3. Windows: double-click `start.bat` · macOS: double-click `start.command` (if macOS blocks it: *System Settings → Privacy & Security → Open Anyway*).
+
+Full details: [README](https://github.com/spyderglider67/lazydj#readme) · [User guide](https://github.com/spyderglider67/lazydj/blob/main/docs/en/USER-GUIDE.md) · [Changelog](https://github.com/spyderglider67/lazydj/blob/main/CHANGELOG.md)
+```
 
 ---
 

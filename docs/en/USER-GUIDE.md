@@ -1,6 +1,6 @@
 # LazyDJ – User guide
 
-*As of v0.22 · Deutsche Fassung: [docs/BEDIENUNGSANLEITUNG.md](../BEDIENUNGSANLEITUNG.md)*
+*As of v0.23 · Deutsche Fassung: [docs/BEDIENUNGSANLEITUNG.md](../BEDIENUNGSANLEITUNG.md)*
 
 LazyDJ plays while you party: the app analyses your music, picks fitting songs and mixes them like a DJ.
 You can step in at any time, and your guests can send requests from their phones.
@@ -26,7 +26,7 @@ You can step in at any time, and your guests can send requests from their phones
 ## 1. The screen at a glance
 
 ```
-┌ Top bar: logo · analysis progress · 🎚 mood · GENRE chips · 📱 requests · clock · MASTER · AUTOMIX · DE/EN ┐
+┌ Top bar: logo · analysis progress · 🎚 mood · GENRE chips · ERA · 📱 requests · clock · MASTER · AUTOMIX · DE/EN ┐
 ├ Waveforms deck A │ deck B (side by side, zoom ＋/−)                                                     ┤
 ├ Deck A                 │ Mixer: filter A/B · EQ · faders · crossfader │                 Deck B              ┤
 ├ Sidebar                │ Main area (depends on the view)                                                    ┤
@@ -127,6 +127,12 @@ No internet is needed at the party.
 - **Tap = prefer:** 3 songs from the genre, then one exception (3 out of 4). Several genres can be combined.
 - **Hold or right-click = only this genre** (🔒). When the genre runs out, the automix mixes again and tells you.
 - **All** clears the choice.
+
+### Choosing an era (ERA slider at the top, right of the genres)
+- **Drag the handles** = **prefer** decades from–to (3 out of 4 songs), e.g. 80s–90s. The button next to it shows the range.
+- **Click the button:** preferred → **🔒 only** these decades → all years. **Right-click** clears.
+- Works **together with the genre**: Pop preferred + 80s preferred = mostly 80s pop; Rock “only” + 80s “only” = 80s rock exclusively.
+- While an era is chosen, the core era from the birth year steps back – your choice wins. The 💡 suggestions use it too.
 - Guest requests play regardless of genre.
 
 ### What the automix takes into account
@@ -150,6 +156,18 @@ Button with the cover icon at the top: large cover flow with the current and nex
 ---
 
 ## 5. DJing yourself: decks and mixer
+
+### 💡 Suggestions when mixing manually
+Press **💡 Suggestions** in the library: the list gets narrower and **“Fits next”** appears on the right.
+- It refers to the **playing song**. If a song is already waiting on the other deck, the suggestions are for the song after it.
+  With nothing on the decks it suggests by party time, audience and mood.
+- Rated like the automix: **🎚 mood/party time**, audience **birth year**, tempo, key (green = harmonic), energy, popularity,
+  variety, **genre choice** (preferred genre ranks higher, “only” filters) and the **🎯 playlist pool**.
+- **Dance-floor sensor** on: empty floor → safe, well-known hits; full floor → keep the direction, energy +1;
+  what works tonight (genre/decade) moves up.
+- **Double-click** or **▶** loads onto the free deck, **🎧** pre-listens 30 seconds from the chorus on headphones
+  (4-channel mode only – otherwise the room would hear it; 🎧 again = stop). Songs can also be dragged onto a playlist.
+- The list updates itself whenever deck, mood, genre or dance floor change.
 
 **Deck (A left, B right)**
 - **▶** play/pause, **CUE** (set/return), **SYNC** (match tempo and beat).

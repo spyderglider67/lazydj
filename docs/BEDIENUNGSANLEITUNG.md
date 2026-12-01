@@ -1,6 +1,6 @@
 # LazyDJ – Bedienungsanleitung
 
-*Stand: v0.22 · English version: [docs/en/USER-GUIDE.md](en/USER-GUIDE.md)*
+*Stand: v0.23 · English version: [docs/en/USER-GUIDE.md](en/USER-GUIDE.md)*
 
 LazyDJ legt auf, während du feierst: Die App analysiert deine Musik, wählt passende Songs und mischt sie wie ein DJ.
 Du kannst jederzeit eingreifen, und deine Gäste können per Handy Wünsche schicken.
@@ -26,7 +26,7 @@ Du kannst jederzeit eingreifen, und deine Gäste können per Handy Wünsche schi
 ## 1. Der Bildschirm auf einen Blick
 
 ```
-┌ Kopfleiste: Logo · Analyse-Fortschritt · 🎚 Stimmung · GENRE-Chips · 📱 Wünsche · Uhr · MASTER · AUTOMIX · DE/EN ┐
+┌ Kopfleiste: Logo · Analyse-Fortschritt · 🎚 Stimmung · GENRE-Chips · ÄRA · 📱 Wünsche · Uhr · MASTER · AUTOMIX · DE/EN ┐
 ├ Wellenformen Deck A │ Deck B (nebeneinander, Zoom ＋/−)                                                    ┤
 ├ Deck A                 │ Mixer: Filter A/B · EQ · Fader · Crossfader │                 Deck B               ┤
 ├ Seitenleiste           │ Hauptbereich (je nach Ansicht)                                                      ┤
@@ -128,6 +128,12 @@ Auf der Party ist dafür kein Internet nötig.
 - **Antippen = bevorzugen:** 3 Songs aus dem Genre, dann eine Ausnahme (3 von 4). Mehrere Genres kombinierbar.
 - **Gedrückt halten oder Rechtsklick = nur dieses Genre** (🔒). Ist das Genre durchgespielt, mischt der Automix wieder und meldet es.
 - **Alle** hebt die Wahl auf.
+
+### Ära wählen (ÄRA-Schieber oben, rechts neben den Genres)
+- **Griffe ziehen** = Jahrzehnte von–bis **bevorzugen** (3 von 4 Songs), z. B. 80er–90er. Der Knopf daneben zeigt den Bereich.
+- **Knopf** klicken: bevorzugt → **🔒 nur** diese Jahrzehnte → alle Jahre. **Rechtsklick** hebt auf.
+- Wirkt **zusammen mit dem Genre**: Pop bevorzugt + 80er bevorzugt = meist Pop aus den 80ern; Rock „nur“ + 80er „nur“ = ausschließlich Rock aus den 80ern.
+- Solange eine Ära gewählt ist, tritt die Kern-Ära aus dem Jahrgang zurück – deine Wahl hat Vorrang. Auch die 💡 Vorschläge berücksichtigen sie.
 - Gäste-Wünsche laufen unabhängig vom Genre.
 
 ### Was der Automix beachtet
@@ -151,6 +157,18 @@ und – mit Tanzflächen-Sensor – animierte Stimmung. **⛶ Vollbild**, **Esc*
 ---
 
 ## 5. Selbst auflegen: Decks und Mixer
+
+### 💡 Vorschläge beim manuellen Mixen
+In der Bibliothek **💡 Vorschläge** drücken: Die Liste wird schmaler, rechts erscheint **„Passt als Nächstes“**.
+- Bezug ist der **laufende Song**. Liegt auf dem anderen Deck schon ein Song bereit, gelten die Vorschläge für den Song danach.
+  Ohne Song auf den Decks wird nach Party-Zeit, Publikum und Stimmung vorgeschlagen.
+- Bewertet wie beim Automix: **🎚 Stimmung/Party-Zeit**, **Jahrgang** des Publikums, Tempo, Tonart (grün = harmonisch), Energie,
+  Bekanntheit, Abwechslung, **Genre-Wahl** (bevorzugtes Genre steht weiter oben, „nur“ filtert) und **🎯 Playlist-Pool**.
+- **Tanzflächen-Sensor** an: leere Fläche → sichere, bekannte Hits; volle Fläche → Richtung halten, Energie +1;
+  was heute ankommt (Genre/Jahrzehnt) rückt nach vorn.
+- **Doppelklick** oder **▶** lädt auf das freie Deck, **🎧** hört 30 Sekunden ab dem Refrain im Kopfhörer vor
+  (nur im 4-Kanal-Modus – sonst wäre es im Saal zu hören; nochmal 🎧 = stopp). Songs lassen sich auch auf eine Playlist ziehen.
+- Die Liste aktualisiert sich selbst, sobald sich Deck, Stimmung, Genre oder Tanzfläche ändern.
 
 **Deck (A links, B rechts)**
 - **▶** Play/Pause, **CUE** (setzen/zurückspringen), **SYNC** (Tempo und Takt angleichen).

@@ -646,11 +646,12 @@ function playWindow(t, base) {
 }
 function djScore(t, st) {
   const prev = st.prev, y = songYear(t), g = songGroup(t), r = t.rep || {};
-  let s = Math.abs((t.en || 5) - st.tgt) * DJ.wEnergy + transitionCost(prev, t) + Math.random() * DJ.rand;
+  let s = Math.abs((t.en || 5) - st.tgt) * DJ.wEnergy + transitionCost(prev, t) + (st.noRand ? 0 : Math.random() * DJ.rand);
   if (prev && !st.breather && (prev.en || 5) > DJ.breatherEn && Math.abs((t.en || 5) - (prev.en || 5)) > DJ.jumpMax) s += DJ.jumpPenalty;
   if (g && st.block.g) { if (g === st.block.g) s += st.block.len > DJ.blockMax ? DJ.blockHard : st.block.len >= DJ.blockMax ? DJ.blockLong : st.block.len < 2 ? -DJ.blockKeep : 0; else if (st.block.len < 2) s += DJ.blockAbrupt; }
   if (r.mitsingen && st.sing >= DJ.singEvery) s -= st.sing >= 30 ? DJ.singBonusLate : DJ.singBonus;
-  if (y) { if (y >= st.kern[0] && y <= st.kern[1]) s -= DJ.kernBonus; else if (st.base >= 8 && (y < st.kern[0] - 5 || y > st.kern[1] + 5)) s += DJ.foreignPeak; }
+  if (y && !ERA.mode) { if (y >= st.kern[0] && y <= st.kern[1]) s -= DJ.kernBonus;   // Ära vom DJ gewählt → Kern-Ära des Publikums tritt zurück
+    else if (st.base >= 8 && (y < st.kern[0] - 5 || y > st.kern[1] + 5)) s += DJ.foreignPeak; }
   if (r.rolle === 'abschluss') s += DJ.roleClose;
   else if ((r.rolle === 'empfang' || r.rolle === 'pause') && st.tgt >= 7) s += DJ.roleCalmAtPeak;
   if (st.breather) { if (r.rolle === 'hymne' || r.rolle === 'pause' || r.mitsingen) s -= DJ.breatherFit; if ((t.en || 5) > DJ.breatherEn) s += DJ.breatherTooHot; }
@@ -692,10 +693,58 @@ const NEAR = new Set(['pop|rock', 'pop|disco', 'pop|house', 'pop|ndw', 'pop|rnb'
   'disco|rnb', 'disco|schlager', 'rnb|hiphop', 'ndw|schlager', 'ndw|rock', 'rock|metal', 'rock|calm', 'calm|rnb']);
 function genreJump(a, b) { if (!a || !b) return false; const x = genreFamily(a), y = genreFamily(b); if (x === y || x === 'other' || y === 'other') return false; return !NEAR.has(`${x}|${y}`) && !NEAR.has(`${y}|${x}`); }
 const GP = { mode: null, set: new Set(), warned: false };              // Genre-Wahl im Automix
-function genreExceptionDue() {                                          // bevorzugt: nach 3 Genre-Songs am Stück darf eine Ausnahme kommen → 3 von 4
+function genreExceptionDue() {                                          // bevorzugt: nach 3 passenden Songs am Stück darf eine Ausnahme kommen → 3 von 4
   const n = Math.round(GENRE.window * GENRE.share) || 1, seq = [...history.map(h => byId(h.id)), ...queue].filter(Boolean).slice(-n);
-  return seq.length === n && seq.every(t => GP.set.has(genreFamily(t)));
+  return seq.length === n && seq.every(prefOk);
 }
+/* ---------- 📅 Ära (Jahrzehnte von–bis): bevorzugen / nur – wirkt zusammen mit dem Genre („Rock aus den 80ern“) ---------- */
+const ERA = { mode: null, lo: 1980, hi: 1990, min: 1960, max: 2020 };
+const decOf = t => { const y = songYear(t); return y ? Math.floor(y / 10) * 10 : null; };
+const decLabel = d => String(d).slice(2) + 'er';
+function eraIn(t) { const d = decOf(t); return d != null && d >= ERA.lo && d <= ERA.hi; }
+function eraBounds() {                   // Schieber-Ende = ältestes/neuestes Jahrzehnt der Bibliothek
+  let lo = 1e9, hi = 0; for (const t of lib) { if (t.status !== 'ok') continue; const d = decOf(t); if (d && d >= 1900) { if (d < lo) lo = d; if (d > hi) hi = d; } }
+  if (hi) { ERA.min = Math.max(1940, lo); ERA.max = hi; if (ERA.max - ERA.min < 10) ERA.min = ERA.max - 10; }
+}
+const hasPref = () => (GP.mode === 'prefer' && GP.set.size > 0) || ERA.mode === 'prefer';
+function prefOk(t) { return (!(GP.mode === 'prefer' && GP.set.size) || GP.set.has(genreFamily(t))) && (ERA.mode !== 'prefer' || eraIn(t)); }
+function hardOk(t) { return (!(GP.mode === 'only' && GP.set.size) || GP.set.has(genreFamily(t))) && (ERA.mode !== 'only' || eraIn(t)); }
+const eraRange = () => ERA.lo === ERA.hi ? decLabel(ERA.lo) : `${decLabel(ERA.lo)}–${decLabel(ERA.hi)}`;
+function setEra(lo, hi, mode) {
+  lo = Math.round(+lo / 10) * 10; hi = Math.round(+hi / 10) * 10; if (lo > hi) [lo, hi] = [hi, lo];
+  ERA.lo = clamp(lo, ERA.min, ERA.max); ERA.hi = clamp(hi, ERA.min, ERA.max);
+  ERA.mode = mode === 'only' || mode === 'prefer' ? mode : null;
+  if (ERA.mode && ERA.lo <= ERA.min && ERA.hi >= ERA.max) ERA.mode = null;     // ganzer Bereich = keine Einschränkung
+  GP.warned = false;
+  try { localStorage.setItem('abidj-era', JSON.stringify({ mode: ERA.mode, lo: ERA.lo, hi: ERA.hi })); } catch (e) {}
+  renderEra();
+  if (typeof sgRefresh === 'function') sgRefresh();
+  toast(ERA.mode === 'only' ? `📅 Nur noch: ${eraRange()}` : ERA.mode === 'prefer' ? `📅 Bevorzugt: ${eraRange()}` : '📅 Alle Jahrzehnte');
+  if (auto) { queue = queue.filter(q => wishOf.has(q.id)); refill(); renderQueue(); }
+  if (API.setDjState) API.setDjState(djSnapshot());
+}
+function renderEra() {
+  const lo = $('#eraLo'), hi = $('#eraHi'), b = $('#eraBtn'), f = $('#eraFill'); if (!lo || !hi) return;
+  for (const r of [lo, hi]) { r.min = ERA.min; r.max = ERA.max; r.step = 10; }
+  const on = !!ERA.mode; lo.value = on ? ERA.lo : ERA.min; hi.value = on ? ERA.hi : ERA.max;
+  eraPaint();
+  if (b) { b.className = 'gchip' + (ERA.mode === 'prefer' ? ' on' : ERA.mode === 'only' ? ' only' : '');
+    b.textContent = ERA.mode === 'only' ? '🔒 ' + eraRange() : ERA.mode === 'prefer' ? eraRange() : tx('alle Jahre'); b.setAttribute('translate', 'yes'); }
+}
+function eraPaint() {                    // Füllung zwischen den Griffen (auch während des Ziehens)
+  const lo = $('#eraLo'), hi = $('#eraHi'), f = $('#eraFill'); if (!lo || !hi || !f || !f.style) return;
+  const span = (ERA.max - ERA.min) || 10, a = Math.min(+lo.value, +hi.value), z = Math.max(+lo.value, +hi.value);
+  f.style.left = ((a - ERA.min) / span * 100) + '%'; f.style.right = ((ERA.max - z) / span * 100) + '%';
+  f.className = ERA.mode === 'only' ? 'only' : ERA.mode === 'prefer' ? 'on' : '';
+  if (lo.style) lo.style.zIndex = +lo.value >= ERA.max - 5 ? 3 : '';   // beide Griffe ganz rechts: der linke bleibt greifbar
+  const b = $('#eraBtn'); if (b && document.activeElement && (document.activeElement === lo || document.activeElement === hi)) b.textContent = a === z ? decLabel(a) : `${decLabel(a)}–${decLabel(z)}`;
+}
+(function eraUi() {
+  const lo = $('#eraLo'), hi = $('#eraHi'), b = $('#eraBtn'); if (!lo || !lo.addEventListener) return;
+  for (const r of [lo, hi]) { r.addEventListener('input', eraPaint); r.addEventListener('change', () => setEra(lo.value, hi.value, ERA.mode || 'prefer')); }
+  if (b) { b.onclick = () => { if (!ERA.mode) { toast('Erst am Schieber einen Bereich wählen'); return; } setEra(ERA.lo, ERA.hi, ERA.mode === 'prefer' ? 'only' : null); };   // bevorzugt → nur → alle
+    b.addEventListener('contextmenu', e => { e.preventDefault(); if (ERA.mode) setEra(ERA.lo, ERA.hi, null); }); }
+})();
 function genreCounts() { const c = Object.fromEntries(GENRE_IDS.map(id => [id, 0])); for (const t of lib) if (t.status === 'ok' && !t.ban) c[genreFamily(t)]++; return GENRE_IDS.map(id => ({ id, label: GENRE_LABEL[id], n: c[id] })); }
 function setGenre(g, only) {
   if (g === 'all' || !GENRE_IDS.includes(g)) { GP.mode = null; GP.set = new Set(); }
@@ -705,11 +754,13 @@ function setGenre(g, only) {
   try { localStorage.setItem('abidj-genre', JSON.stringify({ mode: GP.mode, set: [...GP.set] })); } catch (e) {}
   renderGenres();
   const names = [...GP.set].map(id => GENRE_LABEL[id]).join(' + ');
+  if (typeof sgRefresh === 'function') sgRefresh();
   toast(GP.mode === 'only' ? `🎼 Nur noch: ${names}` : GP.mode === 'prefer' ? `🎼 Bevorzugt: ${names}` : '🎼 Alle Genres gemischt');
   if (auto) { queue = queue.filter(q => wishOf.has(q.id)); refill(); renderQueue(); }
   if (API.setDjState) API.setDjState(djSnapshot());
 }
 function renderGenres() {
+  eraBounds(); renderEra();
   const box = $('#gChips'); if (!box) return;
   const list = genreCounts().filter(g => g.n > 0);
   box.innerHTML = `<button class="gchip${!GP.mode ? ' on' : ''}" data-genre="all">Alle</button>` + list.map(g => {
@@ -774,30 +825,50 @@ function excluded(t) {                  // nie automatisch: gesperrt, falsches G
   if (exclRe && exclRe.test(`${t.genre || ''} ${t.dzg || ''} ${t.title || ''} ${t.album || ''}`)) return 'Stichwort/Genre';
   return '';
 }
-function pickNext(prev, exclude) {
-  const played = playedIds(), st = djState(); if (prev) st.prev = prev;
+/* Kandidaten bewerten (kleiner = besser). opts.suggest = Vorschläge für manuelles Mixen:
+   ohne Zufall, ohne Meldungen, Genre „bevorzugen“ als Bonus statt festem 3-von-4-Muster, Tanzflächen-Sensor wirkt, sobald er läuft */
+const SUG = { keyBonus: .8, genreBonus: 3, floorEmptyLvl: 1, floorFullLvl: 4, safeHitWeight: 1.5, keepBlock: .5 };
+function rankNext(prev, exclude, opts = {}) {
+  const sug = !!opts.suggest, played = playedIds(), st = djState(); if (prev) st.prev = prev; if (sug) st.noRand = true;
   const used = workIndex([...history.map(h => byId(h.id)), ...queue, D.A.item, D.B.item, ...[...exclude].map(byId)]);
   const poolP = typeof plPoolPaths === 'function' ? plPoolPaths() : null;           // 🎯 Automix nur aus einer Playlist
   let cands = lib.filter(t => t.status === 'ok' && !played.has(t.id) && !exclude.has(t.id) && !excluded(t) && !workUsed(t, used));
-  if (poolP) { const c = cands.filter(t => poolP.has(t.path)); if (c.length) cands = c; else if (!PLS.poolWarned) { PLS.poolWarned = true; toast('Playlist ist durchgespielt – Automix spielt jetzt aus der ganzen Bibliothek'); } }
+  if (poolP) { const c = cands.filter(t => poolP.has(t.path)); if (c.length) cands = c; else if (!sug && !PLS.poolWarned) { PLS.poolWarned = true; toast('Playlist ist durchgespielt – Automix spielt jetzt aus der ganzen Bibliothek'); } }
   let src = cands, narrow = false;
-  const wantG = GP.set.size && (GP.mode === 'only' || (GP.mode === 'prefer' && !genreExceptionDue()));   // bevorzugt: 3 Genre-Songs, dann eine Ausnahme
-  if (wantG) {
-    const g = cands.filter(t => GP.set.has(genreFamily(t))); if (g.length) { src = g; narrow = true; }
-    else if (!GP.warned) { GP.warned = true; toast('Keine passenden Songs mehr im gewählten Genre – spiele gemischt'); }
-  } else if (GP.mode === 'prefer' && GP.set.size) { const o = cands.filter(t => !GP.set.has(genreFamily(t))); if (o.length) src = o; }   // Ausnahme-Platz: bewusst ein anderes Genre
-  let thr = st.base >= 7 ? POP.peak : POP.warm, pool;                // Hauptzeit: nur bekannte Songs
+  if ((GP.mode === 'only' && GP.set.size) || ERA.mode === 'only') {            // „nur“: Genre und/oder Ära als harter Filter
+    const h = cands.filter(hardOk); if (h.length) { src = h; narrow = true; }
+    else if (!sug && !GP.warned) { GP.warned = true; toast('Keine passenden Songs mehr in Genre/Ära – spiele gemischt'); }
+  }
+  const soft = sug && hasPref();                                               // Vorschläge: „bevorzugt“ als Bonus
+  if (hasPref() && !soft) {                                                     // Automix: 3 passende Songs, dann eine bewusste Ausnahme
+    if (!genreExceptionDue()) { const p = src.filter(prefOk); if (p.length) { src = p; narrow = true; } }
+    else { const o = src.filter(t => !prefOk(t)); if (o.length) src = o; }
+  }
+  // Tanzfläche (Vorschläge: sobald der Sensor läuft; Automix: nur mit „Automix reagiert“)
+  const fl = typeof FLOOR !== 'undefined' && FLOOR.on ? FLOOR : null, useFloor = fl && (sug || fl.react), lvl = fl && fl.mood ? fl.mood.lvl : null;
+  const floorEmpty = sug && lvl != null && lvl <= SUG.floorEmptyLvl && st.base >= 5, floorFull = sug && lvl != null && lvl >= SUG.floorFullLvl;
+  if (floorFull) st.tgt = Math.min(10, st.tgt + 1);                  // Treffer: Richtung halten, Energie +1
+  let thr = st.base >= 7 || floorEmpty ? POP.peak : POP.warm, pool;  // Hauptzeit bzw. leere Fläche: nur bekannte Songs
   const minPool = narrow ? 8 : POP.minPool;                          // im Genre: Bekanntheits-Schwelle eigens senken, sonst fallen kleine Genres heraus
   for (;;) { pool = src.filter(t => t.fav || (known(t) ?? POP.unknownAs) >= thr); if (pool.length >= minPool || thr <= 0) break; thr -= 10; }
-  let best = null, bs = 1e9;
+  const out = [], g0 = st.prev ? songGroup(st.prev) : null;
   for (const t of pool) {
     let s = djScore(t, st); const k = known(t) ?? POP.unknownAs;
     if (st.base >= 7) s -= (k - 50) / 50 * POP.weight;                        // Hauptzeit: je bekannter, desto besser
     else s += Math.abs(k - 55) / 50 * POP.weight * .6 + (k >= POP.saveTop && !t.fav ? POP.saveTopPenalty : 0);   // Warm-up: bekannt, aber Knaller aufheben
     if (t.fav) s -= POP.favBonus;
-    if (typeof FLOOR !== 'undefined' && FLOOR.react && FLOOR.on) s += floorBonus(FLOOR.learn, t);   // experimentell: was heute gut ankommt
-    if (s < bs) { bs = s; best = t; }
+    if (useFloor) s += floorBonus(fl.learn, t);                               // was heute gut ankommt
+    if (floorEmpty) s -= (k - 50) / 50 * SUG.safeHitWeight;                   // Fläche leer: sicherer Floorfiller retten
+    if (floorFull && g0 && songGroup(t) === g0) s -= SUG.keepBlock;           // Fläche voll: ähnlichen Block halten
+    if (soft && prefOk(t)) s -= SUG.genreBonus;                               // bevorzugtes Genre/Ära nach oben
+    if (sug && st.prev && st.prev.key && t.key && keyOk(st.prev.key, t.key)) s -= SUG.keyBonus;   // manuell gemischt wird meist lang geblendet: harmonisch bevorzugen
+    out.push({ t, s });
   }
+  out.sort((a, b) => a.s - b.s);
+  return { list: out, st };
+}
+function pickNext(prev, exclude) {
+  const { list, st } = rankNext(prev, exclude), best = list.length ? list[0].t : null;
   if (best) best._breather = st.breather;
   return best;
 }
@@ -1246,6 +1317,7 @@ if ($('#splash') && $('#splash').addEventListener) { $('#splash').addEventListen
   try { const b = localStorage.getItem('abidj-birth'); if (b) $('#birth').value = b; } catch (e) {}
   annotateAll();
   try { const g = JSON.parse(localStorage.getItem('abidj-genre') || 'null'); if (g && g.set) { GP.mode = g.mode; GP.set = new Set(g.set.filter(x => GENRE_IDS.includes(x))); if (!GP.set.size) GP.mode = null; } } catch (e) {}
+  eraBounds(); try { const e = JSON.parse(localStorage.getItem('abidj-era') || 'null'); if (e && e.lo && e.hi) { ERA.lo = clamp(+e.lo, ERA.min, ERA.max); ERA.hi = clamp(+e.hi, ERA.min, ERA.max); ERA.mode = e.mode === 'only' || e.mode === 'prefer' ? e.mode : null; } } catch (e) {}
   renderGenres(); setTimeout(retagLibrary, 3000);
   renderLib(); renderQueue(); renderWishes(); renderHist(); renderRep(); updAnal(); updStatus(); pushLibGuests();
   requestAnimationFrame(loop);
