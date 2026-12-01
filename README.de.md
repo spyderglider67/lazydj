@@ -86,6 +86,8 @@ npm run dist     # macOS-.dmg bauen   ·   npm run dist:win → Windows-Installe
 6. **📱 Wünsche:** *Wunschsystem starten*, QR-Code zeigen; Gäste im selben WLAN. Optional einen Anlass eintragen (z. B. „40 Jahre Abi“) – er erscheint als Überschrift auf der Gäste-Seite.
 7. **🎛 DJ-Fernbedienung:** nach dem Start des Wunschsystems öffnen und den QR-Code nur mit dem **eigenen** Handy scannen.
 
+📖 **[Bedienungsanleitung](docs/BEDIENUNGSANLEITUNG.md)** – alle Funktionen, Tastenkürzel, Party-Checkliste, Problemlösungen.
+
 Mehr: [So funktioniert es](docs/SO-FUNKTIONIERT-ES.md) · [Fernbedienung](docs/FERNBEDIENUNG.md) · [DDJ-ERGO-Belegung](docs/MIDI-DDJ-ERGO.md) ·
 [Architektur](docs/ARCHITEKTUR.md) · [Änderungen](docs/CHANGELOG.md) · [Versionierung](docs/VERSIONIERUNG.md)
 

@@ -1,7 +1,9 @@
 # Offene Punkte (Stand v0.7.0, 03.11.2026)
 
-## 0. Songs bearbeiten (Zweig `feature/edit-tags`)
-- [ ] In der echten App testen: Rechtsklick/F2 → Dialog, Speichern, Cover/Bekanntheit werden neu gesucht
+## 0. Songs bearbeiten & Durchsuchen (v0.22.0)
+- [x] Durchsuchen-Baum in der echten App getestet (nach Fix der Ladereihenfolge)
+- [ ] Bearbeiten-Dialog (Rechtsklick/F2) in der echten App testen: Speichern, Cover/Bekanntheit werden neu gesucht
+- [ ] Bedienungsanleitung mit Screenshots ergänzen (optional)
 - [ ] Stufe 2 (optional): Änderungen auch in die Musikdatei schreiben (ID3/MP4/FLAC) – riskanter, erst nach Rückfrage
 
 ## 1. Test mit echter Hardware (bisher nur simuliert)

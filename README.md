@@ -89,6 +89,8 @@ npm run dist     # build a macOS .dmg   ·   npm run dist:win → Windows instal
 
 Taking over: move the crossfader, a fader or a knob at any time – LazyDJ hands over exactly at the current position and switches the automix off.
 
+📖 **[User guide](docs/en/USER-GUIDE.md)** – every feature, shortcuts, party checklist, troubleshooting.
+
 More: [How it works](docs/en/HOW-IT-WORKS.md) · [DJ remote](docs/en/REMOTE.md) · [Pioneer DDJ-ERGO mapping](docs/en/MIDI-DDJ-ERGO.md)
 
 ---

@@ -24,6 +24,7 @@ Commit-Nachrichten und Tag-Texte sind seit 30.11.2026 englisch (ältere wurden n
 | `v0.21.2` | 30.11.2026 | App-Symbol (Faultier) für Mac- und Windows-Builds sowie Dock/Taskleiste |
 | `v0.21.3` | 30.11.2026 | Download-Anleitung für GitHub (ZIP, Releases, git clone) |
 | `v0.21.4` | 01.12.2026 | macOS-Hinweis „Dennoch öffnen“, echte Clone-Adresse |
+| `v0.22.0` | 01.12.2026 | Durchsuchen-Baum, Songs bearbeiten (F2), Genre-„bevorzugen“ repariert (3 von 4), Bedienungsanleitung |
 | `v0.21.1` | 30.11.2026 | README mit Screenshots (EN/DE), Logo-Schriftzug-Farbe korrigiert |
 | `v0.21.0` | 30.11.2026 | Faultier-Maskottchen als Logo, Startbild beim App-Start, Logo oben links und in der Automix-Ansicht |
 | `v0.20.0` | 30.11.2026 | Tanzflächen-Sensor per Webcam (experimentell, standardmäßig aus): Stimmungs-Meldungen mit Tendenz, große Anzeige mit Emoji-Fontäne in der Automix-Ansicht, Wert pro Song, optional Automix-Reaktion. Sprung von 0.17 auf 0.20 auf Wunsch des Nutzers |
