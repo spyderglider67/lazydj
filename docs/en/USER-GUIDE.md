@@ -157,7 +157,7 @@ Button with the cover icon at the top: large cover flow with the current and nex
 - **Beat jump** ◀ 4B / ◀ 1B / 1B ▶ / 4B ▶ jumps by bars.
 - **LOOP** of 4 bars, **IN/OUT** for your own loops, **RELOOP**, **½** and **×2** halve/double.
 - **ECHO** and **◀ ▶** (echo length).
-- **Hot cues 1–8:** click sets or jumps, **Shift-click or right-click** deletes.
+- **Hot cues 1–8:** set and trigger them with the HOT CUE pads on the controller; markers appear in the waveform.
 - **Q** (top bar) = quantize: loops and cues snap to the beat.
 - **Drag the waveform:** position when stopped, scratch while playing; **mouse wheel** = pitch bend; **＋/−** zooms.
 
@@ -252,7 +252,6 @@ or sent**, no face or person recognition. Please inform your guests (e.g. with a
 | Remove from library | Delete / Backspace or right-click → 🗑 |
 | Add to playlist | drag a song or tree entry onto the playlist |
 | Only this genre | hold the genre chip or right-click |
-| Delete hot cue | Shift-click or right-click the pad |
 | Scratch / pitch bend | drag the waveform / mouse wheel over the waveform |
 | Knob to centre | double-click the knob |
 | Close dialog / automix view | Esc |
