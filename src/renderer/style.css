@@ -355,3 +355,21 @@ tr[draggable=true]{cursor:default}
 @keyframes spSpin{to{transform:rotate(360deg)}}
 @keyframes spFade{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
 .logo .logo-t{color:var(--tx)}.logo .logo-t span{color:var(--B)}
+
+/* ✏️ Song bearbeiten */
+.edlg{position:fixed;inset:0;z-index:80;background:#0008;display:flex;align-items:center;justify-content:center}
+.edbox{background:#1c1f26;border:1px solid #343947;border-radius:12px;box-shadow:0 16px 50px #000c;padding:16px 18px;width:min(440px,92vw);display:flex;flex-direction:column;gap:9px}
+.edbox h3{margin:0 0 2px;font-size:15px}.edbox .edpath{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-4px}
+.edbox label{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:8px}.edbox label span{color:var(--mut,#9aa3b2);font-size:12px}
+.edbox input{background:#12141a;border:1px solid #343947;border-radius:6px;color:inherit;padding:6px 8px;font:inherit}.edbox input:focus{outline:none;border-color:var(--B,#ff8a3d)}
+.edbox .hint{font-size:11px;line-height:1.4}.edbar{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+
+/* 📁 Durchsuchen: Baum in der Seitenleiste */
+.brtree{display:flex;flex-direction:column;font-size:12px}
+.brn{display:flex;align-items:center;gap:3px;padding:3px 6px 3px 4px;border-radius:5px;cursor:pointer;border:1px solid transparent;user-select:none}
+.brn:hover{background:#232833}.brn.act{background:var(--p3);border-color:var(--bd)}.brn.act span{color:var(--B)}
+.brn.cat{margin-top:1px}.brn.cat span{color:var(--tx)}
+.brn span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brn em{font-style:normal;color:var(--mu);font-size:10px}
+.brc{width:11px;flex:none;font-style:normal;color:var(--mu);text-align:center}.brc[data-tog="1"]:hover{color:var(--tx)}
+.brcrumb{display:inline-flex;align-items:center;gap:6px;background:#2a2116;border:1px solid #6b4a1f;border-radius:6px;padding:2px 4px 2px 8px;font-size:12px;max-width:340px;white-space:nowrap}
+.brcrumb>span{overflow:hidden;text-overflow:ellipsis;color:var(--B)}.brcrumb[hidden]{display:none}

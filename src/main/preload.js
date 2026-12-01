@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('api', {
   readInfos: (paths) => inv('read-infos', paths),
   coverGet: (p, dz) => inv('cover-get', p, dz),
   coverPut: (p, d) => inv('cover-put', p, d),
+  coverDrop: p => inv('cover-drop', p),
   importCancel: () => inv('import-cancel'),
   onImportProgress: (cb) => ipcRenderer.on('import-progress', (_e, p) => cb(p)),
   readFile: (p) => inv('read-file', p),

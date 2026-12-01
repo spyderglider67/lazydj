@@ -3,7 +3,7 @@ const { check, done, makeEnv, loadEngine, M } = require('./helpers');
 const path = require('path'), { createPopularity } = require(path.join(M, 'popularity.js')), { validate } = require(path.join(M, 'dj-remote.js'));
 function app() {
   const env = makeEnv({ quiet: true, worklet: false, api: { readFile: async () => ({ dur: 230 }) } });
-  const T = env.load(['analyzer.js', 'engine.js', 'app.js', 'midi.js'], 'this.T={lib:()=>lib,history:()=>history,queue:()=>queue,setAuto,autoTick,addItem,byId,familyOf,genreFamily,setGenre,GP,genreCounts,djSnapshot};').T;
+  const T = env.load(['analyzer.js', 'engine.js', 'app.js', 'midi.js'], 'this.T={lib:()=>lib,history:()=>history,queue:()=>queue,setAuto,autoTick,addItem,byId,familyOf,genreFamily,setGenre,GP,genreCounts,djSnapshot,pickNext,setQ:v=>{queue=v}};').T;
   return { env, T, ctx: env.ctx };
 }
 const song = (i, genre, x) => ({ id: i + 1, path: '/m/' + i, size: 1, mtime: 1, av: 2, status: 'ok', title: 'Song ' + i, artist: 'Artist ' + i, genre, bpm: 120 + (i % 6), firstBeat: .1, down: 0, phr: 0,
@@ -44,6 +44,19 @@ async function run(T, ctx, minutes) { for (let s = 0; s < minutes * 300; s++) { 
   const after = a.T.history().slice(n0 + 1).map(h => a.T.byId(h.id)), share = after.filter(t => a.T.genreFamily(t) === 'rock').length / after.length;
   check('Bevorzugt: ca. 3 von 4 Songs aus dem Genre (60–90 %)', share >= .6 && share <= .9, `(${Math.round(share * 100)} % von ${after.length})`);
   check('… mit Ausnahmen aus anderen Genres', after.some(t => a.T.genreFamily(t) !== 'rock'));
+  /* Realistische Bibliothek: kleines Genre (8 %), weniger bekannte Songs, gemischte Energie/Tonart – früher nur ca. 40–50 % */
+  { const b = app(); await new Promise(r => setTimeout(r, 30)); let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const GG = ['Pop', 'Pop', 'Pop', 'Rock', 'Rock', 'Dance', 'Dance', 'Schlager', 'Hip-Hop', 'R&B', 'Disco', 'NDW'];
+    for (let i = 0; i < 600; i++) { const g = GG[Math.floor(rnd() * GG.length)];
+      b.T.addItem(song(i, g, { artist: 'A' + Math.floor(rnd() * 300), bpm: 90 + rnd() * 50, key: (1 + Math.floor(rnd() * 12)) + (rnd() < .5 ? 'A' : 'B'), en: 2 + Math.floor(rnd() * 8),
+        pop: g === 'Disco' ? Math.floor(rnd() * 55) : Math.floor(rnd() * 100), year: 1970 + Math.floor(rnd() * 50) })); }
+    b.T.setGenre('disco', false); const res = [];
+    for (let r = 0; r < 4; r++) { b.T.setQ([]); let prev = null; const ex = new Set();
+      for (let k = 0; k < 12; k++) { const n = b.T.pickNext(prev, ex); if (!n) break; b.T.queue().push(n); ex.add(n.id); prev = n; } res.push(...b.T.queue()); }
+    const sh = res.filter(t => b.T.genreFamily(t) === 'disco').length / res.length;
+    check('Bevorzugt auch bei kleinem, wenig bekanntem Genre: 3 von 4 (70–80 %)', sh >= .7 && sh <= .8, `(${Math.round(sh * 100)} % von ${res.length})`);
+    const seqOk = res.slice(0, 12).map(t => b.T.genreFamily(t) === 'disco' ? 'G' : 'x').join('');
+    check('Muster: 3 Genre-Songs, dann eine Ausnahme', /^GGGxGGGxGGGx$/.test(seqOk), seqOk); }
   /* nur dieses Genre */
   const n1 = a.T.history().length; a.T.setGenre('house', true);
   check('Halten = nur dieses Genre', a.T.GP.mode === 'only' && a.T.GP.set.size === 1 && a.T.GP.set.has('house'));

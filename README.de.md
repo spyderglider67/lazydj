@@ -16,7 +16,7 @@ Gäste-Wünsche per QR-Code, Handy-Fernbedienung für den DJ und Unterstützung 
 | **Gäste** | QR-Code scannen, Bibliothek durchsuchen, Songs wünschen – automatisch eingeplant, mit deinem Veto |
 | **DJ-Fernbedienung** | alles vom Handy (nächster Song, Übergang jetzt, Übergangsstil, Genre, Crossfader, Filter) |
 | **Decks** | Keylock, Loops, Hot Cues (über das Pult), Quantize, Sync, Vorhören auf Kopfhörer (4-Kanal-Pulte), Fader wie am Mischpult |
-| **Bibliothek** | schneller Import mit Fortschritt (iCloud-sicher), Albumcover (aus Datei oder Deezer), Platzhalter-Tags wie „Track 01“ aus dem Dateinamen repariert, Songs entfernen/wiederherstellen, stündliche Sicherung |
+| **Bibliothek** | schneller Import mit Fortschritt (iCloud-sicher), Albumcover (aus Datei oder Deezer), Platzhalter-Tags wie „Track 01“ aus dem Dateinamen repariert, Durchsuchen-Baum (Ordner wie importiert, Jahrzehnt → Jahr, Genre → Jahrzehnt, Interpreten, Alben, zuletzt hinzugefügt, nie gespielt), Titel/Interpret/Jahr/Genre bearbeiten (Rechtsklick oder F2, Datei bleibt unverändert), Songs entfernen/wiederherstellen, stündliche Sicherung |
 | **Analyse** | BPM, Beatgrid, Tonart (Camelot), Energie, Intro/Outro, Refrain und Gesang – im Hintergrund |
 | **Automix-Ansicht** | Cover-Band im Vollbild (🖼 neben AUTOMIX): gespielte, laufende und nächste Albumcover – das Band wandert bei jedem Übergang von rechts nach links; ideal für den Beamer |
 | **Playlists** | eigene Playlists in der Seitenleiste (Rechtsklick oder Drag & Drop); in Reihenfolge in die Automix-Liste übernehmen oder den Automix nur daraus wählen lassen |
@@ -86,6 +86,8 @@ npm run dist     # macOS-.dmg bauen   ·   npm run dist:win → Windows-Installe
 6. **📱 Wünsche:** *Wunschsystem starten*, QR-Code zeigen; Gäste im selben WLAN. Optional einen Anlass eintragen (z. B. „40 Jahre Abi“) – er erscheint als Überschrift auf der Gäste-Seite.
 7. **🎛 DJ-Fernbedienung:** nach dem Start des Wunschsystems öffnen und den QR-Code nur mit dem **eigenen** Handy scannen.
 
+📖 **[Bedienungsanleitung](docs/BEDIENUNGSANLEITUNG.md)** – alle Funktionen, Tastenkürzel, Party-Checkliste, Problemlösungen.
+
 Mehr: [So funktioniert es](docs/SO-FUNKTIONIERT-ES.md) · [Fernbedienung](docs/FERNBEDIENUNG.md) · [DDJ-ERGO-Belegung](docs/MIDI-DDJ-ERGO.md) ·
 [Architektur](docs/ARCHITEKTUR.md) · [Änderungen](docs/CHANGELOG.md) · [Versionierung](docs/VERSIONIERUNG.md)
 
@@ -113,7 +115,7 @@ flowchart LR
     WL[deck-worklet.js<br/>AudioWorklet · WSOLA-Keylock]
     AN[analyzer.js<br/>Web Worker · BPM · Tonart · Struktur]
     MIDI[midi.js<br/>Web MIDI · Belegung · Soft-Takeover]
-    UI[i18n.js · amview.js · playlists.js · floor.js]
+    UI[i18n.js · amview.js · playlists.js · browse.js · floor.js]
   end
   PHONE1([Handys der Gäste]) -- QR / HTTP --> GS
   PHONE2([Handy des DJs]) -- geheimer Link / SSE --> GS
@@ -141,6 +143,7 @@ flowchart LR
 | `midi.js` | Web MIDI, DDJ-ERGO-Belegung, MIDI-Learn, LEDs, Soft-Takeover nach Automix-Bewegungen |
 | `i18n.js` | deutsche Quelltexte, Englisch per Wörterbuch + Muster, Live-Übersetzung im DOM (MutationObserver) |
 | `amview.js`, `playlists.js` | Cover-Band im Vollbild, Cover-Zwischenspeicher; Playlists und „Automix nur aus Playlist“ |
+| `browse.js` | Durchsuchen-Baum: Ordner (gemeinsamer Anfang zusammengezogen), Jahrzehnt/Jahr, Genre/Jahrzehnt, Interpreten/Alben A–Z, intelligente Listen; Knoten-ID → Filter der Bibliothek |
 | `floor.js` | Tanzflächen-Sensor: Bilddifferenz auf 160×90 Graustufen (Gesamthelligkeit herausgerechnet, Strobo-Bilder verworfen) → Aktivität + 8×5-Belegung → Wert 0–100; träge Stimmungsstufen mit Hysterese; Wert pro Song; optional Lernen je Genre/Jahrzehnt und früher Ausstieg |
 
 **Ein Übergang, Schritt für Schritt:** `autoTick()` (≈5×/s) → `pickNext()` bewertet die Kandidaten (Bekanntheit, Ziel-Energie der

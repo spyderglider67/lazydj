@@ -18,7 +18,7 @@ song requests from guests via QR code, a phone remote for the DJ and support for
 | **Decks** | keylock, loops, hot cues (via controller), quantize, sync, headphone pre-listening (4-channel controllers), real mixer-style faders |
 | **Analysis** | BPM, beat grid, key (Camelot), energy, intro/outro, chorus and vocals – runs in the background |
 | **Automix view** | full-screen cover flow (🖼 next to AUTOMIX): played, current and upcoming album covers – the band slides from right to left during each transition; great on a projector |
-| **Library** | fast import with progress (iCloud-aware), album covers (embedded or Deezer), placeholder tags like “Track 01” repaired from file names, remove/restore songs, hourly backups |
+| **Library** | fast import with progress (iCloud-aware), album covers (embedded or Deezer), placeholder tags like “Track 01” repaired from file names, browse tree (folders as imported, decade → year, genre → decade, artists, albums, recently added, never played), edit title/artist/year/genre (right-click or F2, file stays untouched), remove/restore songs, hourly backups |
 | **Playlists** | own playlists in the sidebar (right-click or drag & drop); add them to the automix list in order, or let the automix pick only from one playlist |
 | **Dance-floor sensor** | optional webcam (experimental): measures how full and active the dance floor is, shows witty mood messages with a trend (“Tumbleweed…” → “The house is on fire! 🔥”), big and animated in the automix view; can let the automix favour what works tonight and mix out earlier when the floor empties |
 | **Languages** | English and German, follows the system language, switch any time (button next to the logo) |
@@ -89,6 +89,8 @@ npm run dist     # build a macOS .dmg   ·   npm run dist:win → Windows instal
 
 Taking over: move the crossfader, a fader or a knob at any time – LazyDJ hands over exactly at the current position and switches the automix off.
 
+📖 **[User guide](docs/en/USER-GUIDE.md)** – every feature, shortcuts, party checklist, troubleshooting.
+
 More: [How it works](docs/en/HOW-IT-WORKS.md) · [DJ remote](docs/en/REMOTE.md) · [Pioneer DDJ-ERGO mapping](docs/en/MIDI-DDJ-ERGO.md)
 
 ---
@@ -115,7 +117,7 @@ flowchart LR
     WL[deck-worklet.js<br/>AudioWorklet · WSOLA keylock]
     AN[analyzer.js<br/>Web Worker · BPM · key · structure]
     MIDI[midi.js<br/>Web MIDI · mappings · soft takeover]
-    UI[i18n.js · amview.js · playlists.js · floor.js]
+    UI[i18n.js · amview.js · playlists.js · browse.js · floor.js]
   end
   PHONE1([Guest phones]) -- QR / HTTP --> GS
   PHONE2([DJ phone]) -- secret link / SSE --> GS
@@ -143,6 +145,7 @@ flowchart LR
 | `midi.js` | Web MIDI, DDJ-ERGO preset, MIDI learn, LEDs, soft takeover after automix moves |
 | `i18n.js` | German source texts, English via dictionary + patterns, live DOM translation (MutationObserver) |
 | `amview.js`, `playlists.js` | full-screen cover flow, cover cache; playlists and “automix only from playlist” |
+| `browse.js` | browse tree: folders (common prefix collapsed), decade/year, genre/decade, artists/albums A–Z, smart lists; node id → filter for the library |
 | `floor.js` | dance-floor sensor: frame differencing on 160×90 greyscale (global brightness removed, strobe frames dropped) → activity + 8×5 occupancy → score 0–100; slow mood levels with hysteresis; per-song score; optional learning per genre/decade and early mix-out |
 
 **A transition, step by step:** `autoTick()` (≈5×/s) → `pickNext()` scores candidates (popularity, target energy of the evening phase,
@@ -195,7 +198,7 @@ Full German to-do list: [docs/OFFENE-PUNKTE.md](docs/OFFENE-PUNKTE.md) · projec
 src/main/        Electron main process: window, files, tags, request server, DJ remote, QR codes, Deezer lookup
 src/renderer/    UI & audio: i18n.js, engine.js (decks, mixer, transitions), deck-worklet.js (keylock player),
                  analyzer.js (BPM/key/structure), app.js (library, automix, requests), midi.js (controller),
-                 amview.js (automix view & covers), playlists.js (playlists), floor.js (dance-floor sensor)
+                 amview.js (automix view & covers), playlists.js (playlists), browse.js (browse tree), floor.js (dance-floor sensor)
 src/data/        repertoire.csv – curated party hits 1976–2026 (role, energy, sing-along)
 test/            simulations without audio hardware (npm test)
 docs/            documentation (English in docs/en, German in docs/)

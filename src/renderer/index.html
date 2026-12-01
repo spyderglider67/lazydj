@@ -55,11 +55,13 @@
     <button data-v="hist">🕘 Verlauf <em id="nH">0</em></button>
     <button data-v="rep" title="Repertoire-Abgleich: welche Hits fehlen noch?">🎯 Repertoire <em id="nRep">0</em></button>
     <button data-v="setup">⚙ Setup <em id="ctlStat">🎛</em></button>
+    <div class="plhead"><span>DURCHSUCHEN</span></div>
+    <div class="brtree" id="brTree"></div>
     <div class="plhead"><span>PLAYLISTS</span><button id="plNew" class="small" title="Neue Playlist anlegen">＋</button></div>
     <div class="plist" id="plList"></div>
   </nav>
   <div class="view act" id="v-lib">
-    <div class="tools"><input id="q" type="search" placeholder="Suchen: Titel, Interpret, BPM, Key…"><button id="addFiles">＋ Dateien</button><button id="addFolder">＋ Ordner</button><span class="impbox" id="impBox" hidden><span class="impbar"><i id="impBar"></i></span><span id="impTxt"></span><button id="impStop" class="small" title="Import abbrechen – bereits eingelesene Songs bleiben erhalten">✕ Abbrechen</button></span><span class="hint">Doppelklick = auf freies Deck laden · Entf/Rechtsklick = entfernen</span></div>
+    <div class="tools"><span class="brcrumb" id="brCrumb" hidden>📂 <span></span><button id="brClear" class="small" title="Filter aufheben – ganze Bibliothek zeigen">✕</button></span><input id="q" type="search" placeholder="Suchen: Titel, Interpret, BPM, Key…"><button id="addFiles">＋ Dateien</button><button id="addFolder">＋ Ordner</button><span class="impbox" id="impBox" hidden><span class="impbar"><i id="impBar"></i></span><span id="impTxt"></span><button id="impStop" class="small" title="Import abbrechen – bereits eingelesene Songs bleiben erhalten">✕ Abbrechen</button></span><span class="hint">Doppelklick = auf freies Deck laden · Entf/Rechtsklick = entfernen</span></div>
     <div class="tbl" id="libTbl"></div>
   </div>
   <div class="view" id="v-auto">
@@ -159,6 +161,7 @@
 <script src="midi.js"></script>
 <script src="amview.js"></script>
 <script src="playlists.js"></script>
+<script src="browse.js"></script>
 <script src="floor.js"></script>
 </body>
 </html>
