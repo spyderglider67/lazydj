@@ -62,6 +62,10 @@ ipcMain.handle('cover-get', async (_e, p, dzUrl) => {
     return { none: true, why: why + ' · Deezer-Bild nicht ladbar', detail: fw, web: dzUrl }; }
   return { none: true, why };
 });
+ipcMain.handle('cover-drop', async (_e, p) => {               // ✏️ Titel geändert: zwischengespeichertes Cover vergessen (wird neu gesucht)
+  if (typeof p !== 'string' || !AUDIO.test(p)) return false;
+  try { await fs.promises.unlink(path.join(COVER_DIR(), coverKey(p) + '.jpg')); return true; } catch { return false; }
+});
 ipcMain.handle('cover-put', async (_e, p, dataUrl) => {      // verkleinertes JPEG (von der Oberfläche) speichern
   const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
   if (typeof p !== 'string' || !AUDIO.test(p) || !m || m[1].length > 600000) return false;

@@ -1,5 +1,9 @@
 # Offene Punkte (Stand v0.7.0, 03.11.2026)
 
+## 0. Songs bearbeiten (Zweig `feature/edit-tags`)
+- [ ] In der echten App testen: Rechtsklick/F2 → Dialog, Speichern, Cover/Bekanntheit werden neu gesucht
+- [ ] Stufe 2 (optional): Änderungen auch in die Musikdatei schreiben (ID3/MP4/FLAC) – riskanter, erst nach Rückfrage
+
 ## 1. Test mit echter Hardware (bisher nur simuliert)
 - [ ] Probelauf 1–2 h Automix mit eigener Musik – Anteil „Beat unsicher“ bei 80ern mit Live-Drums prüfen
 - [ ] DDJ-ERGO: Jog-Empfindlichkeit, Scratch (VINYL), LEDs, Kopfhörer-Vorhören (4 Kanäle unter ⚙ Setup?)

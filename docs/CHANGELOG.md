@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.22.0 – in Arbeit (Zweig `feature/edit-tags`) · Songs bearbeiten
+- **✏️ Titel, Interpret, Jahr, Genre bearbeiten:** Rechtsklick in der Bibliothek → „Titel/Interpret bearbeiten …“ oder **F2**; bei mehreren markierten Songs gemeinsame Felder (z. B. Interpret) auf einmal
+- Gespeichert nur in der LazyDJ-Bibliothek (Feld `edit` merkt die Handänderungen) – die Musikdatei bleibt unverändert; Import geänderter Dateien und „Tags & Genre neu einlesen“ überschreiben Handänderungen nicht
+- Nach Titel-/Interpret-Änderung: Bekanntheit, Deezer-Genre und Cover werden neu gesucht (nur Interpret + Titel, wenn Deezer-Cover erlaubt); zwischengespeichertes Cover wird verworfen
+
 ## 0.21.4 – stabile Version (01.12.2026) · Mac-Hinweis
 - README: macOS-Hinweis „Datenschutz & Sicherheit → Dennoch öffnen“ (ab macOS 15 hilft Rechtsklick → Öffnen nicht mehr); echte Clone-Adresse
 

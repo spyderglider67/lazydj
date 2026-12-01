@@ -16,7 +16,7 @@ Gäste-Wünsche per QR-Code, Handy-Fernbedienung für den DJ und Unterstützung 
 | **Gäste** | QR-Code scannen, Bibliothek durchsuchen, Songs wünschen – automatisch eingeplant, mit deinem Veto |
 | **DJ-Fernbedienung** | alles vom Handy (nächster Song, Übergang jetzt, Übergangsstil, Genre, Crossfader, Filter) |
 | **Decks** | Keylock, Loops, Hot Cues (über das Pult), Quantize, Sync, Vorhören auf Kopfhörer (4-Kanal-Pulte), Fader wie am Mischpult |
-| **Bibliothek** | schneller Import mit Fortschritt (iCloud-sicher), Albumcover (aus Datei oder Deezer), Platzhalter-Tags wie „Track 01“ aus dem Dateinamen repariert, Songs entfernen/wiederherstellen, stündliche Sicherung |
+| **Bibliothek** | schneller Import mit Fortschritt (iCloud-sicher), Albumcover (aus Datei oder Deezer), Platzhalter-Tags wie „Track 01“ aus dem Dateinamen repariert, Titel/Interpret/Jahr/Genre bearbeiten (Rechtsklick oder F2, Datei bleibt unverändert), Songs entfernen/wiederherstellen, stündliche Sicherung |
 | **Analyse** | BPM, Beatgrid, Tonart (Camelot), Energie, Intro/Outro, Refrain und Gesang – im Hintergrund |
 | **Automix-Ansicht** | Cover-Band im Vollbild (🖼 neben AUTOMIX): gespielte, laufende und nächste Albumcover – das Band wandert bei jedem Übergang von rechts nach links; ideal für den Beamer |
 | **Playlists** | eigene Playlists in der Seitenleiste (Rechtsklick oder Drag & Drop); in Reihenfolge in die Automix-Liste übernehmen oder den Automix nur daraus wählen lassen |

@@ -18,7 +18,7 @@ song requests from guests via QR code, a phone remote for the DJ and support for
 | **Decks** | keylock, loops, hot cues (via controller), quantize, sync, headphone pre-listening (4-channel controllers), real mixer-style faders |
 | **Analysis** | BPM, beat grid, key (Camelot), energy, intro/outro, chorus and vocals – runs in the background |
 | **Automix view** | full-screen cover flow (🖼 next to AUTOMIX): played, current and upcoming album covers – the band slides from right to left during each transition; great on a projector |
-| **Library** | fast import with progress (iCloud-aware), album covers (embedded or Deezer), placeholder tags like “Track 01” repaired from file names, remove/restore songs, hourly backups |
+| **Library** | fast import with progress (iCloud-aware), album covers (embedded or Deezer), placeholder tags like “Track 01” repaired from file names, edit title/artist/year/genre (right-click or F2, file stays untouched), remove/restore songs, hourly backups |
 | **Playlists** | own playlists in the sidebar (right-click or drag & drop); add them to the automix list in order, or let the automix pick only from one playlist |
 | **Dance-floor sensor** | optional webcam (experimental): measures how full and active the dance floor is, shows witty mood messages with a trend (“Tumbleweed…” → “The house is on fire! 🔥”), big and animated in the automix view; can let the automix favour what works tonight and mix out earlier when the floor empties |
 | **Languages** | English and German, follows the system language, switch any time (button next to the logo) |

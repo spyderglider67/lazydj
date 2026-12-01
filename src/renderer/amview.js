@@ -34,6 +34,11 @@ function amvTile(t) {
 function amvSetArt(t) { const el = AMV.tiles.get(t.id), u = COVERS.get(t.id); if (!el || !u || u === 'none' || u === 'pending') return;
   const art = el.querySelector('.amv-art'); if (art.dataset.u === u) return; art.dataset.u = u; art.style.background = `center/cover no-repeat url("${u}")`; art.textContent = ''; }
 
+function amvRetitle(items) {             // ✏️ nach dem Bearbeiten: Beschriftung und Cover der Kacheln erneuern
+  for (const t of items) { const el = AMV.tiles.get(t.id); if (!el) continue; const c = el.querySelector('.amv-cap');
+    if (c) { c.querySelector('b').textContent = t.title || ''; c.querySelector('span').textContent = t.artist || ''; }
+    if (!COVERS.has(t.id)) amvWantCover(t); }
+}
 /* ---------- Cover laden (nacheinander, damit nichts hängt) ---------- */
 const COVER_CB = new Map();              // Song-ID → Rückrufe, sobald das Cover da ist (Bibliothek, Decks, Automix-Ansicht)
 function coverWant(t, cb, urgent) {
