@@ -36,6 +36,29 @@ Läuft unter **Windows 10/11** und **macOS**. Kein Abo, keine Cloud – die Musi
 
 <sub>Aus dem echten HTML/CSS der App mit Beispieldaten erzeugt (`node docs/screenshots/make.js`).</sub>
 
+## Gäste-Wünsche & DJ-Fernbedienung
+Zwei kleine Webseiten, die LazyDJ im **lokalen WLAN** bereitstellt – keine App-Installation, keine Cloud, kein Konto. Gäste und du scannen einfach einen QR-Code.
+
+<p align="center">
+  <img src="docs/screenshots/guest-de.svg" width="320" alt="Gäste-Seite auf dem Handy: läuft gerade, passt gerade, suchen und wünschen">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/remote-de.svg" width="320" alt="DJ-Fernbedienung auf dem Handy: nächster Song, Übergang jetzt, Übergangsstil, Genre, beide Decks">
+</p>
+<p align="center"><sub><b>Links:</b> Gäste-Seite · <b>Rechts:</b> DJ-Fernbedienung (aus dem echten CSS und den Texten der Seiten erzeugt, <code>node docs/screenshots/make-phones.js</code>)</sub></p>
+
+**📱 Gäste-Wünsche** – *📱 Wünsche → Wunschsystem starten → QR groß anzeigen*
+- Gäste sehen, **was gerade läuft und was als Nächstes kommt**, eine Liste **„🔥 Passt gerade“** (Songs aus deiner Bibliothek, die zum laufenden Song und zur Stimmung passen) und können **deine ganze Bibliothek durchsuchen**.
+- Ein Tipp auf **Wünschen** schickt den Wunsch – auf Wunsch mit Namen. Wünschen sich mehrere denselben Song, zählen die Stimmen zusammen und er rückt nach vorn.
+- Mit **„Wünsche automatisch einplanen“** setzt der Automix jeden Wunsch an eine Stelle, an der Tempo, Tonart und Energie passen – kein harter Bruch. Ohne Haken entscheidest du in der Wunschliste (✓ einplanen · ⏭ als Nächstes · ✕ verwerfen).
+- Ein eingetragener **Anlass** (z. B. *„40 Jahre Abi – Jahrgang 1986“*) erscheint als Überschrift. Die Seite folgt der Handysprache (Deutsch/Englisch).
+- Fair und sicher: höchstens **3 Wünsche pro Gerät in 15 Minuten**, alle Eingaben werden geprüft, Namen nur für die laufende Sitzung gespeichert.
+
+**🎛 DJ-Fernbedienung** – *📱 Wünsche → 🎛 DJ-Fernbedienung*, mit dem **eigenen** Handy scannen und als Lesezeichen speichern
+- **🎛 Jetzt:** beide Decks live (Titel, Fortschritt, BPM, Restzeit), nächster Übergang mit Countdown, großes **⏭ Übergang jetzt**, **Stil des nächsten Übergangs** (Auto, Blend 16/32, Filter, Riser, Drop, Echo-Out, Cut), **Genre** (tippen = bevorzugen, halten = nur), Play/Pause, Echo-Out, Bass weg, Filter je Deck, Crossfader und Master, Automix an/aus.
+- **🔁 Liste:** Songs hochschieben, streichen oder ⛔ nie wieder automatisch. **🔎 Suchen:** ganze Bibliothek → ⏭ als Nächstes oder ＋ ans Ende. **📱 Wünsche:** annehmen, vorziehen oder verwerfen (Zahl zeigt offene Wünsche).
+- Fasst du einen Live-Regler an, übernimmst du einen laufenden Übergang ohne Sprung an der aktuellen Stelle.
+- Der Link enthält einen **geheimen Schlüssel** – diesen QR-Code nicht Gästen zeigen. Nach 20 Fehlversuchen wird ein Gerät 10 Minuten gesperrt. Mehr: [docs/FERNBEDIENUNG.md](docs/FERNBEDIENUNG.md).
+
 ---
 
 ## Schnellstart

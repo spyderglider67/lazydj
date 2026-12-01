@@ -1,6 +1,6 @@
 {
   "name": "lazydj",
-  "version": "0.22.0",
+  "version": "0.22.1",
   "description": "LazyDJ – DJ mixer & player with a smart automix that plays the party for you",
   "main": "src/main/main.js",
   "scripts": {

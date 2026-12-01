@@ -36,6 +36,29 @@ Runs on **Windows 10/11** and **macOS**. No subscription, no cloud: your music s
 
 <sub>Rendered from the app's real HTML/CSS with sample data (`node docs/screenshots/make.js`).</sub>
 
+## Guest requests & DJ remote
+Two small web pages that LazyDJ serves in your **local Wi-Fi** – no app to install, no cloud, no account. Guests and you just scan a QR code.
+
+<p align="center">
+  <img src="docs/screenshots/guest-en.svg" width="320" alt="Guest page on a phone: now playing, songs that fit right now, search and request">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/remote-en.svg" width="320" alt="DJ remote on a phone: next song, mix now, transition style, genre, both decks">
+</p>
+<p align="center"><sub><b>Left:</b> guest page · <b>Right:</b> DJ remote (rendered from the pages' real CSS and texts, <code>node docs/screenshots/make-phones.js</code>)</sub></p>
+
+**📱 Guest requests** – *📱 Requests → Start request system → Show QR large*
+- Guests see **what's playing and what's next**, a list **“🔥 Fits right now”** (songs from your library that fit the current song and mood) and can **search your whole library**.
+- One tap on **Request** sends the wish – optionally with a name. If several guests request the same song, its votes add up and it moves forward.
+- With **“Plan requests automatically”** the automix places each request at a spot where tempo, key and energy fit – not as a hard jump. Without it, you decide in the request list (✓ plan · ⏭ next · ✕ reject).
+- An **occasion** you enter (e.g. *“Class of ’86 – 40th reunion”*) is shown as the page heading. The page follows the phone's language (German/English).
+- Fair and safe: max. **3 requests per device in 15 minutes**, every input is validated, names are only kept for the running session.
+
+**🎛 DJ remote** – *📱 Requests → 🎛 DJ remote*, scan with **your own** phone and bookmark it
+- **🎛 Now:** both decks live (title, progress, BPM, time left), next transition with countdown, big **⏭ Mix now**, **style of the next transition** (Auto, Blend 16/32, Filter, Riser, Drop, Echo-Out, Cut), **genre** (tap = prefer, hold = only), play/pause, echo-out, bass kill, filter per deck, crossfader and master, automix on/off.
+- **🔁 Queue:** move songs up, strike them, or ⛔ never play again automatically. **🔎 Search:** whole library → ⏭ up next or ＋ to the end. **📱 Requests:** accept, prioritise or reject wishes (badge shows open ones).
+- Grabbing a live control takes over the running transition smoothly at its current position.
+- The link contains a **secret key** – don't show this QR code to guests. After 20 wrong attempts a device is locked for 10 minutes. More: [docs/en/REMOTE.md](docs/en/REMOTE.md).
+
 ---
 
 ## Quick start

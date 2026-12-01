@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="418" height="828" viewBox="0 0 418 828">
+<rect x="1" y="1" width="416" height="826" rx="46" fill="#000" stroke="#3a3f4b" stroke-width="2"/>
+<foreignObject x="14" y="14" width="390" height="800"><div xmlns="http://www.w3.org/1999/xhtml" class="ph" style="width:390px;height:800px;overflow:hidden;position:relative;border-radius:34px;box-sizing:border-box">
+<style><![CDATA[
+.ph{margin:0;font:16px system-ui,sans-serif;background:#0b0c10;color:#e8eaf0;padding:16px;max-width:520px;margin:auto}
+h1{font-size:22px;margin:8px 0}p{color:#8a91a5;margin:0 0 14px}
+.now{background:#16181f;border:1px solid #2a2e3a;border-radius:12px;padding:10px 12px;margin-bottom:14px}.now b{color:#ff8a1f}.now small{color:#8a91a5;display:block;margin-top:4px}
+input{width:100%;padding:12px;margin-bottom:10px;border-radius:10px;border:1px solid #2a2e3a;background:#16181f;color:#e8eaf0;font-size:16px;box-sizing:border-box}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #2a2e3a}.row small{color:#8a91a5;display:block}
+button{background:#ff8a1f;color:#1a0d00;border:0;border-radius:8px;padding:8px 12px;font-weight:700;font-size:15px}
+button:disabled{opacity:.4}h2{font-size:17px;margin:16px 0 2px}.sub{font-size:13px;margin:0 0 4px}
+#sug .row{background:#16181f;border:1px solid #2a2e3a;border-radius:10px;padding:10px 12px;margin-bottom:8px}#msg{margin:10px 0;min-height:22px;color:#4ade80}#msg.err{color:#f87171}
+#lang{position:absolute;top:12px;right:12px;background:#16181f;color:#8a91a5;border:1px solid #2a2e3a;font-size:12px;padding:4px 8px}
+ .ph{padding:52px 16px 16px;max-width:none;margin:0} #lang{top:56px;right:16px} input{display:block}]]></style><button id="lang">English</button>
+<h1>🎶 Wünsch dir was!</h1><p id="event">40 Jahre Abi – Jahrgang 1986</p>
+<div class="now"><div>Läuft gerade: <b translate="no">Gala – Freed From Desire</b></div><small translate="no">Gleich: Take On Me · Rhythm Is a Dancer · Mr. Vain</small></div>
+<div id="sugbox"><h2>🔥 Passt gerade</h2><p class="sub">Songs, die gut zur aktuellen Stimmung passen – einfach antippen</p><div id="sug">
+<div class="row"><span translate="no">Rhythm Is a Dancer<small>Snap! · 1992</small></span><button>Wünschen</button></div><div class="row"><span translate="no">Major Tom (völlig losgelöst)<small>Peter Schilling · 1983</small></span><button>Wünschen</button></div><div class="row"><span translate="no">Sweet Dreams (Are Made of This)<small>Eurythmics · 1983</small></span><button>Wünschen</button></div></div></div>
+<h2>🔎 Selbst suchen</h2>
+<input id="n" value="Sabine" placeholder="Dein Name (optional)"/><input id="q" value="dancing" placeholder="Song oder Interpret suchen…"/>
+<div id="msg">Danke! „Dancing Queen“ ist beim DJ angekommen 🎉</div><div id="r">
+<div class="row"><span translate="no">Dancing Queen<small>ABBA · 1976</small></span><button disabled="disabled">Wünschen</button></div><div class="row"><span translate="no">Dancing with Tears in My Eyes<small>Ultravox · 1984</small></span><button>Wünschen</button></div><div class="row"><span translate="no">Dancing in the Dark<small>Bruce Springsteen · 1984</small></span><button>Wünschen</button></div><div class="row"><span translate="no">Dancing On the Ceiling<small>Lionel Richie · 1986</small></span><button>Wünschen</button></div></div></div></foreignObject>
+<rect x="154" y="22" width="110" height="26" rx="13" fill="#000"/></svg>

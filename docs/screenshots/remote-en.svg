@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="418" height="828" viewBox="0 0 418 828">
+<rect x="1" y="1" width="416" height="826" rx="46" fill="#000" stroke="#3a3f4b" stroke-width="2"/>
+<foreignObject x="14" y="14" width="390" height="800"><div xmlns="http://www.w3.org/1999/xhtml" class="ph" style="width:390px;height:800px;overflow:hidden;position:relative;border-radius:34px;box-sizing:border-box">
+<style><![CDATA[
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}.ph{margin:0;background:#0b0c10;color:#e6e8ee;font:15px/1.35 -apple-system,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 12px;background:#121418;border-bottom:1px solid #000}
+header b{font-weight:800;letter-spacing:.1em}header b span{color:#ff8a1f}.dot{width:9px;height:9px;border-radius:50%;background:#ff5a5a}.dot.on{background:#3ddc84}
+.sp{flex:1}button{font:inherit;color:#e6e8ee;background:linear-gradient(#2a2e38,#20232b);border:1px solid #343947;border-radius:10px;padding:10px 12px;touch-action:manipulation}
+button:active{transform:scale(.97)}button.on{background:linear-gradient(#45f09a,#1fb866);color:#03200f;border-color:#45f09a;font-weight:700}
+button.big{width:100%;padding:16px;font-size:18px;font-weight:800;background:linear-gradient(#ff9a3a,#e07510);color:#1a0d00;border-color:#ff9a3a}
+button.sm{padding:6px 10px;font-size:13px}button.warn.on{background:linear-gradient(#ff7a7a,#c43c3c);color:#fff;border-color:#ff7a7a}
+main{padding:10px 10px 84px}.v{display:none}.v.act{display:block}
+.card{background:#16181d;border:1px solid #2a2e38;border-radius:14px;padding:12px;margin-bottom:10px}
+.deck{border-left:4px solid #2f9bff}.deck.B{border-left-color:#ff8a1f}.deck.live{box-shadow:0 0 0 1px #3ddc8455 inset}
+.dt{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.da{color:#8a91a5;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px}.row>*{flex:1}.meta{display:flex;justify-content:space-between;color:#8a91a5;font:13px ui-monospace,Menlo,monospace;margin-top:6px}
+.bar{height:6px;background:#0a0b0e;border-radius:3px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:#2f9bff}.B .bar i{background:#ff8a1f}
+input[type=range]{width:100%;height:34px;accent-color:#d8dce6}label.l{font-size:12px;color:#8a91a5;display:block;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{flex:none;padding:8px 11px;font-size:14px}
+.next{font-size:14px;color:#ffc94a;margin-bottom:8px;min-height:20px}.next b{color:#e6e8ee}
+.li{display:flex;gap:8px;align-items:center;padding:9px 2px;border-bottom:1px solid #22252d}.li .tx{flex:1;min-width:0}.li .tx div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li small{color:#8a91a5}.tag{font-size:11px;border:1px solid #343947;border-radius:9px;padding:0 6px;margin-left:4px;color:#8a91a5}
+input[type=search]{width:100%;padding:12px;border-radius:12px;border:1px solid #2a2e38;background:#16181d;color:#e6e8ee;font-size:16px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#121418;border-top:1px solid #000;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;background:none;padding:12px 4px;font-size:13px;color:#8a91a5}nav button.act{color:#ff8a1f;font-weight:700}
+.badge{background:#ff8a1f;color:#1a0d00;border-radius:9px;padding:0 6px;font-size:11px;margin-left:3px}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#ffc94a;color:#221;padding:8px 14px;border-radius:10px;font-weight:700;display:none;z-index:9}
+.empty{color:#8a91a5;padding:14px 4px}
+ .ph{padding-top:40px;background:#121418} .ph main{background:#0b0c10;height:100%} .ph nav{position:absolute;padding-bottom:14px} .ph nav button{white-space:nowrap} .ph header{position:relative}]]></style><header><b>LAZY<span>·</span>DJ</b><span class="dot on"></span><span class="sp"></span><button class="sm on">AUTOMIX</button></header>
+<main><section class="v act"><div class="card"><div class="next">Up next: <b translate="no">Take On Me</b> · in 1:12 · Blend 16 bars + bass swap</div>
+<button class="big">⏭ Mix now</button><div class="chips"><button class="on">Auto</button><button>Blend 16</button><button>Blend 32</button><button>Filter</button><button>Riser</button><button>Drop</button><button>Echo-Out</button><button>Cut</button></div>
+<label class="l">GENRE · tap: prefer · hold: only</label><div class="chips"><button>All</button><button class="on">Pop (812)</button><button class="on">Dance &amp; House (640)</button><button>Rock (530)</button><button>German &amp; NDW (214)</button><button>Schlager &amp; party (95)</button><button>Disco &amp; Italo (88)</button></div></div>
+<div class="card deck A live"><div class="dt" translate="no">A · Freed From Desire</div><div class="da" translate="no">Gala</div>
+<div class="bar"><i style="width:64%"></i></div><div class="meta"><span>129.0 BPM</span><span>-1:31</span></div>
+<div class="row"><button class="pl on">❚❚ Pause</button><button class="eo sm">Echo-Out</button><button class="lk sm warn">Bass kill</button><button class="bn sm" style="flex:none">⛔</button></div>
+<label class="l">FILTER A (left low-pass · right high-pass)</label><input type="range" class="fl" min="0" max="1000" value="500"/></div><div class="card deck B"><div class="dt" translate="no">B · Take On Me</div><div class="da" translate="no">a-ha</div>
+<div class="bar"><i style="width:0%"></i></div><div class="meta"><span>84.4 BPM</span><span>-3:48</span></div>
+<div class="row"><button class="pl">▶ Play</button><button class="eo sm">Echo-Out</button><button class="lk sm warn">Bass kill</button><button class="bn sm" style="flex:none">⛔</button></div>
+<label class="l">FILTER B (left low-pass · right high-pass)</label><input type="range" class="fl" min="0" max="1000" value="500"/></div>
+<div class="card"><label class="l">CROSSFADER A ◄ ► B</label><input type="range" min="0" max="1000" value="80"/><label class="l">MASTER</label><input type="range" min="0" max="1000" value="800"/></div>
+</section></main><nav><button class="act">🎛 Now</button><button>🔁 Queue</button><button>🔎 Search</button><button>📱 Requests<span><span class="badge">2</span></span></button></nav></div></foreignObject>
+<rect x="154" y="22" width="110" height="26" rx="13" fill="#000"/></svg>
