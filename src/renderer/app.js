@@ -675,7 +675,7 @@ const GENRE_FAMILIES = [
 ];
 const GENRE_LABEL = Object.fromEntries([...GENRE_FAMILIES.map(([id, l]) => [id, l]), ['other', 'Sonstige']]);
 const GENRE_IDS = [...new Set(GENRE_FAMILIES.map(f => f[0])), 'other'];
-const GENRE = { share: .75, bonusHigh: 2.2, bonusLow: -1.2, window: 4 };  // „deutlich, mit Ausnahmen“: ca. 3 von 4 Songs – ist das Soll erreicht, darf (soll) ein anderes Genre kommen
+const GENRE = { share: .75, window: 4 };  // „deutlich, mit Ausnahmen“: 3 Songs aus dem Genre, dann bewusst einer aus einem anderen → 3 von 4
 function familyOf(g) {                 // „Pop, Dance“ (Deezer-Liste): das zuerst genannte Genre zählt
   g = String(g || ''); if (!g.trim()) return null;
   for (const part of g.split(/\s*[,;]\s*/)) for (const [id, , re] of GENRE_FAMILIES) if (part && re.test(part)) return id;
@@ -691,9 +691,9 @@ const NEAR = new Set(['pop|rock', 'pop|disco', 'pop|house', 'pop|ndw', 'pop|rnb'
   'disco|rnb', 'disco|schlager', 'rnb|hiphop', 'ndw|schlager', 'ndw|rock', 'rock|metal', 'rock|calm', 'calm|rnb']);
 function genreJump(a, b) { if (!a || !b) return false; const x = genreFamily(a), y = genreFamily(b); if (x === y || x === 'other' || y === 'other') return false; return !NEAR.has(`${x}|${y}`) && !NEAR.has(`${y}|${x}`); }
 const GP = { mode: null, set: new Set(), warned: false };              // Genre-Wahl im Automix
-function genreShare() {                                                 // Anteil des Wunsch-Genres in den letzten Songs (gespielt + geplant)
-  const seq = [...history.map(h => byId(h.id)), ...queue].filter(Boolean).slice(-GENRE.window);
-  return seq.length ? seq.filter(t => GP.set.has(genreFamily(t))).length / seq.length : 0;
+function genreExceptionDue() {                                          // bevorzugt: nach 3 Genre-Songs am Stück darf eine Ausnahme kommen → 3 von 4
+  const n = Math.round(GENRE.window * GENRE.share) || 1, seq = [...history.map(h => byId(h.id)), ...queue].filter(Boolean).slice(-n);
+  return seq.length === n && seq.every(t => GP.set.has(genreFamily(t)));
 }
 function genreCounts() { const c = Object.fromEntries(GENRE_IDS.map(id => [id, 0])); for (const t of lib) if (t.status === 'ok' && !t.ban) c[genreFamily(t)]++; return GENRE_IDS.map(id => ({ id, label: GENRE_LABEL[id], n: c[id] })); }
 function setGenre(g, only) {
@@ -779,14 +779,15 @@ function pickNext(prev, exclude) {
   const poolP = typeof plPoolPaths === 'function' ? plPoolPaths() : null;           // 🎯 Automix nur aus einer Playlist
   let cands = lib.filter(t => t.status === 'ok' && !played.has(t.id) && !exclude.has(t.id) && !excluded(t) && !workUsed(t, used));
   if (poolP) { const c = cands.filter(t => poolP.has(t.path)); if (c.length) cands = c; else if (!PLS.poolWarned) { PLS.poolWarned = true; toast('Playlist ist durchgespielt – Automix spielt jetzt aus der ganzen Bibliothek'); } }
-  let src = cands;
-  if (GP.mode === 'only' && GP.set.size) {                            // „nur dieses Genre“
-    const g = cands.filter(t => GP.set.has(genreFamily(t))); if (g.length) src = g; else if (!GP.warned) { GP.warned = true; toast('Keine passenden Songs mehr im gewählten Genre – spiele gemischt'); }
-  }
+  let src = cands, narrow = false;
+  const wantG = GP.set.size && (GP.mode === 'only' || (GP.mode === 'prefer' && !genreExceptionDue()));   // bevorzugt: 3 Genre-Songs, dann eine Ausnahme
+  if (wantG) {
+    const g = cands.filter(t => GP.set.has(genreFamily(t))); if (g.length) { src = g; narrow = true; }
+    else if (!GP.warned) { GP.warned = true; toast('Keine passenden Songs mehr im gewählten Genre – spiele gemischt'); }
+  } else if (GP.mode === 'prefer' && GP.set.size) { const o = cands.filter(t => !GP.set.has(genreFamily(t))); if (o.length) src = o; }   // Ausnahme-Platz: bewusst ein anderes Genre
   let thr = st.base >= 7 ? POP.peak : POP.warm, pool;                // Hauptzeit: nur bekannte Songs
-  const minPool = GP.mode === 'only' ? 8 : POP.minPool;
+  const minPool = narrow ? 8 : POP.minPool;                          // im Genre: Bekanntheits-Schwelle eigens senken, sonst fallen kleine Genres heraus
   for (;;) { pool = src.filter(t => t.fav || (known(t) ?? POP.unknownAs) >= thr); if (pool.length >= minPool || thr <= 0) break; thr -= 10; }
-  const prefBonus = GP.mode === 'prefer' && GP.set.size ? (genreShare() < GENRE.share ? GENRE.bonusHigh : GENRE.bonusLow) : 0;
   let best = null, bs = 1e9;
   for (const t of pool) {
     let s = djScore(t, st); const k = known(t) ?? POP.unknownAs;
@@ -794,7 +795,6 @@ function pickNext(prev, exclude) {
     else s += Math.abs(k - 55) / 50 * POP.weight * .6 + (k >= POP.saveTop && !t.fav ? POP.saveTopPenalty : 0);   // Warm-up: bekannt, aber Knaller aufheben
     if (t.fav) s -= POP.favBonus;
     if (typeof FLOOR !== 'undefined' && FLOOR.react && FLOOR.on) s += floorBonus(FLOOR.learn, t);   // experimentell: was heute gut ankommt
-    if (prefBonus && GP.set.has(genreFamily(t))) s -= prefBonus;     // bevorzugtes Genre: ca. 3 von 4 Songs
     if (s < bs) { bs = s; best = t; }
   }
   if (best) best._breather = st.breather;
