@@ -128,6 +128,12 @@ Auf der Party ist dafür kein Internet nötig.
 - **Antippen = bevorzugen:** 3 Songs aus dem Genre, dann eine Ausnahme (3 von 4). Mehrere Genres kombinierbar.
 - **Gedrückt halten oder Rechtsklick = nur dieses Genre** (🔒). Ist das Genre durchgespielt, mischt der Automix wieder und meldet es.
 - **Alle** hebt die Wahl auf.
+
+### Ära wählen (ÄRA-Schieber oben, rechts neben den Genres)
+- **Griffe ziehen** = Jahrzehnte von–bis **bevorzugen** (3 von 4 Songs), z. B. 80er–90er. Der Knopf daneben zeigt den Bereich.
+- **Knopf** klicken: bevorzugt → **🔒 nur** diese Jahrzehnte → alle Jahre. **Rechtsklick** hebt auf.
+- Wirkt **zusammen mit dem Genre**: Pop bevorzugt + 80er bevorzugt = meist Pop aus den 80ern; Rock „nur“ + 80er „nur“ = ausschließlich Rock aus den 80ern.
+- Solange eine Ära gewählt ist, tritt die Kern-Ära aus dem Jahrgang zurück – deine Wahl hat Vorrang. Auch die 💡 Vorschläge berücksichtigen sie.
 - Gäste-Wünsche laufen unabhängig vom Genre.
 
 ### Was der Automix beachtet

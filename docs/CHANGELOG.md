@@ -2,7 +2,10 @@
 
 *English: [CHANGELOG.md](../CHANGELOG.md)*
 
-## 0.23.0 – in Arbeit (Zweig `feature/suggestions`) · Vorschläge beim manuellen Mixen
+## 0.23.0 – in Arbeit (Zweige `feature/suggestions`, `feature/era`) · Vorschläge beim manuellen Mixen, Ära-Schieber
+- **📅 ÄRA-Schieber** oben neben den Genres: Jahrzehnte von–bis mit zwei Griffen; ziehen = bevorzugen (3 von 4 Songs), Knopf: bevorzugt → 🔒 nur → alle, Rechtsklick hebt auf; Enden aus der Bibliothek; gespeichert
+- Genre und Ära wirken zusammen (bevorzugt: 3 von 4 erfüllen beides; „nur“ als harter Filter); bei gewählter Ära tritt die Kern-Ära des Jahrgangs zurück; Vorschläge nutzen beides als Bonus
+- Fix Vorschläge: der eben ausgeblendete Song auf dem anderen Deck galt fälschlich als „nächster“
 - **💡 Vorschläge** in der Bibliothek: Liste wird schmaler, rechts „Passt als Nächstes“ – Bezug laufender Song (bzw. der schon geladene nächste), bewertet wie der Automix (`rankNext`): Stimmung/Party-Zeit, Jahrgang, Tempo, Tonart, Energie, Bekanntheit, Genre-Wahl, Playlist-Pool; ohne Zufall
 - Tanzflächen-Sensor (sobald er läuft): leere Fläche → sichere Hits, volle Fläche → Richtung halten und Energie +1, Gelerntes (Genre/Jahrzehnt) nach vorn
 - Doppelklick/▶ = auf das freie Deck, 🎧 = 30 s ab dem Refrain im Kopfhörer vorhören (eigener Player auf dem Kopfhörer-Bus, nur im 4-Kanal-Modus)

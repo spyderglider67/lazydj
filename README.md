@@ -15,6 +15,7 @@ song requests from guests via QR code, a phone remote for the DJ and support for
 | **Visible automix** | crossfader, EQ and filter move on screen while the automix mixes; touch anything to take over smoothly |
 | **Guests** | scan a QR code, search your library, request songs – planned in automatically, with your veto |
 | **DJ remote** | control everything from your phone (next song, mix now, transition style, genre, crossfader, filter) |
+| **Genre & era** | genre chips plus an ERA slider (decades from–to): prefer (3 out of 4 songs) or “only”, combinable – e.g. 80s rock |
 | **Manual mixing help** | 💡 suggestions next to the library: what fits next to the playing song – rated like the automix (party time, audience, tempo, key, genre, dance floor); load with a double-click, pre-listen on headphones |
 | **Decks** | keylock, loops, hot cues (via controller), quantize, sync, headphone pre-listening (4-channel controllers), real mixer-style faders |
 | **Analysis** | BPM, beat grid, key (Camelot), energy, intro/outro, chorus and vocals – runs in the background |

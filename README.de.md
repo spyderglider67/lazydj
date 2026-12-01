@@ -15,6 +15,7 @@ Gäste-Wünsche per QR-Code, Handy-Fernbedienung für den DJ und Unterstützung 
 | **Sichtbarer Automix** | Crossfader, EQ und Filter bewegen sich mit; Anfassen übernimmt ohne Pegelsprung |
 | **Gäste** | QR-Code scannen, Bibliothek durchsuchen, Songs wünschen – automatisch eingeplant, mit deinem Veto |
 | **DJ-Fernbedienung** | alles vom Handy (nächster Song, Übergang jetzt, Übergangsstil, Genre, Crossfader, Filter) |
+| **Genre & Ära** | Genre-Chips plus ÄRA-Schieber (Jahrzehnte von–bis): bevorzugen (3 von 4 Songs) oder „nur“, kombinierbar – z. B. Rock aus den 80ern |
 | **Hilfe beim manuellen Mixen** | 💡 Vorschläge neben der Bibliothek: was zum laufenden Song passt – bewertet wie der Automix (Party-Zeit, Publikum, Tempo, Tonart, Genre, Tanzfläche); Doppelklick lädt, 🎧 hört im Kopfhörer vor |
 | **Decks** | Keylock, Loops, Hot Cues (über das Pult), Quantize, Sync, Vorhören auf Kopfhörer (4-Kanal-Pulte), Fader wie am Mischpult |
 | **Bibliothek** | schneller Import mit Fortschritt (iCloud-sicher), Albumcover (aus Datei oder Deezer), Platzhalter-Tags wie „Track 01“ aus dem Dateinamen repariert, Durchsuchen-Baum (Ordner wie importiert, Jahrzehnt → Jahr, Genre → Jahrzehnt, Interpreten, Alben, zuletzt hinzugefügt, nie gespielt), Titel/Interpret/Jahr/Genre bearbeiten (Rechtsklick oder F2, Datei bleibt unverändert), Songs entfernen/wiederherstellen, stündliche Sicherung |

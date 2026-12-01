@@ -3,6 +3,8 @@
 ## 0a. 💡 Vorschläge beim manuellen Mixen (Zweig `feature/suggestions`)
 - [ ] In der echten App testen: Vorschläge zu laufendem Song, Laden per Doppelklick, 🎧 Vorhören im 4-Kanal-Modus
 - [ ] Idee: Tanzflächen-Reaktion (leer → sichere Hits) auch für den Automix übernehmen
+- [ ] ÄRA-Schieber in der echten App testen (Ziehen, Knopf bevorzugt → nur → alle)
+- [ ] Ära auch auf der DJ-Fernbedienung wählbar machen
 
 ## 0. Songs bearbeiten & Durchsuchen (v0.22.0)
 - [x] Durchsuchen-Baum in der echten App getestet (nach Fix der Ladereihenfolge)
