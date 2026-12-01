@@ -40,6 +40,11 @@ const { check, done, makeEnv } = require('./helpers');
   const p = T.plCreate('80er', T.brSongs('dec:1980').map(t => t.path)); check('Als Playlist anlegen: alle Songs des Knotens', p.paths.length === 3);
   const win = T.brFolders([{ path: 'C:\\Musik\\Party\\x.mp3' }, { path: 'C:\\Musik\\Party\\Sub\\y.mp3' }, { path: 'C:\\Musik\\Ruhig\\z.mp3' }]);
   check('Windows-Pfade', win.length === 1 && win[0].full === 'C:\\Musik' && win[0].n === 3 && T.brTest('dir:C:\\Musik\\Party')({ path: 'C:\\Musik\\Party\\Sub\\y.mp3' }));
+  /* Ladereihenfolge wie in Electron: Bibliothek schon angezeigt, bevor browse.js geladen ist → Baum muss trotzdem erscheinen */
+  { const e2 = makeEnv({ quiet: true, worklet: false, api: { readFile: async () => ({ dur: 230 }), libLoad: async () => S.map(([path, title, artist, year], i) => ({ id: i + 1, path, size: 1, mtime: 1, title, artist, year, status: 'ok' })) } });
+    e2.load(['analyzer.js', 'engine.js', 'app.js', 'midi.js', 'amview.js', 'playlists.js']); await new Promise(r => setTimeout(r, 50));
+    const B = e2.load(['browse.js'], 'this.B={BR,lib:()=>lib}').B; await new Promise(r => setTimeout(r, 10));
+    check('Baum erscheint auch, wenn browse.js nach dem ersten Anzeigen der Bibliothek lädt', B.lib().length === 6 && /data-br="cat:dir"/.test(B.BR.html) && /cat:dec/.test(B.BR.html)); }
   T.setLang('en'); check('Englisch', T.tx('📅 Jahrzehnte') === '📅 Decades' && T.tx('1980er') === '1980s' && T.tx('📋 Als Playlist anlegen (3)') === '📋 Create playlist (3)');
   done();
 })();

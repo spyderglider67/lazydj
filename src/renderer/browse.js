@@ -149,3 +149,6 @@ function brToggle(id) { BR.open.has(id) ? BR.open.delete(id) : BR.open.add(id); 
   const lb = $('.side>button[data-v=lib]'); if (lb && lb.addEventListener) lb.addEventListener('click', () => { if (BR.sel) brSelect(null, true); });   // „Bibliothek“ = alles zeigen
   const x = $('#brClear'); if (x) x.onclick = () => brSelect(null, true);
 })();
+// Baum sofort zeichnen: start() in app.js kann die Bibliothek schon angezeigt haben, bevor diese Datei geladen war
+try { brRender(); } catch (e) { console.error('Durchsuchen:', e); }
+setTimeout(() => { BR.html = ''; brRender(); }, 0);
