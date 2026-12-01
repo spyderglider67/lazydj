@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.21.4 – stabile Version (01.12.2026) · Mac-Hinweis
+- README: macOS-Hinweis „Datenschutz & Sicherheit → Dennoch öffnen“ (ab macOS 15 hilft Rechtsklick → Öffnen nicht mehr); echte Clone-Adresse
+
 ## 0.21.3 – stabile Version (30.11.2026) · Download-Anleitung
 - **Installationsanleitung korrigiert** (README EN/DE, Windows-Anleitungen): woher die ZIP kommt (GitHub „Code → Download ZIP“, Releases/Tags oder `git clone`); entpackter Ordner heißt z. B. `lazydj-main`
 
