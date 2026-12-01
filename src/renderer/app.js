@@ -718,6 +718,7 @@ function setEra(lo, hi, mode) {
   GP.warned = false;
   try { localStorage.setItem('abidj-era', JSON.stringify({ mode: ERA.mode, lo: ERA.lo, hi: ERA.hi })); } catch (e) {}
   renderEra();
+  if (typeof sgRefresh === 'function') sgRefresh();
   toast(ERA.mode === 'only' ? `📅 Nur noch: ${eraRange()}` : ERA.mode === 'prefer' ? `📅 Bevorzugt: ${eraRange()}` : '📅 Alle Jahrzehnte');
   if (auto) { queue = queue.filter(q => wishOf.has(q.id)); refill(); renderQueue(); }
   if (API.setDjState) API.setDjState(djSnapshot());
@@ -753,6 +754,7 @@ function setGenre(g, only) {
   try { localStorage.setItem('abidj-genre', JSON.stringify({ mode: GP.mode, set: [...GP.set] })); } catch (e) {}
   renderGenres();
   const names = [...GP.set].map(id => GENRE_LABEL[id]).join(' + ');
+  if (typeof sgRefresh === 'function') sgRefresh();
   toast(GP.mode === 'only' ? `🎼 Nur noch: ${names}` : GP.mode === 'prefer' ? `🎼 Bevorzugt: ${names}` : '🎼 Alle Genres gemischt');
   if (auto) { queue = queue.filter(q => wishOf.has(q.id)); refill(); renderQueue(); }
   if (API.setDjState) API.setDjState(djSnapshot());

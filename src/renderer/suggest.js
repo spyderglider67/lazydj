@@ -27,9 +27,10 @@ function sgCompute() {
 }
 function sgSig() {
   const r = sgRef(), fl = typeof FLOOR !== 'undefined' && FLOOR.on && FLOOR.mood ? FLOOR.mood.lvl : '-';
-  return [r && r.item.id, r && r.after, $('#mood') && $('#mood').value, $('#birth') && $('#birth').value, GP.mode, [...GP.set].join(), fl,
+  return [r && r.item.id, r && r.after, $('#mood') && $('#mood').value, $('#birth') && $('#birth').value, GP.mode, [...GP.set].join(), typeof ERA !== 'undefined' ? [ERA.mode, ERA.lo, ERA.hi].join('-') : '', fl,
     history.length, typeof PLS !== 'undefined' ? PLS.pool : '', lib.length].join('|');
 }
+function sgRefresh() { if (SG.on) sgRender(true); }   // sofort neu rechnen (Genre, Ära, Stimmung geändert)
 function sgFreeDeck() {                   // wie Doppelklick in der Bibliothek: das Deck, das gerade nicht spielt
   if (!D.A.playing && (D.B.playing || !D.A.item)) return 'A';
   if (!D.B.playing) return 'B';
