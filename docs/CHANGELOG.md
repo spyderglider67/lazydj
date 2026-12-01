@@ -1,5 +1,12 @@
 # Changelog
 
+*English: [CHANGELOG.md](../CHANGELOG.md)*
+
+## 0.22.2 – stabile Version (01.12.2026) · Englisches Changelog & Release-Texte
+- Englisches Changelog im Hauptordner (`CHANGELOG.md`), deutsches bleibt hier
+- Fertige Texte für GitHub-Releases: [RELEASE-NOTES.md](RELEASE-NOTES.md)
+- Bedienungsanleitung: Hot Cues laufen über das Pult (die Pads auf dem Bildschirm sind seit 0.15 ausgeblendet)
+
 ## 0.22.1 – stabile Version (01.12.2026) · README: Wünsche & Fernbedienung
 - README (EN/DE): eigener Abschnitt „Gäste-Wünsche & DJ-Fernbedienung“ mit zwei Handy-Screenshots (aus echtem CSS und Texten der Seiten erzeugt: `docs/screenshots/make-phones.js`)
 

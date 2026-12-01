@@ -184,7 +184,7 @@ Keylock-Tonhöhe, Übergangs-Automation, Loops, ganze Automix-Abende in Sekunden
 Verständliche Fassung: [docs/SO-FUNKTIONIERT-ES.md](docs/SO-FUNKTIONIERT-ES.md) · Details: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md)
 
 ## Stand & nächste Schritte
-**Aktuelle stabile Version:** siehe neuester Tag (`git tag`) und [docs/CHANGELOG.md](docs/CHANGELOG.md).
+**Aktuelle stabile Version:** siehe neuester Tag (`git tag`) und [docs/CHANGELOG.md](docs/CHANGELOG.md) (englisch: [CHANGELOG.md](CHANGELOG.md)) · [Releases](https://github.com/spyderglider67/lazydj/releases).
 Im Einsatz mit einer Bibliothek von rund 10.000 Songs auf macOS und Windows; erster echter Einsatz: ein Abi-Jubiläum 2026.
 
 | Als Nächstes | |

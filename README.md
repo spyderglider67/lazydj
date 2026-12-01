@@ -114,7 +114,7 @@ Taking over: move the crossfader, a fader or a knob at any time – LazyDJ hands
 
 📖 **[User guide](docs/en/USER-GUIDE.md)** – every feature, shortcuts, party checklist, troubleshooting.
 
-More: [How it works](docs/en/HOW-IT-WORKS.md) · [DJ remote](docs/en/REMOTE.md) · [Pioneer DDJ-ERGO mapping](docs/en/MIDI-DDJ-ERGO.md)
+More: [Changelog](CHANGELOG.md) · [How it works](docs/en/HOW-IT-WORKS.md) · [DJ remote](docs/en/REMOTE.md) · [Pioneer DDJ-ERGO mapping](docs/en/MIDI-DDJ-ERGO.md)
 
 ---
 
@@ -186,7 +186,7 @@ transition automation, loops, whole automix evenings in seconds, MIDI, servers, 
 Plain-language version: [docs/en/HOW-IT-WORKS.md](docs/en/HOW-IT-WORKS.md)
 
 ## Status & roadmap
-**Current stable version:** see the latest tag (`git tag`) and [docs/CHANGELOG.md](docs/CHANGELOG.md) (German).
+**Current stable version:** see the latest tag (`git tag`) and [CHANGELOG.md](CHANGELOG.md) · [Releases](https://github.com/spyderglider67/lazydj/releases).
 The app has been used with a 10,000-song library on macOS and Windows; first real event: a class reunion in 2026.
 
 | Next up | |

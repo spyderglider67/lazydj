@@ -158,7 +158,7 @@ und – mit Tanzflächen-Sensor – animierte Stimmung. **⛶ Vollbild**, **Esc*
 - **Beatjump** ◀ 4T / ◀ 1T / 1T ▶ / 4T ▶ springt um Takte.
 - **LOOP** mit 4 Takten, **IN/OUT** eigene Loops, **RELOOP**, **½** und **×2** halbieren/verdoppeln.
 - **ECHO** und **◀ ▶** (Echo-Länge).
-- **Hot Cues 1–8:** Klick setzt bzw. springt an, **Shift-Klick oder Rechtsklick** löscht.
+- **Hot Cues 1–8:** über die HOT-CUE-Tasten am Pult setzen und anspringen; die Marker erscheinen in der Wellenform.
 - **Q** (Kopfleiste) = Quantize: Loops und Cues rasten auf den Beat ein.
 - **Wellenform ziehen:** im Stand positionieren, beim Abspielen scratchen; **Mausrad** = Pitch-Bend (kurz schneller/langsamer); **＋/−** zoomt.
 
@@ -253,7 +253,6 @@ gespeichert oder gesendet**, keine Gesichts- oder Personenerkennung. Gäste bitt
 | Aus Bibliothek entfernen | Entf / Backspace oder Rechtsklick → 🗑 |
 | Zur Playlist | Song oder Baum-Eintrag auf die Playlist ziehen |
 | Nur dieses Genre | Genre-Chip gedrückt halten oder Rechtsklick |
-| Hot Cue löschen | Shift-Klick oder Rechtsklick auf den Pad |
 | Scratchen / Pitch-Bend | Wellenform ziehen / Mausrad über der Wellenform |
 | Regler auf Mitte | Doppelklick auf den Drehregler |
 | Dialog / Automix-Ansicht schließen | Esc |
