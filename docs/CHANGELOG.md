@@ -2,6 +2,12 @@
 
 *English: [CHANGELOG.md](../CHANGELOG.md)*
 
+## 0.23.0 – in Arbeit (Zweig `feature/suggestions`) · Vorschläge beim manuellen Mixen
+- **💡 Vorschläge** in der Bibliothek: Liste wird schmaler, rechts „Passt als Nächstes“ – Bezug laufender Song (bzw. der schon geladene nächste), bewertet wie der Automix (`rankNext`): Stimmung/Party-Zeit, Jahrgang, Tempo, Tonart, Energie, Bekanntheit, Genre-Wahl, Playlist-Pool; ohne Zufall
+- Tanzflächen-Sensor (sobald er läuft): leere Fläche → sichere Hits, volle Fläche → Richtung halten und Energie +1, Gelerntes (Genre/Jahrzehnt) nach vorn
+- Doppelklick/▶ = auf das freie Deck, 🎧 = 30 s ab dem Refrain im Kopfhörer vorhören (eigener Player auf dem Kopfhörer-Bus, nur im 4-Kanal-Modus)
+- Technik: `pickNext` nutzt jetzt `rankNext` (Automix unverändert)
+
 ## 0.22.2 – stabile Version (01.12.2026) · Englisches Changelog & Release-Texte
 - Englisches Changelog im Hauptordner (`CHANGELOG.md`), deutsches bleibt hier
 - Fertige Texte für GitHub-Releases: [RELEASE-NOTES.md](RELEASE-NOTES.md)

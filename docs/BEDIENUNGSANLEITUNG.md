@@ -152,6 +152,18 @@ und – mit Tanzflächen-Sensor – animierte Stimmung. **⛶ Vollbild**, **Esc*
 
 ## 5. Selbst auflegen: Decks und Mixer
 
+### 💡 Vorschläge beim manuellen Mixen
+In der Bibliothek **💡 Vorschläge** drücken: Die Liste wird schmaler, rechts erscheint **„Passt als Nächstes“**.
+- Bezug ist der **laufende Song**. Liegt auf dem anderen Deck schon ein Song bereit, gelten die Vorschläge für den Song danach.
+  Ohne Song auf den Decks wird nach Party-Zeit, Publikum und Stimmung vorgeschlagen.
+- Bewertet wie beim Automix: **🎚 Stimmung/Party-Zeit**, **Jahrgang** des Publikums, Tempo, Tonart (grün = harmonisch), Energie,
+  Bekanntheit, Abwechslung, **Genre-Wahl** (bevorzugtes Genre steht weiter oben, „nur“ filtert) und **🎯 Playlist-Pool**.
+- **Tanzflächen-Sensor** an: leere Fläche → sichere, bekannte Hits; volle Fläche → Richtung halten, Energie +1;
+  was heute ankommt (Genre/Jahrzehnt) rückt nach vorn.
+- **Doppelklick** oder **▶** lädt auf das freie Deck, **🎧** hört 30 Sekunden ab dem Refrain im Kopfhörer vor
+  (nur im 4-Kanal-Modus – sonst wäre es im Saal zu hören; nochmal 🎧 = stopp). Songs lassen sich auch auf eine Playlist ziehen.
+- Die Liste aktualisiert sich selbst, sobald sich Deck, Stimmung, Genre oder Tanzfläche ändern.
+
 **Deck (A links, B rechts)**
 - **▶** Play/Pause, **CUE** (setzen/zurückspringen), **SYNC** (Tempo und Takt angleichen).
 - **PITCH**-Fader ändert das Tempo; **KEY** = Keylock (Tonhöhe bleibt gleich).

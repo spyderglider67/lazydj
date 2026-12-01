@@ -29,7 +29,7 @@ const pieces = new Set();
 const add = t => { for (let p of t.split(/<[^>]+>/)) { p = p.trim(); if (p.length >= 2 && GER.test(p) && !/[{}();=]|=>|\$\{/.test(p.replace(/\{x\}/g, '')) && !SKIP.some(r => r.test(p))) pieces.add(p); }
   for (const m of t.matchAll(/(?:title|placeholder)="([^"]*)"/g)) if (GER.test(m[1]) && !/\$\{|\{x\}/.test(m[1])) pieces.add(m[1]); };
 add(src('index.html').replace(/<script[\s\S]*?<\/script>/g, ''));
-for (const f of ['app.js', 'midi.js', 'engine.js', 'errors.js', 'amview.js', 'playlists.js', 'browse.js', 'floor.js']) for (const m of src(f).matchAll(/'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g)) {
+for (const f of ['app.js', 'midi.js', 'engine.js', 'errors.js', 'amview.js', 'playlists.js', 'browse.js', 'suggest.js', 'floor.js']) for (const m of src(f).matchAll(/'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g)) {
   const t = (m[1] ?? m[2] ?? '').replace(/\$\{(?:[^{}]|\{[^{}]*\})*\}/g, '{x}').replace(/\\n/g, '\n'); if (t && !t.startsWith('/')) add(t); }
 const sample = p => p.replace(/\{x\}/g, '3');
 const missing = [...pieces].filter(p => /\{x\}$|^\{x\}/.test(p) ? false : tx(sample(p)) === sample(p));

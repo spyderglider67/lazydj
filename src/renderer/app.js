@@ -646,7 +646,7 @@ function playWindow(t, base) {
 }
 function djScore(t, st) {
   const prev = st.prev, y = songYear(t), g = songGroup(t), r = t.rep || {};
-  let s = Math.abs((t.en || 5) - st.tgt) * DJ.wEnergy + transitionCost(prev, t) + Math.random() * DJ.rand;
+  let s = Math.abs((t.en || 5) - st.tgt) * DJ.wEnergy + transitionCost(prev, t) + (st.noRand ? 0 : Math.random() * DJ.rand);
   if (prev && !st.breather && (prev.en || 5) > DJ.breatherEn && Math.abs((t.en || 5) - (prev.en || 5)) > DJ.jumpMax) s += DJ.jumpPenalty;
   if (g && st.block.g) { if (g === st.block.g) s += st.block.len > DJ.blockMax ? DJ.blockHard : st.block.len >= DJ.blockMax ? DJ.blockLong : st.block.len < 2 ? -DJ.blockKeep : 0; else if (st.block.len < 2) s += DJ.blockAbrupt; }
   if (r.mitsingen && st.sing >= DJ.singEvery) s -= st.sing >= 30 ? DJ.singBonusLate : DJ.singBonus;
@@ -774,30 +774,47 @@ function excluded(t) {                  // nie automatisch: gesperrt, falsches G
   if (exclRe && exclRe.test(`${t.genre || ''} ${t.dzg || ''} ${t.title || ''} ${t.album || ''}`)) return 'Stichwort/Genre';
   return '';
 }
-function pickNext(prev, exclude) {
-  const played = playedIds(), st = djState(); if (prev) st.prev = prev;
+/* Kandidaten bewerten (kleiner = besser). opts.suggest = Vorschläge für manuelles Mixen:
+   ohne Zufall, ohne Meldungen, Genre „bevorzugen“ als Bonus statt festem 3-von-4-Muster, Tanzflächen-Sensor wirkt, sobald er läuft */
+const SUG = { keyBonus: .8, genreBonus: 1.6, floorEmptyLvl: 1, floorFullLvl: 4, safeHitWeight: 1.5, keepBlock: .5 };
+function rankNext(prev, exclude, opts = {}) {
+  const sug = !!opts.suggest, played = playedIds(), st = djState(); if (prev) st.prev = prev; if (sug) st.noRand = true;
   const used = workIndex([...history.map(h => byId(h.id)), ...queue, D.A.item, D.B.item, ...[...exclude].map(byId)]);
   const poolP = typeof plPoolPaths === 'function' ? plPoolPaths() : null;           // 🎯 Automix nur aus einer Playlist
   let cands = lib.filter(t => t.status === 'ok' && !played.has(t.id) && !exclude.has(t.id) && !excluded(t) && !workUsed(t, used));
-  if (poolP) { const c = cands.filter(t => poolP.has(t.path)); if (c.length) cands = c; else if (!PLS.poolWarned) { PLS.poolWarned = true; toast('Playlist ist durchgespielt – Automix spielt jetzt aus der ganzen Bibliothek'); } }
+  if (poolP) { const c = cands.filter(t => poolP.has(t.path)); if (c.length) cands = c; else if (!sug && !PLS.poolWarned) { PLS.poolWarned = true; toast('Playlist ist durchgespielt – Automix spielt jetzt aus der ganzen Bibliothek'); } }
   let src = cands, narrow = false;
-  const wantG = GP.set.size && (GP.mode === 'only' || (GP.mode === 'prefer' && !genreExceptionDue()));   // bevorzugt: 3 Genre-Songs, dann eine Ausnahme
+  const soft = sug && GP.mode === 'prefer';
+  const wantG = GP.set.size && !soft && (GP.mode === 'only' || (GP.mode === 'prefer' && !genreExceptionDue()));   // bevorzugt: 3 Genre-Songs, dann eine Ausnahme
   if (wantG) {
     const g = cands.filter(t => GP.set.has(genreFamily(t))); if (g.length) { src = g; narrow = true; }
-    else if (!GP.warned) { GP.warned = true; toast('Keine passenden Songs mehr im gewählten Genre – spiele gemischt'); }
-  } else if (GP.mode === 'prefer' && GP.set.size) { const o = cands.filter(t => !GP.set.has(genreFamily(t))); if (o.length) src = o; }   // Ausnahme-Platz: bewusst ein anderes Genre
-  let thr = st.base >= 7 ? POP.peak : POP.warm, pool;                // Hauptzeit: nur bekannte Songs
+    else if (!sug && !GP.warned) { GP.warned = true; toast('Keine passenden Songs mehr im gewählten Genre – spiele gemischt'); }
+  } else if (!soft && GP.mode === 'prefer' && GP.set.size) { const o = cands.filter(t => !GP.set.has(genreFamily(t))); if (o.length) src = o; }   // Ausnahme-Platz: bewusst ein anderes Genre
+  // Tanzfläche (Vorschläge: sobald der Sensor läuft; Automix: nur mit „Automix reagiert“)
+  const fl = typeof FLOOR !== 'undefined' && FLOOR.on ? FLOOR : null, useFloor = fl && (sug || fl.react), lvl = fl && fl.mood ? fl.mood.lvl : null;
+  const floorEmpty = sug && lvl != null && lvl <= SUG.floorEmptyLvl && st.base >= 5, floorFull = sug && lvl != null && lvl >= SUG.floorFullLvl;
+  if (floorFull) st.tgt = Math.min(10, st.tgt + 1);                  // Treffer: Richtung halten, Energie +1
+  let thr = st.base >= 7 || floorEmpty ? POP.peak : POP.warm, pool;  // Hauptzeit bzw. leere Fläche: nur bekannte Songs
   const minPool = narrow ? 8 : POP.minPool;                          // im Genre: Bekanntheits-Schwelle eigens senken, sonst fallen kleine Genres heraus
   for (;;) { pool = src.filter(t => t.fav || (known(t) ?? POP.unknownAs) >= thr); if (pool.length >= minPool || thr <= 0) break; thr -= 10; }
-  let best = null, bs = 1e9;
+  const out = [], g0 = st.prev ? songGroup(st.prev) : null;
   for (const t of pool) {
     let s = djScore(t, st); const k = known(t) ?? POP.unknownAs;
     if (st.base >= 7) s -= (k - 50) / 50 * POP.weight;                        // Hauptzeit: je bekannter, desto besser
     else s += Math.abs(k - 55) / 50 * POP.weight * .6 + (k >= POP.saveTop && !t.fav ? POP.saveTopPenalty : 0);   // Warm-up: bekannt, aber Knaller aufheben
     if (t.fav) s -= POP.favBonus;
-    if (typeof FLOOR !== 'undefined' && FLOOR.react && FLOOR.on) s += floorBonus(FLOOR.learn, t);   // experimentell: was heute gut ankommt
-    if (s < bs) { bs = s; best = t; }
+    if (useFloor) s += floorBonus(fl.learn, t);                               // was heute gut ankommt
+    if (floorEmpty) s -= (k - 50) / 50 * SUG.safeHitWeight;                   // Fläche leer: sicherer Floorfiller retten
+    if (floorFull && g0 && songGroup(t) === g0) s -= SUG.keepBlock;           // Fläche voll: ähnlichen Block halten
+    if (soft && GP.set.has(genreFamily(t))) s -= SUG.genreBonus;              // bevorzugtes Genre nach oben
+    if (sug && st.prev && st.prev.key && t.key && keyOk(st.prev.key, t.key)) s -= SUG.keyBonus;   // manuell gemischt wird meist lang geblendet: harmonisch bevorzugen
+    out.push({ t, s });
   }
+  out.sort((a, b) => a.s - b.s);
+  return { list: out, st };
+}
+function pickNext(prev, exclude) {
+  const { list, st } = rankNext(prev, exclude), best = list.length ? list[0].t : null;
   if (best) best._breather = st.breather;
   return best;
 }

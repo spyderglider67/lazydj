@@ -15,6 +15,7 @@ song requests from guests via QR code, a phone remote for the DJ and support for
 | **Visible automix** | crossfader, EQ and filter move on screen while the automix mixes; touch anything to take over smoothly |
 | **Guests** | scan a QR code, search your library, request songs – planned in automatically, with your veto |
 | **DJ remote** | control everything from your phone (next song, mix now, transition style, genre, crossfader, filter) |
+| **Manual mixing help** | 💡 suggestions next to the library: what fits next to the playing song – rated like the automix (party time, audience, tempo, key, genre, dance floor); load with a double-click, pre-listen on headphones |
 | **Decks** | keylock, loops, hot cues (via controller), quantize, sync, headphone pre-listening (4-channel controllers), real mixer-style faders |
 | **Analysis** | BPM, beat grid, key (Camelot), energy, intro/outro, chorus and vocals – runs in the background |
 | **Automix view** | full-screen cover flow (🖼 next to AUTOMIX): played, current and upcoming album covers – the band slides from right to left during each transition; great on a projector |
@@ -140,7 +141,7 @@ flowchart LR
     WL[deck-worklet.js<br/>AudioWorklet · WSOLA keylock]
     AN[analyzer.js<br/>Web Worker · BPM · key · structure]
     MIDI[midi.js<br/>Web MIDI · mappings · soft takeover]
-    UI[i18n.js · amview.js · playlists.js · browse.js · floor.js]
+    UI[i18n.js · amview.js · playlists.js · browse.js · suggest.js · floor.js]
   end
   PHONE1([Guest phones]) -- QR / HTTP --> GS
   PHONE2([DJ phone]) -- secret link / SSE --> GS
@@ -168,6 +169,7 @@ flowchart LR
 | `midi.js` | Web MIDI, DDJ-ERGO preset, MIDI learn, LEDs, soft takeover after automix moves |
 | `i18n.js` | German source texts, English via dictionary + patterns, live DOM translation (MutationObserver) |
 | `amview.js`, `playlists.js` | full-screen cover flow, cover cache; playlists and “automix only from playlist” |
+| `suggest.js` | 💡 suggestions panel: `rankNext(…, { suggest: true })` from app.js (same scoring as the automix, no randomness, floor-aware), headphone pre-listen on the cue bus |
 | `browse.js` | browse tree: folders (common prefix collapsed), decade/year, genre/decade, artists/albums A–Z, smart lists; node id → filter for the library |
 | `floor.js` | dance-floor sensor: frame differencing on 160×90 greyscale (global brightness removed, strobe frames dropped) → activity + 8×5 occupancy → score 0–100; slow mood levels with hysteresis; per-song score; optional learning per genre/decade and early mix-out |
 

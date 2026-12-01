@@ -151,6 +151,18 @@ Button with the cover icon at the top: large cover flow with the current and nex
 
 ## 5. DJing yourself: decks and mixer
 
+### 💡 Suggestions when mixing manually
+Press **💡 Suggestions** in the library: the list gets narrower and **“Fits next”** appears on the right.
+- It refers to the **playing song**. If a song is already waiting on the other deck, the suggestions are for the song after it.
+  With nothing on the decks it suggests by party time, audience and mood.
+- Rated like the automix: **🎚 mood/party time**, audience **birth year**, tempo, key (green = harmonic), energy, popularity,
+  variety, **genre choice** (preferred genre ranks higher, “only” filters) and the **🎯 playlist pool**.
+- **Dance-floor sensor** on: empty floor → safe, well-known hits; full floor → keep the direction, energy +1;
+  what works tonight (genre/decade) moves up.
+- **Double-click** or **▶** loads onto the free deck, **🎧** pre-listens 30 seconds from the chorus on headphones
+  (4-channel mode only – otherwise the room would hear it; 🎧 again = stop). Songs can also be dragged onto a playlist.
+- The list updates itself whenever deck, mood, genre or dance floor change.
+
 **Deck (A left, B right)**
 - **▶** play/pause, **CUE** (set/return), **SYNC** (match tempo and beat).
 - **PITCH** fader changes tempo; **KEY** = keylock (pitch stays the same).

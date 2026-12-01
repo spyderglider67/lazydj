@@ -3,6 +3,12 @@
 All notable changes to LazyDJ. Newest first. Stable versions are tagged on `main` (`git tag`) and listed under
 [Releases](https://github.com/spyderglider67/lazydj/releases). Deutsche Fassung: [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
+## 0.23.0 – in progress (branch `feature/suggestions`) · Suggestions for manual mixing
+- **💡 Suggestions** in the library: the list gets narrower, “Fits next” appears on the right – based on the playing song (or the next one already loaded), rated like the automix (`rankNext`): mood/party time, birth year, tempo, key, energy, popularity, genre choice, playlist pool; no randomness
+- Dance-floor sensor (when running): empty floor → safe hits, full floor → keep direction and energy +1, learned genres/decades move up
+- Double-click/▶ = onto the free deck, 🎧 = pre-listen 30 s from the chorus on headphones (own player on the cue bus, 4-channel mode only)
+- Internals: `pickNext` now uses `rankNext` (automix unchanged)
+
 ## 0.22.2 – 2026-12-01 · English changelog & release notes
 - English changelog in the repository root (German version stays in `docs/CHANGELOG.md`)
 - Copy-ready texts for GitHub releases: [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)

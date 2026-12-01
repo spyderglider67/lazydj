@@ -15,6 +15,7 @@ Gäste-Wünsche per QR-Code, Handy-Fernbedienung für den DJ und Unterstützung 
 | **Sichtbarer Automix** | Crossfader, EQ und Filter bewegen sich mit; Anfassen übernimmt ohne Pegelsprung |
 | **Gäste** | QR-Code scannen, Bibliothek durchsuchen, Songs wünschen – automatisch eingeplant, mit deinem Veto |
 | **DJ-Fernbedienung** | alles vom Handy (nächster Song, Übergang jetzt, Übergangsstil, Genre, Crossfader, Filter) |
+| **Hilfe beim manuellen Mixen** | 💡 Vorschläge neben der Bibliothek: was zum laufenden Song passt – bewertet wie der Automix (Party-Zeit, Publikum, Tempo, Tonart, Genre, Tanzfläche); Doppelklick lädt, 🎧 hört im Kopfhörer vor |
 | **Decks** | Keylock, Loops, Hot Cues (über das Pult), Quantize, Sync, Vorhören auf Kopfhörer (4-Kanal-Pulte), Fader wie am Mischpult |
 | **Bibliothek** | schneller Import mit Fortschritt (iCloud-sicher), Albumcover (aus Datei oder Deezer), Platzhalter-Tags wie „Track 01“ aus dem Dateinamen repariert, Durchsuchen-Baum (Ordner wie importiert, Jahrzehnt → Jahr, Genre → Jahrzehnt, Interpreten, Alben, zuletzt hinzugefügt, nie gespielt), Titel/Interpret/Jahr/Genre bearbeiten (Rechtsklick oder F2, Datei bleibt unverändert), Songs entfernen/wiederherstellen, stündliche Sicherung |
 | **Analyse** | BPM, Beatgrid, Tonart (Camelot), Energie, Intro/Outro, Refrain und Gesang – im Hintergrund |
@@ -138,7 +139,7 @@ flowchart LR
     WL[deck-worklet.js<br/>AudioWorklet · WSOLA-Keylock]
     AN[analyzer.js<br/>Web Worker · BPM · Tonart · Struktur]
     MIDI[midi.js<br/>Web MIDI · Belegung · Soft-Takeover]
-    UI[i18n.js · amview.js · playlists.js · browse.js · floor.js]
+    UI[i18n.js · amview.js · playlists.js · browse.js · suggest.js · floor.js]
   end
   PHONE1([Handys der Gäste]) -- QR / HTTP --> GS
   PHONE2([Handy des DJs]) -- geheimer Link / SSE --> GS
@@ -166,6 +167,7 @@ flowchart LR
 | `midi.js` | Web MIDI, DDJ-ERGO-Belegung, MIDI-Learn, LEDs, Soft-Takeover nach Automix-Bewegungen |
 | `i18n.js` | deutsche Quelltexte, Englisch per Wörterbuch + Muster, Live-Übersetzung im DOM (MutationObserver) |
 | `amview.js`, `playlists.js` | Cover-Band im Vollbild, Cover-Zwischenspeicher; Playlists und „Automix nur aus Playlist“ |
+| `suggest.js` | 💡 Vorschläge: `rankNext(…, { suggest: true })` aus app.js (gleiche Bewertung wie der Automix, ohne Zufall, mit Tanzfläche), Vorhören über den Kopfhörer-Bus |
 | `browse.js` | Durchsuchen-Baum: Ordner (gemeinsamer Anfang zusammengezogen), Jahrzehnt/Jahr, Genre/Jahrzehnt, Interpreten/Alben A–Z, intelligente Listen; Knoten-ID → Filter der Bibliothek |
 | `floor.js` | Tanzflächen-Sensor: Bilddifferenz auf 160×90 Graustufen (Gesamthelligkeit herausgerechnet, Strobo-Bilder verworfen) → Aktivität + 8×5-Belegung → Wert 0–100; träge Stimmungsstufen mit Hysterese; Wert pro Song; optional Lernen je Genre/Jahrzehnt und früher Ausstieg |
 
