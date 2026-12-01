@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.22.1 – stabile Version (01.12.2026) · README: Wünsche & Fernbedienung
+- README (EN/DE): eigener Abschnitt „Gäste-Wünsche & DJ-Fernbedienung“ mit zwei Handy-Screenshots (aus echtem CSS und Texten der Seiten erzeugt: `docs/screenshots/make-phones.js`)
+
 ## 0.22.0 – stabile Version (01.12.2026) · Durchsuchen, Songs bearbeiten, Bedienungsanleitung
 - **📖 Bedienungsanleitung** (`docs/BEDIENUNGSANLEITUNG.md`, englisch `docs/en/USER-GUIDE.md`): alle Funktionen, Maus/Tastatur, Party-Checkliste, Problemlösungen; verlinkt im README
 - **📁 Durchsuchen-Baum** in der Seitenleiste (`browse.js`): Ordner wie importiert (gemeinsamer Anfang wie /Users/…/Music zusammengezogen), 📅 Jahrzehnt → Jahr, 🎼 Genre → Jahrzehnt, 🎤 Interpreten A–Z, 💿 Alben A–Z, ✨ zuletzt hinzugefügt, ⭐ Favoriten, 🆕 nie gespielt – jeweils mit Anzahl. Klick filtert die Bibliothek (nochmal klicken oder ✕ = alles), die Suche wirkt zusätzlich; Knoten auf eine Playlist ziehen oder Rechtsklick → „Als Playlist anlegen“
