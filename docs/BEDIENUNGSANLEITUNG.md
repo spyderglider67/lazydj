@@ -1,6 +1,6 @@
 # LazyDJ – Bedienungsanleitung
 
-*Stand: v0.22 · English version: [docs/en/USER-GUIDE.md](en/USER-GUIDE.md)*
+*Stand: v0.23 · English version: [docs/en/USER-GUIDE.md](en/USER-GUIDE.md)*
 
 LazyDJ legt auf, während du feierst: Die App analysiert deine Musik, wählt passende Songs und mischt sie wie ein DJ.
 Du kannst jederzeit eingreifen, und deine Gäste können per Handy Wünsche schicken.
@@ -26,7 +26,7 @@ Du kannst jederzeit eingreifen, und deine Gäste können per Handy Wünsche schi
 ## 1. Der Bildschirm auf einen Blick
 
 ```
-┌ Kopfleiste: Logo · Analyse-Fortschritt · 🎚 Stimmung · GENRE-Chips · 📱 Wünsche · Uhr · MASTER · AUTOMIX · DE/EN ┐
+┌ Kopfleiste: Logo · Analyse-Fortschritt · 🎚 Stimmung · GENRE-Chips · ÄRA · 📱 Wünsche · Uhr · MASTER · AUTOMIX · DE/EN ┐
 ├ Wellenformen Deck A │ Deck B (nebeneinander, Zoom ＋/−)                                                    ┤
 ├ Deck A                 │ Mixer: Filter A/B · EQ · Fader · Crossfader │                 Deck B               ┤
 ├ Seitenleiste           │ Hauptbereich (je nach Ansicht)                                                      ┤

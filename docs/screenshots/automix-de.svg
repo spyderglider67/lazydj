@@ -357,6 +357,51 @@ tr[draggable=true]{cursor:default}
 @keyframes spSpin{to{transform:rotate(360deg)}}
 @keyframes spFade{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
 .logo .logo-t{color:var(--tx)}.logo .logo-t span{color:var(--B)}
+
+/* ✏️ Song bearbeiten */
+.edlg{position:fixed;inset:0;z-index:80;background:#0008;display:flex;align-items:center;justify-content:center}
+.edbox{background:#1c1f26;border:1px solid #343947;border-radius:12px;box-shadow:0 16px 50px #000c;padding:16px 18px;width:min(440px,92vw);display:flex;flex-direction:column;gap:9px}
+.edbox h3{margin:0 0 2px;font-size:15px}.edbox .edpath{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-4px}
+.edbox label{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:8px}.edbox label span{color:var(--mut,#9aa3b2);font-size:12px}
+.edbox input{background:#12141a;border:1px solid #343947;border-radius:6px;color:inherit;padding:6px 8px;font:inherit}.edbox input:focus{outline:none;border-color:var(--B,#ff8a3d)}
+.edbox .hint{font-size:11px;line-height:1.4}.edbar{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+
+/* 📁 Durchsuchen: Baum in der Seitenleiste */
+.brtree{display:flex;flex-direction:column;font-size:12px}
+.brn{display:flex;align-items:center;gap:3px;padding:3px 6px 3px 4px;border-radius:5px;cursor:pointer;border:1px solid transparent;user-select:none}
+.brn:hover{background:#232833}.brn.act{background:var(--p3);border-color:var(--bd)}.brn.act span{color:var(--B)}
+.brn.cat{margin-top:1px}.brn.cat span{color:var(--tx)}
+.brn span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brn em{font-style:normal;color:var(--mu);font-size:10px}
+.brc{width:11px;flex:none;font-style:normal;color:var(--mu);text-align:center}.brc[data-tog="1"]:hover{color:var(--tx)}
+.brcrumb{display:inline-flex;align-items:center;gap:6px;background:#2a2116;border:1px solid #6b4a1f;border-radius:6px;padding:2px 4px 2px 8px;font-size:12px;max-width:340px;white-space:nowrap}
+.brcrumb>span{overflow:hidden;text-overflow:ellipsis;color:var(--B)}.brcrumb[hidden]{display:none}
+
+/* 💡 Vorschläge neben der Bibliothek */
+.libwrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr)}.libwrap.sgon{grid-template-columns:minmax(0,1fr) 330px}
+.libwrap>.tbl{min-width:0}
+.sgpanel{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--bd);background:#14161b}.sgpanel[hidden]{display:none}
+.sghead{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 2px}.sghead b{font-size:13px}
+.sgref{padding:0 10px 6px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sgref b{color:var(--tx)}
+.sglist{flex:1;overflow:auto;min-height:0;padding:0 6px}
+.sgi{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto auto;align-items:center;gap:6px;padding:4px;border-radius:6px;border:1px solid transparent;cursor:default}
+.sgi:hover{background:#1f232c}.sgi.pv{border-color:#ffc94a;background:#2a2516}
+.sgc{width:34px;height:34px;border-radius:4px}
+.sgt{min-width:0}.sgt span,.sgt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sgt span{font-size:12px}.sgt small{font-size:11px;color:var(--mu)}
+.sgm{display:flex;flex-direction:column;align-items:flex-end;font:11px ui-monospace,Menlo,monospace;color:var(--mu)}.sgm .ok{color:var(--ok)}
+.sgi button{padding:2px 6px}.sgi button.on{background:#ffc94a;color:#221;border-color:#ffc94a}
+.sgfoot{padding:6px 10px;font-size:10px;border-top:1px solid var(--bd)}
+#sgBtn.on{background:#2a2516;border-color:#ffc94a;color:#ffc94a}
+
+/* 📅 Ära-Schieber (zwei Griffe auf einer Schiene) */
+.tera{flex:none;display:flex;align-items:center;gap:6px;padding-left:8px;border-left:1px solid #2a2e38}
+.erasl{position:relative;width:140px;height:20px;display:block}
+.eratrack{position:absolute;left:7px;right:7px;top:8px;height:4px;background:#2a2e38;border-radius:2px}
+.eratrack i{position:absolute;top:0;bottom:0;left:0;right:0;background:#4a5163;border-radius:2px}.eratrack i.on{background:#3ddc84}.eratrack i.only{background:#ffad5a}
+.erasl input{position:absolute;left:0;top:0;width:100%;height:20px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.erasl input::-webkit-slider-runnable-track{height:20px;background:none}
+.erasl input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:14px;height:14px;margin-top:3px;border-radius:50%;background:#e6e8ee;border:2px solid #0b0c10;box-shadow:0 0 0 1px #4a5163;cursor:ew-resize}
+.erasl input:focus{outline:none}.erasl input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--B)}
+#eraBtn{min-width:64px;white-space:nowrap}
  .amv{position:absolute}]]></style><div id="amView" class="amv">
   <div class="amv-bg" id="amvBg" style="background:radial-gradient(circle at 50% 40%,hsl(20,60%,30%),#06070a 70%)"></div>
   <div class="amv-top"><div class="logo"><img class="logo-m" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkxhenlESiI+CiAgPCEtLSBMYXp5REotTWFza290dGNoZW46IGVudHNwYW5udGVzIEZhdWx0aWVyIG1pdCBLb3BmaMO2cmVybiB2b3IgZWluZXIgU2NoYWxscGxhdHRlIChlaWdlbmVyIEVudHd1cmYpIC0tPgogIDxkZWZzPgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJ2aW4iIGN4PSI1MCUiIGN5PSI1MCUiIHI9IjUwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmEyZDM1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMGMwZDExIi8+PC9yYWRpYWxHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iZnVyIiBjeD0iNDUlIiBjeT0iMzUlIiByPSI3MCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2M5YTM3YSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzhmNmE0NyIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImN1cCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmYWQ1YSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2UwNmExMCIvPjwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDwhLS0gU2NoYWxscGxhdHRlIC0tPgogIDxnIHRyYW5zZm9ybT0icm90YXRlKC0xMiAxMDAgMTAwKSI+CiAgICA8Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMDQiIHI9Ijg2IiBmaWxsPSJ1cmwoI3ZpbikiLz4KICAgIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4wNyIgc3Ryb2tlLXdpZHRoPSIxLjQiPgogICAgICA8Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMDQiIHI9Ijc2Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMTA0IiByPSI2NiIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjEwNCIgcj0iNTYiLz48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMDQiIHI9IjQ2Ii8+CiAgICA8L2c+CiAgICA8cGF0aCBkPSJNNDAgNjAgQTg2IDg2IDAgMCAxIDkwIDIwIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTgiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPC9nPgogIDwhLS0gS29wZiAtLT4KICA8ZWxsaXBzZSBjeD0iMTAwIiBjeT0iMTEyIiByeD0iNTgiIHJ5PSI1MiIgZmlsbD0idXJsKCNmdXIpIiBzdHJva2U9IiM1YTNlMjciIHN0cm9rZS13aWR0aD0iMyIvPgogIDxwYXRoIGQ9Ik01OCA5MiBxOC0yMCAzMC0xNiBxMTIgNCAxMiA0IHEwIDAgMTItNCBxMjItNCAzMCAxNiBxOCAyMC00IDM4IHEtMTQgMjAtMzggMjAgcS0yNCAwLTM4LTIwIHEtMTItMTgtNC0zOHoiIGZpbGw9IiNmM2RmYzIiLz4KICA8IS0tIEF1Z2VuZmxlY2tlbiAoc2NocsOkZyBuYWNoIHVudGVuID0gZ2Vtw7x0bGljaCkgLS0+CiAgPGVsbGlwc2UgY3g9Ijc4IiBjeT0iMTA2IiByeD0iMTciIHJ5PSIxMCIgdHJhbnNmb3JtPSJyb3RhdGUoMTggNzggMTA2KSIgZmlsbD0iIzVhM2UyNyIvPgogIDxlbGxpcHNlIGN4PSIxMjIiIGN5PSIxMDYiIHJ4PSIxNyIgcnk9IjEwIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTggMTIyIDEwNikiIGZpbGw9IiM1YTNlMjciLz4KICA8IS0tIGhhbGIgZ2VzY2hsb3NzZW5lLCB6dWZyaWVkZW5lIEF1Z2VuIC0tPgogIDxwYXRoIGQ9Ik03MCAxMDYgcTggNiAxNiAwIiBzdHJva2U9IiNmM2RmYzIiIHN0cm9rZS13aWR0aD0iMy4yIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNMTE0IDEwNiBxOCA2IDE2IDAiIHN0cm9rZT0iI2YzZGZjMiIgc3Ryb2tlLXdpZHRoPSIzLjIiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDwhLS0gTmFzZSwgTMOkY2hlbG4sIELDpGNrY2hlbiAtLT4KICA8ZWxsaXBzZSBjeD0iMTAwIiBjeT0iMTIxIiByeD0iOCIgcnk9IjUuNSIgZmlsbD0iIzNhMjcxOCIvPgogIDxwYXRoIGQ9Ik04OCAxMzIgcTEyIDEwIDI0IDAiIHN0cm9rZT0iIzNhMjcxOCIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI2OCIgY3k9IjEyNiIgcj0iNSIgZmlsbD0iI2ZmOGE3YSIgb3BhY2l0eT0iLjQ1Ii8+PGNpcmNsZSBjeD0iMTMyIiBjeT0iMTI2IiByPSI1IiBmaWxsPSIjZmY4YTdhIiBvcGFjaXR5PSIuNDUiLz4KICA8IS0tIEtvcGZow7ZyZXIgLS0+CiAgPHBhdGggZD0iTTQ0IDEwOCBxMC02MiA1Ni02MiBxNTYgMCA1NiA2MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWQyMDI3IiBzdHJva2Utd2lkdGg9IjExIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNNDQgMTA4IHEwLTYyIDU2LTYyIHE1NiAwIDU2IDYyIiBmaWxsPSJub25lIiBzdHJva2U9IiMyZjliZmYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHJlY3QgeD0iMzAiIHk9Ijk2IiB3aWR0aD0iMjQiIGhlaWdodD0iMzgiIHJ4PSIxMSIgZmlsbD0idXJsKCNjdXApIiBzdHJva2U9IiM3YTNhMDgiIHN0cm9rZS13aWR0aD0iMi41Ii8+CiAgPHJlY3QgeD0iMTQ2IiB5PSI5NiIgd2lkdGg9IjI0IiBoZWlnaHQ9IjM4IiByeD0iMTEiIGZpbGw9InVybCgjY3VwKSIgc3Ryb2tlPSIjN2EzYTA4IiBzdHJva2Utd2lkdGg9IjIuNSIvPgogIDxyZWN0IHg9IjM1IiB5PSIxMDQiIHdpZHRoPSI2IiBoZWlnaHQ9IjIyIiByeD0iMyIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+PHJlY3QgeD0iMTUxIiB5PSIxMDQiIHdpZHRoPSI2IiBoZWlnaHQ9IjIyIiByeD0iMyIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM1Ii8+CiAgPCEtLSBaeiArIE5vdGUgLS0+CiAgPHRleHQgeD0iMTUwIiB5PSI0NCIgZm9udC1mYW1pbHk9IkFyaWFsIFJvdW5kZWQgTVQgQm9sZCwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI5MDAiIGZvbnQtc2l6ZT0iMjIiIGZpbGw9IiM5ZmQwZmYiIHRyYW5zZm9ybT0icm90YXRlKDEyIDE1MCA0NCkiPno8L3RleHQ+CiAgPHRleHQgeD0iMTY2IiB5PSIyOCIgZm9udC1mYW1pbHk9IkFyaWFsIFJvdW5kZWQgTVQgQm9sZCwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI5MDAiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiM5ZmQwZmYiIG9wYWNpdHk9Ii44IiB0cmFuc2Zvcm09InJvdGF0ZSgxNiAxNjYgMjgpIj56PC90ZXh0PgogIDxwYXRoIGQ9Ik0yOCA0MCB2MjAgYTYgNSAwIDEgMSAtNCAtNSB2LTE5IGwxNCAtNCB2NnoiIGZpbGw9IiMzZGRjODQiLz4KPC9zdmc+Cg==" alt=""/><span class="logo-t">LAZY<span>·</span>DJ</span></div><span class="sp"></span><div class="amv-mood" id="amvMood" data-lvl="5"><span class="em" id="amvMoodEm">🔥</span><span class="mt"><b id="amvMoodTx"><span>Die Hütte brennt!</span> ↗</b><span class="amv-moodbar"><i id="amvMoodBar" style="width:88%"></i></span></span></div><span class="sp"></span><button id="amvFull">⛶ Vollbild</button><button id="amvClose">✕ Zurück zum Mixer</button></div>

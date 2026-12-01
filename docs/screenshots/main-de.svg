@@ -357,6 +357,51 @@ tr[draggable=true]{cursor:default}
 @keyframes spSpin{to{transform:rotate(360deg)}}
 @keyframes spFade{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
 .logo .logo-t{color:var(--tx)}.logo .logo-t span{color:var(--B)}
+
+/* ✏️ Song bearbeiten */
+.edlg{position:fixed;inset:0;z-index:80;background:#0008;display:flex;align-items:center;justify-content:center}
+.edbox{background:#1c1f26;border:1px solid #343947;border-radius:12px;box-shadow:0 16px 50px #000c;padding:16px 18px;width:min(440px,92vw);display:flex;flex-direction:column;gap:9px}
+.edbox h3{margin:0 0 2px;font-size:15px}.edbox .edpath{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-4px}
+.edbox label{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:8px}.edbox label span{color:var(--mut,#9aa3b2);font-size:12px}
+.edbox input{background:#12141a;border:1px solid #343947;border-radius:6px;color:inherit;padding:6px 8px;font:inherit}.edbox input:focus{outline:none;border-color:var(--B,#ff8a3d)}
+.edbox .hint{font-size:11px;line-height:1.4}.edbar{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+
+/* 📁 Durchsuchen: Baum in der Seitenleiste */
+.brtree{display:flex;flex-direction:column;font-size:12px}
+.brn{display:flex;align-items:center;gap:3px;padding:3px 6px 3px 4px;border-radius:5px;cursor:pointer;border:1px solid transparent;user-select:none}
+.brn:hover{background:#232833}.brn.act{background:var(--p3);border-color:var(--bd)}.brn.act span{color:var(--B)}
+.brn.cat{margin-top:1px}.brn.cat span{color:var(--tx)}
+.brn span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brn em{font-style:normal;color:var(--mu);font-size:10px}
+.brc{width:11px;flex:none;font-style:normal;color:var(--mu);text-align:center}.brc[data-tog="1"]:hover{color:var(--tx)}
+.brcrumb{display:inline-flex;align-items:center;gap:6px;background:#2a2116;border:1px solid #6b4a1f;border-radius:6px;padding:2px 4px 2px 8px;font-size:12px;max-width:340px;white-space:nowrap}
+.brcrumb>span{overflow:hidden;text-overflow:ellipsis;color:var(--B)}.brcrumb[hidden]{display:none}
+
+/* 💡 Vorschläge neben der Bibliothek */
+.libwrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr)}.libwrap.sgon{grid-template-columns:minmax(0,1fr) 330px}
+.libwrap>.tbl{min-width:0}
+.sgpanel{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--bd);background:#14161b}.sgpanel[hidden]{display:none}
+.sghead{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 2px}.sghead b{font-size:13px}
+.sgref{padding:0 10px 6px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sgref b{color:var(--tx)}
+.sglist{flex:1;overflow:auto;min-height:0;padding:0 6px}
+.sgi{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto auto;align-items:center;gap:6px;padding:4px;border-radius:6px;border:1px solid transparent;cursor:default}
+.sgi:hover{background:#1f232c}.sgi.pv{border-color:#ffc94a;background:#2a2516}
+.sgc{width:34px;height:34px;border-radius:4px}
+.sgt{min-width:0}.sgt span,.sgt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sgt span{font-size:12px}.sgt small{font-size:11px;color:var(--mu)}
+.sgm{display:flex;flex-direction:column;align-items:flex-end;font:11px ui-monospace,Menlo,monospace;color:var(--mu)}.sgm .ok{color:var(--ok)}
+.sgi button{padding:2px 6px}.sgi button.on{background:#ffc94a;color:#221;border-color:#ffc94a}
+.sgfoot{padding:6px 10px;font-size:10px;border-top:1px solid var(--bd)}
+#sgBtn.on{background:#2a2516;border-color:#ffc94a;color:#ffc94a}
+
+/* 📅 Ära-Schieber (zwei Griffe auf einer Schiene) */
+.tera{flex:none;display:flex;align-items:center;gap:6px;padding-left:8px;border-left:1px solid #2a2e38}
+.erasl{position:relative;width:140px;height:20px;display:block}
+.eratrack{position:absolute;left:7px;right:7px;top:8px;height:4px;background:#2a2e38;border-radius:2px}
+.eratrack i{position:absolute;top:0;bottom:0;left:0;right:0;background:#4a5163;border-radius:2px}.eratrack i.on{background:#3ddc84}.eratrack i.only{background:#ffad5a}
+.erasl input{position:absolute;left:0;top:0;width:100%;height:20px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.erasl input::-webkit-slider-runnable-track{height:20px;background:none}
+.erasl input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:14px;height:14px;margin-top:3px;border-radius:50%;background:#e6e8ee;border:2px solid #0b0c10;box-shadow:0 0 0 1px #4a5163;cursor:ew-resize}
+.erasl input:focus{outline:none}.erasl input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--B)}
+#eraBtn{min-width:64px;white-space:nowrap}
  .view{display:none}.view.act{display:flex} .pop{display:inline-block;width:60px;height:6px;border-radius:3px;background:#0a0b0e;overflow:hidden}.pop i{display:block;height:100%;background:linear-gradient(90deg,#ffc94a,#3ddc84)}]]></style>
 
 <header class="top">
@@ -366,7 +411,7 @@ tr[draggable=true]{cursor:default}
   <div class="tset" title="Automix-Einstellungen – wirken sofort">
     <label title="Stimmung / Abendverlauf">🎚 <select id="mood"><option value="evening">Abendverlauf</option><option value="party">Party durchgehend</option><option value="peak">Peak-Time</option><option value="chill">Entspannt / Dinner</option></select></label>
   </div>
-  <div class="tgenre" title="Genre – Tippen: bevorzugen (ca. 3 von 4 Songs) · Gedrückt halten oder Rechtsklick: nur dieses Genre"><span class="plpool" id="plPool" title="Automix spielt nur aus dieser Playlist – klicken zum Aufheben">🎯 <span translate="no">Abi-Kracher</span> ✕</span><span class="tlbl">GENRE</span><div class="gchips" id="gChips"><button class="gchip">Alle</button><button class="gchip">Pop <em>4277</em></button><button class="gchip on">Dance &amp; House <em>2116</em></button><button class="gchip">Rock <em>759</em></button><button class="gchip">Schlager &amp; Party <em>72</em></button><button class="gchip">Deutsch &amp; NDW <em>77</em></button><button class="gchip">Disco &amp; Italo <em>182</em></button><button class="gchip">Hip-Hop &amp; Rap <em>193</em></button><button class="gchip">Soul, Funk &amp; R&amp;B <em>152</em></button><button class="gchip">Techno &amp; Trance <em>312</em></button></div></div>
+  <div class="tgenre" title="Genre – Tippen: bevorzugen (ca. 3 von 4 Songs) · Gedrückt halten oder Rechtsklick: nur dieses Genre"><span class="plpool" id="plPool" title="Automix spielt nur aus dieser Playlist – klicken zum Aufheben">🎯 <span translate="no">Abi-Kracher</span> ✕</span><span class="tlbl">GENRE</span><div class="gchips" id="gChips"><button class="gchip">Alle</button><button class="gchip">Pop <em>4277</em></button><button class="gchip on">Dance &amp; House <em>2116</em></button><button class="gchip">Rock <em>759</em></button><button class="gchip">Schlager &amp; Party <em>72</em></button><button class="gchip">Deutsch &amp; NDW <em>77</em></button><button class="gchip">Disco &amp; Italo <em>182</em></button><button class="gchip">Hip-Hop &amp; Rap <em>193</em></button><button class="gchip">Soul, Funk &amp; R&amp;B <em>152</em></button><button class="gchip">Techno &amp; Trance <em>312</em></button></div><span class="tera" title="Ära: Jahrzehnte von–bis am Schieber wählen = bevorzugen (3 von 4 Songs) · Knopf: bevorzugt → 🔒 nur → alle · Rechtsklick: aufheben"><span class="tlbl">ÄRA</span><span class="erasl"><span class="eratrack"><i id="eraFill" class="on" style="left:33.3%;right:50%"></i></span><input type="range" id="eraLo" min="1960" max="2020" step="10" value="1980"/><input type="range" id="eraHi" min="1960" max="2020" step="10" value="1990"/></span><button class="gchip on" id="eraBtn">80er–90er</button></span></div>
   <div class="gstat" id="gstat">📱 Wünsche aus</div>
   <span class="flbadge" id="flBadge" data-lvl="4"><i class="fldot"></i><b id="flVal">🎉 <span>Party läuft!</span> ↗</b></span>
   <div class="clock" id="clock">23:14</div>
@@ -436,12 +481,14 @@ tr[draggable=true]{cursor:default}
     <button data-v="hist">🕘 Verlauf <em id="nH">41</em></button>
     <button data-v="rep" title="Repertoire-Abgleich: welche Hits fehlen noch?">🎯 Repertoire <em id="nRep">0</em></button>
     <button data-v="setup">⚙ Setup <em id="ctlStat">🎛</em></button>
+    <div class="plhead"><span>DURCHSUCHEN</span></div>
+    <div class="brtree" id="brTree"><div class="brn cat" style="padding-left:4px"><i class="brc">▸</i><span>📁 Ordner</span><em>9974</em></div><div class="brn cat" style="padding-left:4px"><i class="brc">▾</i><span>📅 Jahrzehnte</span><em>9620</em></div><div class="brn" style="padding-left:15px"><i class="brc">▸</i><span>1970er</span><em>1180</em></div><div class="brn" style="padding-left:15px"><i class="brc">▸</i><span>1980er</span><em>3410</em></div><div class="brn" style="padding-left:15px"><i class="brc">▸</i><span>1990er</span><em>2890</em></div><div class="brn" style="padding-left:15px"><i class="brc">▸</i><span>2000er</span><em>1420</em></div><div class="brn cat" style="padding-left:4px"><i class="brc">▸</i><span>🎼 Genres</span><em>9974</em></div><div class="brn cat" style="padding-left:4px"><i class="brc">▸</i><span>🎤 Interpreten</span><em>3120</em></div><div class="brn" style="padding-left:4px"><i class="brc"></i><span>✨ Zuletzt hinzugefügt</span><em>200</em></div></div>
     <div class="plhead"><span>PLAYLISTS</span><button id="plNew" class="small" title="Neue Playlist anlegen">＋</button></div>
     <div class="plist" id="plList"><button class="plitem"><span>📋 Dinner</span><em>24</em></button><button class="plitem pool"><span>🎯 Abi-Kracher</span><em>58</em></button><button class="plitem"><span>📋 Slow Songs</span><em>12</em></button></div>
   </nav>
   <div class="view act" id="v-lib">
-    <div class="tools"><input id="q" type="search" placeholder="Suchen: Titel, Interpret, BPM, Key…"/><button id="addFiles">＋ Dateien</button><button id="addFolder">＋ Ordner</button><span class="impbox" id="impBox" hidden="hidden"><span class="impbar"><i id="impBar"></i></span><span id="impTxt"></span><button id="impStop" class="small" title="Import abbrechen – bereits eingelesene Songs bleiben erhalten">✕ Abbrechen</button></span><span class="hint">Doppelklick = auf freies Deck laden · Entf/Rechtsklick = entfernen</span></div>
-    <div class="tbl" id="libTbl"><table><thead><tr><th style="width:96px"></th><th></th><th>Titel</th><th>Interpret</th><th>BPM</th><th>Länge</th><th>Genre</th><th>Jahr</th><th>Energie</th><th>Bekanntheit</th><th>Key</th><th></th><th>Status</th></tr></thead><tbody><tr class="playA"><td class="act"><button>A</button> <button>B</button> <button>＋</button></td>
+    <div class="tools"><span class="brcrumb" id="brCrumb" hidden="hidden">📂 <span></span><button id="brClear" class="small" title="Filter aufheben – ganze Bibliothek zeigen">✕</button></span><input id="q" type="search" placeholder="Suchen: Titel, Interpret, BPM, Key…"/><button id="sgBtn" title="Vorschläge für den nächsten Song einblenden – wie der Automix wählen würde (Party-Zeit, Publikum, Tempo, Tonart, Tanzfläche)">💡 Vorschläge</button><button id="addFiles">＋ Dateien</button><button id="addFolder">＋ Ordner</button><span class="impbox" id="impBox" hidden="hidden"><span class="impbar"><i id="impBar"></i></span><span id="impTxt"></span><button id="impStop" class="small" title="Import abbrechen – bereits eingelesene Songs bleiben erhalten">✕ Abbrechen</button></span><span class="hint">Doppelklick = auf freies Deck laden · Entf/Rechtsklick = entfernen</span></div>
+    <div class="libwrap" id="libWrap"><div class="tbl" id="libTbl"><table><thead><tr><th style="width:96px"></th><th></th><th>Titel</th><th>Interpret</th><th>BPM</th><th>Länge</th><th>Genre</th><th>Jahr</th><th>Energie</th><th>Bekanntheit</th><th>Key</th><th></th><th>Status</th></tr></thead><tbody><tr class="playA"><td class="act"><button>A</button> <button>B</button> <button>＋</button></td>
     <td class="cov"><div class="lcov has" style="background:linear-gradient(135deg,hsl(20,60%,45%),hsl(80,65%,22%))"></div></td><td><span translate="no">Freed From Desire</span></td><td><span translate="no">Gala</span></td>
     <td class="num">129.0</td><td class="num">4:13</td><td>Dance &amp; House</td><td class="num">1997</td><td><span class="en"><i style="width:70%"></i></span></td>
     <td><span class="pop"><i style="width:92%"></i></span></td><td>7A</td><td class="act"><button class="mk">⭐</button><button class="mk">⛔</button></td><td><span class="chip mu">gespielt</span></td></tr><tr class="playB"><td class="act"><button>A</button> <button>B</button> <button>＋</button></td>
@@ -478,6 +525,9 @@ tr[draggable=true]{cursor:default}
     <td class="cov"><div class="lcov has" style="background:linear-gradient(135deg,hsl(37,60%,45%),hsl(97,65%,22%))"></div></td><td><span translate="no">Wonderwall</span></td><td><span translate="no">Oasis</span></td>
     <td class="num">87.0</td><td class="num">4:18</td><td>Rock</td><td class="num">1995</td><td><span class="en"><i style="width:50%"></i></span></td>
     <td><span class="pop"><i style="width:90%"></i></span></td><td>7B</td><td class="act"><button class="mk">⭐</button><button class="mk">⛔</button></td><td><span class="chip ok">✓</span></td></tr></tbody></table></div>
+      <aside class="sgpanel" id="sgPanel" hidden="hidden"><div class="sghead"><b>💡 Passt als Nächstes</b><button id="sgClose" class="small" title="Vorschläge ausblenden">✕</button></div>
+        <div class="sgref hint" id="sgRef"></div><div class="sglist" id="sgList"></div>
+        <div class="sgfoot hint">Doppelklick/▶ = auf das freie Deck · 🎧 = vorhören</div></aside></div>
   </div>
   <div class="view" id="v-auto">
     <div class="tools"><button id="refill">Neu planen</button><button id="qClear">Leeren</button><span class="hint" id="autoHint"></span></div>
@@ -554,6 +604,8 @@ tr[draggable=true]{cursor:default}
 </section>
 
 <div id="toast"></div>
+
+
 
 
 

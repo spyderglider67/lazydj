@@ -1,7 +1,8 @@
 # Offene Punkte (Stand v0.7.0, 03.11.2026)
 
-## 0a. 💡 Vorschläge beim manuellen Mixen (Zweig `feature/suggestions`)
-- [ ] In der echten App testen: Vorschläge zu laufendem Song, Laden per Doppelklick, 🎧 Vorhören im 4-Kanal-Modus
+## 0a. 💡 Vorschläge & 📅 Ära (v0.23.0)
+- [x] Vorschläge in der echten App getestet (Bezug nach Übergang korrigiert)
+- [ ] 🎧 Vorhören im 4-Kanal-Modus am Pult testen
 - [ ] Idee: Tanzflächen-Reaktion (leer → sichere Hits) auch für den Automix übernehmen
 - [ ] ÄRA-Schieber in der echten App testen (Ziehen, Knopf bevorzugt → nur → alle)
 - [ ] Ära auch auf der DJ-Fernbedienung wählbar machen

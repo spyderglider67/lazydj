@@ -1,6 +1,6 @@
 # LazyDJ – User guide
 
-*As of v0.22 · Deutsche Fassung: [docs/BEDIENUNGSANLEITUNG.md](../BEDIENUNGSANLEITUNG.md)*
+*As of v0.23 · Deutsche Fassung: [docs/BEDIENUNGSANLEITUNG.md](../BEDIENUNGSANLEITUNG.md)*
 
 LazyDJ plays while you party: the app analyses your music, picks fitting songs and mixes them like a DJ.
 You can step in at any time, and your guests can send requests from their phones.
@@ -26,7 +26,7 @@ You can step in at any time, and your guests can send requests from their phones
 ## 1. The screen at a glance
 
 ```
-┌ Top bar: logo · analysis progress · 🎚 mood · GENRE chips · 📱 requests · clock · MASTER · AUTOMIX · DE/EN ┐
+┌ Top bar: logo · analysis progress · 🎚 mood · GENRE chips · ERA · 📱 requests · clock · MASTER · AUTOMIX · DE/EN ┐
 ├ Waveforms deck A │ deck B (side by side, zoom ＋/−)                                                     ┤
 ├ Deck A                 │ Mixer: filter A/B · EQ · faders · crossfader │                 Deck B              ┤
 ├ Sidebar                │ Main area (depends on the view)                                                    ┤
