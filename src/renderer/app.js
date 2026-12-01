@@ -330,8 +330,8 @@ function statusChip(t) {
 }
 const th = (k, l) => `<th data-sort="${k}">${l}${sortBy.k === k ? (sortBy.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`;
 function renderLib() {
-  const w = $('#q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const L = lib.filter(t => !w.length || w.every(x => `${t.title} ${t.artist || ''} ${t.bpm ? Math.round(t.bpm) : ''} ${t.key || ''} ${t.genre || ''} ${t.year || ''}`.toLowerCase().includes(x)));
+  const w = $('#q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), bf = typeof brFilter === 'function' ? brFilter() : null;   // 📁 Baum links filtert zusätzlich
+  const L = lib.filter(t => (!bf || bf(t)) && (!w.length || w.every(x => `${t.title} ${t.artist || ''} ${t.bpm ? Math.round(t.bpm) : ''} ${t.key || ''} ${t.genre || ''} ${t.year || ''}`.toLowerCase().includes(x))));
   const k = sortBy.k, dir = sortBy.dir, val = (t, k) => k === 'gfam' ? (genreFamily(t) === 'other' ? '' : GENRE_LABEL[genreFamily(t)]) : k === 'pop' ? known(t) : t[k];
   L.sort((a, b) => { const x = val(a, k) ?? '', y = val(b, k) ?? ''; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'de')) * dir; });
   libView = L.slice(0, 4000).map(t => t.id);
@@ -355,6 +355,7 @@ function renderLib() {
     + (lib.length ? '' : '<div class="hint" style="padding:20px">Noch keine Songs – „＋ Ordner“ wählen oder Dateien hierher ziehen. Die Analyse (BPM, Beatgrid, Tonart, Intro/Outro) läuft automatisch im Hintergrund.</div>');
   $('#nLib').textContent = lib.length;
   if (typeof libCovers === 'function') libCovers();
+  if (typeof brRender === 'function') brRender();
 }
 $('#q').addEventListener('input', renderLibSoon);
 $('#libTbl').addEventListener('click', e => { const h = e.target.closest('th[data-sort]'); if (!h) return; const k = h.dataset.sort; sortBy = { k, dir: sortBy.k === k ? -sortBy.dir : 1 }; renderLib(); });

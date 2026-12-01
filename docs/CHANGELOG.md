@@ -1,6 +1,7 @@
 # Changelog
 
-## 0.22.0 – in Arbeit (Zweig `feature/edit-tags`) · Songs bearbeiten
+## 0.22.0 – in Arbeit (Zweig `feature/edit-tags`) · Durchsuchen & Songs bearbeiten
+- **📁 Durchsuchen-Baum** in der Seitenleiste (`browse.js`): Ordner wie importiert (gemeinsamer Anfang wie /Users/…/Music zusammengezogen), 📅 Jahrzehnt → Jahr, 🎼 Genre → Jahrzehnt, 🎤 Interpreten A–Z, 💿 Alben A–Z, ✨ zuletzt hinzugefügt, ⭐ Favoriten, 🆕 nie gespielt – jeweils mit Anzahl. Klick filtert die Bibliothek (nochmal klicken oder ✕ = alles), die Suche wirkt zusätzlich; Knoten auf eine Playlist ziehen oder Rechtsklick → „Als Playlist anlegen“
 - **✏️ Titel, Interpret, Jahr, Genre bearbeiten:** Rechtsklick in der Bibliothek → „Titel/Interpret bearbeiten …“ oder **F2**; bei mehreren markierten Songs gemeinsame Felder (z. B. Interpret) auf einmal
 - Gespeichert nur in der LazyDJ-Bibliothek (Feld `edit` merkt die Handänderungen) – die Musikdatei bleibt unverändert; Import geänderter Dateien und „Tags & Genre neu einlesen“ überschreiben Handänderungen nicht
 - Nach Titel-/Interpret-Änderung: Bekanntheit, Deezer-Genre und Cover werden neu gesucht (nur Interpret + Titel, wenn Deezer-Cover erlaubt); zwischengespeichertes Cover wird verworfen

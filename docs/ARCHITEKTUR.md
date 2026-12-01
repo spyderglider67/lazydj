@@ -21,6 +21,7 @@
 │ midi.js        Web-MIDI: DDJ-ERGO-Belegung, Soft-Takeover, LEDs, MIDI-Learn, Monitor
 │ amview.js      Automix-Ansicht (Cover-Band), Cover-Zwischenspeicher, Stimmungs-Pille
 │ playlists.js   Playlists (Pfade), „Automix nur aus Playlist“ (Pool für pickNext)
+│ browse.js      Durchsuchen-Baum: Ordner, Jahrzehnt/Jahr, Genre, Interpreten, Alben, intelligente Listen → Filter
 │ floor.js       Tanzflächen-Sensor: ImageCapture → 160×90 Graustufen → Bilddifferenz (Helligkeit/Strobo bereinigt) →
 │                Wert 0–100, Stimmungsstufen mit Hysterese, Wert pro Song (history.floor), floorBonus für pickNext, früher Ausstieg
 └───────────────────────────────────────────────────────────────────┘
