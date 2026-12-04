@@ -1258,9 +1258,24 @@ function updStatus() {
 /* ---------- ⚙ Setup: Audio-Ausgang & Controller ---------- */
 function audioCfg() { try { return JSON.parse(localStorage.getItem('abidj-audio') || '{}'); } catch (e) { return {}; } }
 function saveAudioCfg() { try { localStorage.setItem('abidj-audio', JSON.stringify({ dev: $('#outDev').value, four: outMode.four, phonesCh: outMode.phonesCh })); } catch (e) {} }
+function phonesHelp() {                  // 4-Kanal gewünscht, aber das System meldet nur 2 Kanäle → so schaltet man sie frei
+  const mac = /Mac/i.test(navigator.platform || navigator.userAgent || '');
+  return mac ? '⚠ Das Pult liefert der App nur 2 Kanäle – deshalb bleibt der Kopfhörer stumm. Abhilfe (einmalig): Programm „Audio-MIDI-Setup“ öffnen → links das Pult (z. B. DDJ-ERGO) wählen → „Lautsprecher konfigurieren …“ → „Quadrophonie“ (bzw. 4 Kanäle) → „Übernehmen“ → LazyDJ neu starten.'
+    : '⚠ Das Pult liefert der App nur 2 Kanäle – deshalb bleibt der Kopfhörer stumm. Abhilfe (einmalig): Windows-Sound-Einstellungen → Wiedergabe → Pult wählen → „Konfigurieren“ → „Quadrophonie“ → LazyDJ neu starten. Falls nicht angeboten: Pioneer-Treiber installieren.';
+}
+function chanTest() {                    // Kanäle 1–4 nacheinander anpiepen (steigende Tonhöhe) – zeigt, wo Master und Kopfhörer liegen
+  initAudio(); const mc = ctx.destination.maxChannelCount;
+  if (mc < 4) { toast(tx('Das Gerät meldet nur 2 Kanäle') + ' – ' + tx('Kopfhörer-Ausgang nicht verfügbar (Hinweis im Setup)')); updOutInfo(); return false; }
+  const m = ctx.createChannelMerger(4), t0 = ctx.currentTime + .05; m.connect(ctx.destination);
+  for (let i = 0; i < 4; i++) { const o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + i * .7; o.frequency.value = 440 * Math.pow(1.26, i);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2, t + .02); g.gain.setTargetAtTime(0, t + .4, .05); o.connect(g); g.connect(m, 0, i); o.start(t); o.stop(t + .6);
+    setTimeout(() => toast(`Testton auf Kanal ${i + 1}`), (t - ctx.currentTime) * 1000); }
+  setTimeout(() => { try { m.disconnect(); } catch (e) {} }, 3200); return true;
+}
 function updOutInfo() {
   if (!ctx) return; const mc = ctx.destination.maxChannelCount, four = outMode.four && mc >= 4;
-  $('#outInfo').innerHTML = `Gerät hat ${mc} Ausgangskanäle · ${four ? `<b style="color:var(--ok)">4-Kanal aktiv</b>: Master auf ${outMode.phonesCh === 2 ? '1/2' : '3/4'}, Kopfhörer auf ${outMode.phonesCh === 2 ? '3/4' : '1/2'}` : 'Stereo: alles auf 1/2 (kein Vorhören)'}`;
+  $('#outInfo').innerHTML = `Gerät hat ${mc} Ausgangskanäle · ${four ? `<b style="color:var(--ok)">4-Kanal aktiv</b>: Master auf ${outMode.phonesCh === 2 ? '1/2' : '3/4'}, Kopfhörer auf ${outMode.phonesCh === 2 ? '3/4' : '1/2'}` : 'Stereo: alles auf 1/2 (kein Vorhören)'}`
+    + (outMode.four && mc < 4 ? `<div class="warnbox">${phonesHelp()}</div>` : '');
 }
 async function listOutputs(auto) {
   if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
@@ -1291,7 +1306,10 @@ function setupAudioUi() {
   $('#four').onchange = () => { outMode.four = $('#four').checked; const ok = routeOutput(); if (outMode.four && !ok) toast('Dieses Gerät hat weniger als 4 Kanäle'); updOutInfo(); saveAudioCfg(); };
   $('#phCh').onchange = () => { outMode.phonesCh = +$('#phCh').value; routeOutput(); updOutInfo(); saveAudioCfg(); };
   $('#outRefresh').onclick = () => listOutputs(false);
-  $('#cueTest').onclick = () => { initAudio(); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.2, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .6); o.connect(g); g.connect(cueBus); o.start(); o.stop(ctx.currentTime + .6); };
+  if ($('#chanTest')) $('#chanTest').onclick = chanTest;
+  if (ctx && ctx.addEventListener) ctx.addEventListener('sinkchange', () => { routeOutput(); updOutInfo(); setTimeout(() => { routeOutput(); updOutInfo(); }, 400); });   // Kanalzahl kommt manchmal verzögert
+  $('#cueTest').onclick = () => { initAudio(); if (!(outMode.four && ctx.destination.maxChannelCount >= 4)) { toast(outMode.four ? 'Kein Kopfhörer-Ausgang: das Gerät meldet nur 2 Kanäle – Hinweis im Setup' : 'Erst den 4-Kanal-Modus einschalten'); updOutInfo(); return; }
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.2, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .6); o.connect(g); g.connect(cueBus); o.start(); o.stop(ctx.currentTime + .6); };
   $('#midiPreset').onchange = () => { MIDI.preset = $('#midiPreset').value || null; saveCustom(); buildMap(); renderMidiTable(); };
   $('#midiReset').onclick = () => { if (confirm(tx('Alle eigenen MIDI-Zuordnungen löschen?'))) { MIDI.custom = {}; saveCustom(); buildMap(); renderMidiTable(); } };
   MIDI.onLog = m => { const e = $('#midiLog'); if (e) e.textContent = 'MIDI-Monitor (neueste oben):\n' + m; };

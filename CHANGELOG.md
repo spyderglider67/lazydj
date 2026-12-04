@@ -3,7 +3,8 @@
 All notable changes to LazyDJ. Newest first. Stable versions are tagged on `main` (`git tag`) and listed under
 [Releases](https://github.com/spyderglider67/lazydj/releases). Deutsche Fassung: [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
-## 0.24.0 – in progress (branch `feature/cue`) · CUE like a CDJ
+## 0.24.0 – in progress (branches `feature/cue`, `feature/phones-diag`) · CUE like a CDJ, headphone diagnostics
+- **Headphone diagnostics:** if the device reports only 2 channels (common on Mac with a “Stereo” speaker configuration), Setup shows the fix (Audio MIDI Setup → Quadraphonic, or Windows sound → Quadraphonic); “Headphone test tone” says so instead of staying silent; new button **Test channels 1–4**; routing re-checked after a device change
 - **Cue point visible:** orange triangle with line in the large and small waveform
 - **Hold CUE = preview:** at the cue point the song plays while CUE is held; release = back to the cue; ▶ as well = keep playing (only then it counts as played). While playing, CUE jumps back and stops as before; stopped elsewhere, CUE sets a new cue
 - Controller: CUE reports press and release (preview on the DDJ-ERGO too)

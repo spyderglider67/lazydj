@@ -1,5 +1,8 @@
 # Offene Punkte (Stand v0.7.0, 03.11.2026)
 
+## 0c. Kopfhörer am Pult stumm (Zweig `feature/phones-diag`)
+- [ ] Setup-Zeile „Gerät hat N Ausgangskanäle“ mit DDJ-ERGO prüfen; bei 2: Audio-MIDI-Setup → Quadrophonie, dann Kanäle 1–4 testen
+
 ## 0b. CUE (Zweig `feature/cue`)
 - [ ] In der echten App und am DDJ-ERGO testen: Marker, halten = vorhören, ▶ dazu = weiterspielen
 

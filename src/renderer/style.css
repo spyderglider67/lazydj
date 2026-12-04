@@ -400,3 +400,5 @@ tr[draggable=true]{cursor:default}
 .erasl input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:14px;height:14px;margin-top:3px;border-radius:50%;background:#e6e8ee;border:2px solid #0b0c10;box-shadow:0 0 0 1px #4a5163;cursor:ew-resize}
 .erasl input:focus{outline:none}.erasl input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--B)}
 #eraBtn{min-width:64px;white-space:nowrap}
+
+.warnbox{margin-top:6px;padding:8px 10px;border:1px solid #6b4a1f;background:#2a2116;color:#ffc94a;border-radius:8px;line-height:1.45}

@@ -313,7 +313,7 @@ gespeichert oder gesendet**, keine Gesichts- oder Personenerkennung. Gäste bitt
 | Import hängt bei iCloud-Dateien | Im Finder „Jetzt laden“, dann erneut importieren |
 | Analyse meldet Fehler | in der Bibliothek nach *Status* sortieren; defekte Dateien ersetzen oder entfernen |
 | Gäste erreichen die Wunsch-Seite nicht | selbes WLAN? Gäste-WLANs trennen Geräte oft – ggf. eigenen Router/Hotspot nutzen |
-| Kopfhörer bleibt stumm | 4-Kanal-Modus einschalten und Kanäle richtig zuordnen (*Testton Kopfhörer*) |
+| Kopfhörer bleibt stumm | 4-Kanal-Modus einschalten; im Setup steht „Gerät hat N Ausgangskanäle“. Bei **2** gibt das System nur 2 Kanäle frei: **Mac:** *Audio-MIDI-Setup* → Pult wählen → *Lautsprecher konfigurieren …* → *Quadrophonie* → LazyDJ neu starten · **Windows:** Sound-Einstellungen → Pult → *Konfigurieren* → *Quadrophonie*. Mit **Kanäle 1–4 testen** hörst du, wo Master und Kopfhörer liegen; ggf. Kanal-Zuordnung umstellen |
 | Genre-Wahl wirkt nicht | Wünsche laufen immer; Genre-Zuordnung in der Genre-Spalte prüfen; „nur“ = Chip gedrückt halten |
 | Etwas sieht nach einem Update komisch aus | Fenster mit Cmd+R / Strg+R neu laden |
 | Roter Fehlerbalken oben | Screenshot machen und dem Entwickler schicken (Klick schließt den Balken) |
