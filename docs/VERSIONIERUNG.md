@@ -28,6 +28,7 @@ Commit-Nachrichten und Tag-Texte sind seit 30.11.2026 englisch (ältere wurden n
 | `v0.22.1` | 01.12.2026 | README: Abschnitt Gäste-Wünsche & DJ-Fernbedienung mit Handy-Screenshots |
 | `v0.22.2` | 01.12.2026 | Englisches Changelog, Release-Texte für GitHub |
 | `v0.23.0` | 01.12.2026 | 💡 Vorschläge beim manuellen Mixen (inkl. Vorhören), 📅 Ära-Schieber zusammen mit Genre |
+| `v0.24.0` | 04.12.2026 | CUE wie am CDJ (Marker, halten = vorhören), Kopfhörer-Diagnose (Quadrophonie-Hinweis, Kanaltest 1–4) |
 | `v0.21.1` | 30.11.2026 | README mit Screenshots (EN/DE), Logo-Schriftzug-Farbe korrigiert |
 | `v0.21.0` | 30.11.2026 | Faultier-Maskottchen als Logo, Startbild beim App-Start, Logo oben links und in der Automix-Ansicht |
 | `v0.20.0` | 30.11.2026 | Tanzflächen-Sensor per Webcam (experimentell, standardmäßig aus): Stimmungs-Meldungen mit Tendenz, große Anzeige mit Emoji-Fontäne in der Automix-Ansicht, Wert pro Song, optional Automix-Reaktion. Sprung von 0.17 auf 0.20 auf Wunsch des Nutzers |

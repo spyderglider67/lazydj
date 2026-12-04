@@ -2,7 +2,7 @@
 
 *English: [CHANGELOG.md](../CHANGELOG.md)*
 
-## 0.24.0 – in Arbeit (Zweige `feature/cue`, `feature/phones-diag`) · CUE wie am CDJ, Kopfhörer-Diagnose
+## 0.24.0 – stabile Version (04.12.2026) · CUE wie am CDJ, Kopfhörer-Diagnose (am DDJ-ERGO getestet)
 - **Kopfhörer-Diagnose:** meldet das Gerät nur 2 Kanäle (häufig auf dem Mac, Lautsprecher-Konfiguration „Stereo“), zeigt das Setup die Abhilfe (Audio-MIDI-Setup → Quadrophonie bzw. Windows-Sound → Quadrophonie); „Testton Kopfhörer“ meldet das statt stumm zu bleiben; neuer Knopf **Kanäle 1–4 testen**; Routing wird nach Gerätewechsel erneut geprüft
 - **CUE-Punkt sichtbar:** oranges Dreieck mit Linie in großer und kleiner Wellenform
 - **CUE gedrückt halten = vorhören:** am Cue-Punkt spielt der Song, solange CUE gehalten wird; loslassen = zurück zum Cue; ▶ dazu = weiterspielen (zählt erst dann als gespielt). Läuft der Song, springt CUE wie bisher zurück und stoppt; im Stand woanders setzt CUE einen neuen Cue

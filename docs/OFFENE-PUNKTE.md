@@ -1,10 +1,10 @@
 # Offene Punkte (Stand v0.7.0, 03.11.2026)
 
-## 0c. Kopfhörer am Pult stumm (Zweig `feature/phones-diag`)
-- [ ] Setup-Zeile „Gerät hat N Ausgangskanäle“ mit DDJ-ERGO prüfen; bei 2: Audio-MIDI-Setup → Quadrophonie, dann Kanäle 1–4 testen
+## 0c. Kopfhörer am Pult (v0.24.0)
+- [x] Ursache gefunden: macOS meldete dem Pult nur 2 Kanäle → Audio-MIDI-Setup → „Lautsprecher konfigurieren“ → Quadrophonie; danach Vorhören am DDJ-ERGO ok
 
 ## 0b. CUE (Zweig `feature/cue`)
-- [ ] In der echten App und am DDJ-ERGO testen: Marker, halten = vorhören, ▶ dazu = weiterspielen
+- [x] Am DDJ-ERGO getestet
 
 ## 0a. 💡 Vorschläge & 📅 Ära (v0.23.0)
 - [x] Vorschläge in der echten App getestet (Bezug nach Übergang korrigiert)

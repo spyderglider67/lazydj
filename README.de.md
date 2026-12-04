@@ -87,6 +87,7 @@ Schritt für Schritt mit Problemlösungen: [docs/LIESMICH-WINDOWS.txt](docs/LIES
    **Systemeinstellungen → Datenschutz & Sicherheit** → nach unten scrollen → **Dennoch öffnen** bei `start.command`
    (bei älterem macOS: Rechtsklick → *Öffnen*). Nur einmal nötig.
    Alternativ im Terminal: mit `cd` in den Ordner wechseln, dann `npm install && npm start`.
+5. **DJ-Pult mit Kopfhörer (z. B. DDJ-ERGO):** zeigt das Setup „Gerät hat 2 Ausgangskanäle“, im Programm *Audio-MIDI-Setup* das Pult wählen → *Lautsprecher konfigurieren …* → *Quadrophonie* → LazyDJ neu starten. Sonst bleibt das Vorhören im Kopfhörer stumm.
 
 ### Aus dem Quellcode (Entwickler)
 ```bash
