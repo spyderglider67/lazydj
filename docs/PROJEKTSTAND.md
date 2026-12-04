@@ -1,6 +1,6 @@
 # Projektstand LazyDJ (früher Abi-DJ) – Übergabe für neue Sitzungen
 
-**Stand:** 01.12.2026 · **Eigentümer:** Robert Martens · **Aktueller Zweig:** `main` = stabile Version **v0.23.0** (Tag) – neue Funktionen auf `feature/…`-Zweigen (siehe VERSIONIERUNG.md)
+**Stand:** 01.12.2026 · **Eigentümer:** Robert Martens · **Aktueller Zweig:** `main` = stabile Version **v0.24.0** (Tag) – neue Funktionen auf `feature/…`-Zweigen (siehe VERSIONIERUNG.md)
 **Ziel:** KI-gestützte DJ-App für das 40-jährige Abi-Jubiläum (Abi 1986) in 2026, später für beliebige Partys.
 
 ## So geht es in einer neuen Sitzung weiter

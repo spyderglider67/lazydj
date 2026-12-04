@@ -87,6 +87,7 @@ Step-by-step guide with troubleshooting: [docs/en/INSTALL-WINDOWS.txt](docs/en/I
    **System Settings → Privacy & Security** → scroll down → **Open Anyway** next to `start.command`
    (on older macOS: right-click → *Open*). Only needed once.
    Alternatively in Terminal: `cd` into the folder, then `npm install && npm start`.
+5. **DJ controller with headphones (e.g. DDJ-ERGO):** if Setup shows “Device has 2 output channels”, open *Audio MIDI Setup* → select the controller → *Configure Speakers …* → *Quadraphonic* → restart LazyDJ. Otherwise pre-listening on headphones stays silent.
 
 ### From source (developers)
 ```bash

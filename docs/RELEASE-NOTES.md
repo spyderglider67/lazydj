@@ -5,7 +5,7 @@ Copy-ready texts for **GitHub → Releases → Draft a new release**. The full h
 **How to publish a release**
 1. Push first: `git push origin main --tags`
 2. Open <https://github.com/spyderglider67/lazydj/releases/new>
-3. **Choose a tag** → e.g. `v0.23.0` · **Release title** → the title below
+3. **Choose a tag** → e.g. `v0.24.0` · **Release title** → the title below
 4. Paste the text below the title into the description · keep **Set as the latest release** ticked · **Publish release**
 
 GitHub automatically attaches *Source code (zip)* and *(tar.gz)*. A built app (`npm run dist` → `dist/`) can be dragged into the
@@ -13,6 +13,19 @@ GitHub automatically attaches *Source code (zip)* and *(tar.gz)*. A built app (`
 
 For older tags a release is optional – usually only the newest version is published. The texts for the main milestones are
 here in case you want to publish them too.
+
+---
+
+## Title: `LazyDJ 0.24.0 – CUE like a CDJ, headphone fix for controllers`
+
+```markdown
+## What's new
+- **CUE like on a Pioneer player:** the cue point is shown as an orange marker in both waveforms; hold CUE at the cue to preview, release to jump back, press ▶ as well to keep playing – also on the DDJ-ERGO.
+- **Headphones on DJ controllers:** if macOS/Windows only exposes 2 channels, Setup now explains the one-time fix (Audio MIDI Setup → Configure Speakers → Quadraphonic). New button **Test channels 1–4** shows where master and headphones are.
+
+## Install
+Download **Source code (zip)** below, unzip, start `start.command` (macOS) or `start.bat` (Windows). Node.js LTS required. Details: [README](https://github.com/spyderglider67/lazydj#readme)
+```
 
 ---
 

@@ -18,7 +18,7 @@ class P {
   cancelAndHoldAtTime(t) { return this.cancelScheduledValues(t); }
   at(t) { let v = null, last = null; for (const e of this.ev) { if (e[2] <= t) { v = e[1]; last = e; } else { if (e[0] === 'lin' && last) return v + (e[1] - v) * (t - last[2]) / (e[2] - last[2]); break; } } return v === null ? this.value : v; }
 }
-class N { constructor() { for (const k of ['gain', 'frequency', 'Q', 'delayTime', 'threshold', 'knee', 'ratio', 'attack', 'release']) this[k] = new P(1); } connect() {} disconnect() {} getFloatTimeDomainData(a) { a.fill(0); } getByteTimeDomainData(a) { a.fill(128); } }
+class N { start() {} stop() {} constructor() { for (const k of ['gain', 'frequency', 'Q', 'delayTime', 'threshold', 'knee', 'ratio', 'attack', 'release']) this[k] = new P(1); } connect() {} disconnect() {} getFloatTimeDomainData(a) { a.fill(0); } getByteTimeDomainData(a) { a.fill(128); } }
 
 /* AudioWorklet-Prozessor (Keylock-Player) laden */
 function loadWorklet() {

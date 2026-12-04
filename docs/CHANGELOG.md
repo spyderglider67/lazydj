@@ -2,6 +2,12 @@
 
 *English: [CHANGELOG.md](../CHANGELOG.md)*
 
+## 0.24.0 – stabile Version (04.12.2026) · CUE wie am CDJ, Kopfhörer-Diagnose (am DDJ-ERGO getestet)
+- **Kopfhörer-Diagnose:** meldet das Gerät nur 2 Kanäle (häufig auf dem Mac, Lautsprecher-Konfiguration „Stereo“), zeigt das Setup die Abhilfe (Audio-MIDI-Setup → Quadrophonie bzw. Windows-Sound → Quadrophonie); „Testton Kopfhörer“ meldet das statt stumm zu bleiben; neuer Knopf **Kanäle 1–4 testen**; Routing wird nach Gerätewechsel erneut geprüft
+- **CUE-Punkt sichtbar:** oranges Dreieck mit Linie in großer und kleiner Wellenform
+- **CUE gedrückt halten = vorhören:** am Cue-Punkt spielt der Song, solange CUE gehalten wird; loslassen = zurück zum Cue; ▶ dazu = weiterspielen (zählt erst dann als gespielt). Läuft der Song, springt CUE wie bisher zurück und stoppt; im Stand woanders setzt CUE einen neuen Cue
+- Pult: CUE meldet Drücken und Loslassen (Vorhören auch am DDJ-ERGO)
+
 ## 0.23.0 – stabile Version (01.12.2026) · Vorschläge beim manuellen Mixen, Ära-Schieber
 - **📅 ÄRA-Schieber** oben neben den Genres: Jahrzehnte von–bis mit zwei Griffen; ziehen = bevorzugen (3 von 4 Songs), Knopf: bevorzugt → 🔒 nur → alle, Rechtsklick hebt auf; Enden aus der Bibliothek; gespeichert
 - Genre und Ära wirken zusammen (bevorzugt: 3 von 4 erfüllen beides; „nur“ als harter Filter); bei gewählter Ära tritt die Kern-Ära des Jahrgangs zurück; Vorschläge nutzen beides als Bonus

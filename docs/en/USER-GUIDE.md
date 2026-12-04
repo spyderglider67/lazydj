@@ -170,7 +170,12 @@ Press **💡 Suggestions** in the library: the list gets narrower and **“Fits 
 - The list updates itself whenever deck, mood, genre or dance floor change.
 
 **Deck (A left, B right)**
-- **▶** play/pause, **CUE** (set/return), **SYNC** (match tempo and beat).
+- **▶** play/pause, **SYNC** (match tempo and beat).
+- **CUE** like on a Pioneer player – the cue point is marked with an **orange triangle** in both waveforms:
+  - song **playing** → CUE jumps back to the cue and stops.
+  - song **stopped elsewhere** → CUE sets a new cue there (snapped to the beat).
+  - song **stopped at the cue** → **hold** CUE = preview, release = back to the cue; **press ▶ as well** = keep playing.
+  - Same on the controller (DDJ-ERGO).
 - **PITCH** fader changes tempo; **KEY** = keylock (pitch stays the same).
 - **Beat jump** ◀ 4B / ◀ 1B / 1B ▶ / 4B ▶ jumps by bars.
 - **LOOP** of 4 bars, **IN/OUT** for your own loops, **RELOOP**, **½** and **×2** halve/double.
@@ -307,7 +312,7 @@ or sent**, no face or person recognition. Please inform your guests (e.g. with a
 | Import stalls on iCloud files | “Download Now” in Finder, then import again |
 | Analysis reports errors | sort the library by *Status*; replace or remove broken files |
 | Guests can't reach the request page | same Wi-Fi? Guest Wi-Fis often isolate devices – use your own router/hotspot |
-| Headphones silent | turn on 4-channel mode and assign channels correctly (*headphone test tone*) |
+| Headphones silent | turn on 4-channel mode; Setup shows “Device has N output channels”. With **2**, the system only exposes 2 channels: **Mac:** *Audio MIDI Setup* → select the controller → *Configure Speakers …* → *Quadraphonic* → restart LazyDJ · **Windows:** sound settings → controller → *Configure* → *Quadraphonic*. **Test channels 1–4** shows where master and headphones are; swap the channel assignment if needed |
 | Genre choice seems ignored | requests always play; check the genre column; “only” = hold the chip |
 | Something looks odd after an update | reload the window with Cmd+R / Ctrl+R |
 | Red error bar at the top | take a screenshot and send it to the developer (click closes the bar) |

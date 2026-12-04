@@ -171,7 +171,12 @@ In der Bibliothek **💡 Vorschläge** drücken: Die Liste wird schmaler, rechts
 - Die Liste aktualisiert sich selbst, sobald sich Deck, Stimmung, Genre oder Tanzfläche ändern.
 
 **Deck (A links, B rechts)**
-- **▶** Play/Pause, **CUE** (setzen/zurückspringen), **SYNC** (Tempo und Takt angleichen).
+- **▶** Play/Pause, **SYNC** (Tempo und Takt angleichen).
+- **CUE** wie am Pioneer-Player – der Cue-Punkt ist als **oranges Dreieck** in beiden Wellenformen markiert:
+  - Song **läuft** → CUE springt zurück zum Cue und stoppt.
+  - Song **steht woanders** → CUE setzt dort einen neuen Cue (auf den Beat gerastet).
+  - Song **steht am Cue** → CUE **gedrückt halten** = vorhören, loslassen = zurück zum Cue; **▶ dazu drücken** = weiterspielen.
+  - Am Pult (DDJ-ERGO) genauso.
 - **PITCH**-Fader ändert das Tempo; **KEY** = Keylock (Tonhöhe bleibt gleich).
 - **Beatjump** ◀ 4T / ◀ 1T / 1T ▶ / 4T ▶ springt um Takte.
 - **LOOP** mit 4 Takten, **IN/OUT** eigene Loops, **RELOOP**, **½** und **×2** halbieren/verdoppeln.
@@ -308,7 +313,7 @@ gespeichert oder gesendet**, keine Gesichts- oder Personenerkennung. Gäste bitt
 | Import hängt bei iCloud-Dateien | Im Finder „Jetzt laden“, dann erneut importieren |
 | Analyse meldet Fehler | in der Bibliothek nach *Status* sortieren; defekte Dateien ersetzen oder entfernen |
 | Gäste erreichen die Wunsch-Seite nicht | selbes WLAN? Gäste-WLANs trennen Geräte oft – ggf. eigenen Router/Hotspot nutzen |
-| Kopfhörer bleibt stumm | 4-Kanal-Modus einschalten und Kanäle richtig zuordnen (*Testton Kopfhörer*) |
+| Kopfhörer bleibt stumm | 4-Kanal-Modus einschalten; im Setup steht „Gerät hat N Ausgangskanäle“. Bei **2** gibt das System nur 2 Kanäle frei: **Mac:** *Audio-MIDI-Setup* → Pult wählen → *Lautsprecher konfigurieren …* → *Quadrophonie* → LazyDJ neu starten · **Windows:** Sound-Einstellungen → Pult → *Konfigurieren* → *Quadrophonie*. Mit **Kanäle 1–4 testen** hörst du, wo Master und Kopfhörer liegen; ggf. Kanal-Zuordnung umstellen |
 | Genre-Wahl wirkt nicht | Wünsche laufen immer; Genre-Zuordnung in der Genre-Spalte prüfen; „nur“ = Chip gedrückt halten |
 | Etwas sieht nach einem Update komisch aus | Fenster mit Cmd+R / Strg+R neu laden |
 | Roter Fehlerbalken oben | Screenshot machen und dem Entwickler schicken (Klick schließt den Balken) |
